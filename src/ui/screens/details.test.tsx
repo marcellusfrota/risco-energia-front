@@ -1,0 +1,83 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { fortaleza, municipalities, state } from '../../test/fixtures.ts';
+import { renderWithProviders } from '../../test/render.tsx';
+import { sequenceData } from '../../test/sequence.ts';
+import { CausesScreen } from './CausesScreen.tsx';
+import { CircuitsScreen } from './CircuitsScreen.tsx';
+import { CitiesScreen } from './CitiesScreen.tsx';
+import { MonthsScreen } from './MonthsScreen.tsx';
+
+const heading = () => screen.getByRole('heading', { level: 2 });
+const firstColumn = () =>
+  screen.getAllByRole('rowheader').map((cell) => cell.textContent);
+
+describe('meses', () => {
+  it('título pelo mês de pico e gráfico com tabela', () => {
+    renderWithProviders(<MonthsScreen data={sequenceData(state)} />);
+    expect(heading()).toHaveTextContent('Abril é o mês em que a energia mais falta no Ceará');
+    expect(screen.getByText(/Na quadra chuvosa/)).toHaveTextContent('ficam 52% das horas sem energia do ano.');
+    expect(screen.getByRole('img', { name: 'abril: 20% das horas' })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: 'Abril' })).toBeInTheDocument();
+  });
+
+  it('sem pico, só o aviso', () => {
+    const place = { ...fortaleza, highlights: { ...fortaleza.highlights, peakMonth: null } };
+    renderWithProviders(<MonthsScreen data={sequenceData(place)} />);
+    expect(heading()).toHaveTextContent('Ainda não há registros suficientes para mostrar os meses');
+  });
+});
+
+describe('causas', () => {
+  it('causa principal no título e lista com Outras no fim', () => {
+    renderWithProviders(<CausesScreen data={sequenceData()} />);
+    expect(heading()).toHaveTextContent('A maior parte das horas sem energia veio da natureza');
+    const items = screen.getAllByRole('listitem').map((li) => li.textContent);
+    expect(items[0]).toContain('Natureza60%');
+    expect(items.at(-1)).toContain('Outras causas');
+  });
+
+  it('sem causa principal, só o aviso', () => {
+    const place = { ...fortaleza, highlights: { ...fortaleza.highlights, mainCause: null } };
+    renderWithProviders(<CausesScreen data={sequenceData(place)} />);
+    expect(heading()).toHaveTextContent('Ainda não há registros suficientes para mostrar as causas');
+  });
+});
+
+describe('circuitos', () => {
+  it('começa por horas decrescentes; o oculto fica no fim, sem números, com a nota', () => {
+    renderWithProviders(<CircuitsScreen place={fortaleza} minCustomers={50} />);
+    expect(heading()).toHaveTextContent('3 circuitos atendem Fortaleza');
+    expect(firstColumn()).toEqual(['ABC01', 'ABC02', 'ABC03']);
+    const hiddenRow = screen.getByRole('rowheader', { name: 'ABC03' }).closest('tr');
+    expect(within(hiddenRow ?? document.body).getAllByText('—')).toHaveLength(4);
+    expect(screen.getByText(/1 circuito tem menos de 50 consumidores e aparece sem números/)).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Horas por consumidor/ })).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('o cabeçalho ordena, alterna a direção e avisa o leitor de tela', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CircuitsScreen place={fortaleza} minCustomers={50} />);
+    const hours = screen.getByRole('button', { name: /Horas por consumidor/ });
+    await user.click(hours);
+    expect(firstColumn()).toEqual(['ABC02', 'ABC01', 'ABC03']);
+    expect(screen.getByRole('status')).toHaveTextContent('Ordenado por Horas por consumidor, crescente, 3 linhas');
+    await user.click(screen.getByRole('button', { name: /Circuito/ }));
+    expect(screen.getByRole('columnheader', { name: /Circuito/ })).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  it('a tabela rolável recebe foco pelo teclado', () => {
+    renderWithProviders(<CircuitsScreen place={fortaleza} minCustomers={50} />);
+    expect(screen.getByRole('region', { name: 'Circuitos que atendem Fortaleza' })).toHaveAttribute('tabindex', '0');
+  });
+});
+
+describe('tabela das cidades (estado)', () => {
+  it('links para cada cidade, por horas decrescentes', () => {
+    renderWithProviders(<CitiesScreen municipalities={municipalities} count={3} />);
+    expect(heading()).toHaveTextContent('As 3 cidades do Ceará');
+    expect(firstColumn()).toEqual(['Fortaleza', 'Itapajé', 'Abaiara']);
+    expect(screen.getByRole('link', { name: 'Itapajé' })).toHaveAttribute('href', '#m=2306306');
+  });
+});

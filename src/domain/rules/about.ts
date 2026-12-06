@@ -1,0 +1,68 @@
+import { formatPercent } from '../format/numbers.ts';
+import type { Meta } from '../models/meta.ts';
+
+export interface Question {
+  readonly question: string;
+  readonly answer: string;
+}
+
+const q = (question: string, answer: string): Question => ({ question, answer });
+
+function chanceAnswer(meta: Meta): string {
+  const f = meta.forecast;
+  const test = f.finalTest;
+  if (!test) {
+    return (
+      'Um modelo estatístico aprende com o histórico de cada circuito, a época do ano e as características da rede. ' +
+      `Ele foi ajustado com resultados até ${f.fitUntilLabel} e ainda não passou pelo teste final.`
+    );
+  }
+  return (
+    'Um modelo estatístico aprende com o histórico de cada circuito desde 2018, a época do ano e as características da rede. ' +
+    `Ele foi testado em ${test.label}, meses que não tinha visto: previu em média ${formatPercent(test.week.predicted)} para a semana, ` +
+    `e aconteceu em ${formatPercent(test.week.observed)} das semanas; previu ${formatPercent(test.month.predicted)} para o mês, ` +
+    `e aconteceu em ${formatPercent(test.month.observed)} dos meses.`
+  );
+}
+
+function seasonQuestion(meta: Meta): Question | null {
+  const s = meta.season;
+  if (!s) return null;
+  const [r0, r1] = s.referenceYears;
+  return q(
+    'O que é a perspectiva da quadra chuvosa?',
+    `São cenários para as horas sem energia de fevereiro a maio de ${s.year}, se o El Niño continuar até lá. ` +
+      `Partem da média de cada cidade nas quadras de ${r0} a ${r1} e ajustam três causas pelo clima: raios e vento e árvores pela chuva, ` +
+      'falhas de equipamento e sobrecarga pela temperatura. A chuva e a temperatura de cada cenário vêm das ' +
+      `${s.elNinoSeasons} quadras de El Niño desde ${s.firstElNinoYear}. ` +
+      `Num teste em que cada quadra de ${r0} a ${r1} foi estimada sem os próprios dados, o ajuste pelo clima ` +
+      (s.useClimate
+        ? 'errou menos que a média simples.'
+        : 'não errou menos que a média simples; por isso a tela mostra só o histórico.'),
+  );
+}
+
+const PRODUCTS = q(
+  'Por que há produtos nesta página?',
+  'Para ajudar a manter o projeto. Os links da aba Produtos são de afiliado ou de anunciantes e aparecem marcados como publicidade. ' +
+    'A seleção é a mesma para todas as cidades e não muda nenhum número. Os produtos não mudam a chance de faltar energia; só ajudam a passar por ela.',
+);
+
+/** Perguntas da tela Sobre, na ordem da v1. */
+export function aboutQuestions(meta: Meta, hasProducts: boolean, privacy: string): Question[] {
+  const f = meta.forecast;
+  const list: (Question | null)[] = [
+    q('Isso é oficial?', `Não. ${meta.notice}`),
+    q('De onde vêm os números?', `Das interrupções que a distribuidora informa à ANEEL, publicadas como dados abertos, e da base geográfica da rede elétrica (BDGD). Os nomes das cidades vêm do IBGE. A ANEEL publica com cerca de dois meses de atraso: os dados vão até ${f.dataUntilLabel}.`),
+    q('As horas são o DEC oficial?', 'Não. A conta é parecida com o DEC da ANEEL, mas não aplica os critérios oficiais, como expurgos e duração mínima. Por isso os valores são diferentes dos oficiais.'),
+    q('O que é uma interrupção relevante?', 'Um dia em que interrupções não programadas atingiram 100 ou mais consumidores do mesmo circuito.'),
+    q('Como a chance é calculada?', chanceAnswer(meta)),
+    seasonQuestion(meta),
+    q('Por que cidades com mais consumidores têm chance maior?', 'Porque é mais fácil uma interrupção atingir 100 consumidores num circuito grande. Para comparar, prefira cidades de tamanho parecido.'),
+    q('O que é um circuito?', 'Um trecho da rede de média tensão que sai de uma subestação. Cada endereço é atendido por um circuito, e uma cidade costuma ter vários. O município de cada circuito é o mais frequente nos registros recentes.'),
+    q('Qual é o período?', `Horas, interrupções, posição e causas: de ${meta.sheet.label}. Meses do ano: média de ${meta.monthProfile.label}, só anos completos. Chances: estimadas em ${f.todayLabel}.`),
+    hasProducts ? PRODUCTS : null,
+    q('A página coleta meus dados?', privacy),
+  ];
+  return list.filter((item): item is Question => item !== null);
+}

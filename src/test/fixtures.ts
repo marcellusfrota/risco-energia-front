@@ -1,0 +1,129 @@
+// Dados SINTÉTICOS para testar o código. Não são números reais do Ceará.
+import type { ForecastCalendar, Meta } from '../domain/models/meta.ts';
+import type { Municipality, MunicipalitySummary } from '../domain/models/municipality.ts';
+import type { SeasonEntry, SeasonOutlook } from '../domain/models/season.ts';
+import type { Showcase } from '../domain/models/showcase.ts';
+import type { StateOverview } from '../domain/models/state.ts';
+
+export const forecast: ForecastCalendar = {
+  today: '2026-12-05',
+  todayLabel: '5 de dezembro de 2026',
+  weekStart: '2026-12-07',
+  weekLabel: '7 a 13 de dezembro de 2026',
+  monthStart: '2027-01-01',
+  monthLabel: 'janeiro de 2027',
+  dataUntil: '2026-09-30',
+  dataUntilLabel: '30 de setembro de 2026',
+  fitUntilLabel: '30 de setembro de 2026',
+  finalTest: {
+    label: 'julho a setembro de 2026',
+    week: { predicted: 0.36, observed: 0.38 },
+    month: { predicted: 0.69, observed: 0.73 },
+  },
+};
+
+const mechanisms = (rays: number, wind: number, equipment: number) => ({
+  raios: rays,
+  'vento e árvores': wind,
+  'equipamento e sobrecarga': equipment,
+});
+
+export const seasonOutlook: SeasonOutlook = {
+  year: 2027,
+  referenceYears: [2019, 2026],
+  useClimate: true,
+  elNinoSeasons: 9,
+  firstElNinoYear: 1983,
+  referenceRainRange: [-0.18, 0.18],
+  scenarios: [
+    { id: 'tipico', name: 'El Niño típico', rain: -0.25, temperature: 0.4, extrapolation: false, mechanisms: mechanisms(-0.2, -0.15, 0.1) },
+    { id: 'seco', name: 'El Niño mais seco', rain: -0.4, temperature: 0.6, extrapolation: true, mechanisms: mechanisms(-0.3, -0.25, 0.15) },
+    { id: 'chuvoso', name: 'El Niño mais chuvoso', rain: 0.05, temperature: 0.2, extrapolation: false, mechanisms: mechanisms(0.02, 0.004, 0.05) },
+    { id: 'referencia', name: 'Média de 2019 a 2026', rain: 0, temperature: 0, extrapolation: false, mechanisms: mechanisms(0, 0, 0) },
+  ],
+};
+
+export const meta: Meta = {
+  generatedLabel: '5 de dezembro de 2026, 07:10',
+  notice: 'São estimativas de um projeto independente de pesquisa.',
+  forecast,
+  sheet: { start: '2025-10-01', endExclusive: '2026-10-01', label: 'outubro de 2025 a setembro de 2026', withheldLabel: null },
+  monthProfile: { years: 7, label: '2019 a 2025' },
+  causes: [
+    { key: 'Meio ambiente', name: 'Natureza', examples: 'chuva, raios, vento e árvores', origin: 'da natureza' },
+    { key: 'Próprias do sistema', name: 'Problemas na própria rede', examples: 'falha de equipamento', origin: 'da própria rede' },
+    { key: 'Terceiros', name: 'Ações de terceiros', examples: 'batida de carro em poste', origin: 'de ações de terceiros' },
+    { key: 'Outras', name: 'Outras causas', examples: 'causas sem grupo', origin: 'de outras causas' },
+  ],
+  coverage: { municipalities: 3, circuits: 5, customers: 3000, minCustomersPerCircuit: 50 },
+  season: seasonOutlook,
+};
+
+const seasonEntry: SeasonEntry = {
+  mean: 7,
+  minimum: 4.8,
+  maximum: 13.3,
+  scenarios: {
+    tipico: { central: 5.1, low: 4, high: 6.4 },
+    seco: { central: 4.3, low: 3.3, high: 6.2 },
+    chuvoso: { central: 7.4, low: 7.2, high: 7.5 },
+    referencia: { central: 7, low: 7, high: 7 },
+  },
+  elNinoRange: [3.3, 7.5],
+};
+
+const months = [0.05, 0.12, 0.15, 0.2, 0.1, 0.06, 0.05, 0.05, 0.05, 0.05, 0.06, 0.06];
+
+export const fortaleza: Municipality = {
+  kind: 'municipality',
+  code: '2304400',
+  name: 'Fortaleza',
+  circuitCount: 3,
+  customers: 1000,
+  hours: 20,
+  interruptions: 8.4,
+  position: 1,
+  chances: { week: 0.4, month: 0.7 },
+  monthShares: months,
+  causeShares: [0.6, 0.2, 0.1, 0.1],
+  season: seasonEntry,
+  highlights: { peakMonth: 4, rainySeasonShare: 0.57, mainCause: 0 },
+  circuits: [
+    { code: 'ABC01', hidden: false, customers: 600, hours: 25, interruptions: 9, relevantDays: 12, chances: { week: 0.5, month: 0.8 } },
+    { code: 'ABC02', hidden: false, customers: 380, hours: 12, interruptions: 6, relevantDays: 4, chances: { week: 0.2, month: 0.5 } },
+    { code: 'ABC03', hidden: true, customers: null, hours: null, interruptions: null, relevantDays: null, chances: { week: null, month: null } },
+  ],
+};
+
+export const state: StateOverview = {
+  kind: 'state',
+  code: 'ce',
+  name: 'Ceará',
+  municipalityCount: 3,
+  circuitCount: 5,
+  customers: 3000,
+  hours: 14,
+  interruptions: 7.2,
+  medianMunicipalityHours: 12.3,
+  chances: { week: 0.3, month: 0.6 },
+  monthShares: months,
+  causeShares: [0.5, 0.3, 0.1, 0.1],
+  season: seasonEntry,
+  highlights: { peakMonth: 4, rainySeasonShare: 0.52, mainCause: 0 },
+  fewestHours: [{ code: '2300101', name: 'Abaiara', hours: 4.5 }],
+  mostHours: [{ code: '2304400', name: 'Fortaleza', hours: 20 }],
+};
+
+export const municipalities: MunicipalitySummary[] = [
+  { code: '2300101', name: 'Abaiara', customers: 800, hours: 4.5, position: 3, chances: { week: 0.1, month: 0.3 } },
+  { code: '2304400', name: 'Fortaleza', customers: 1000, hours: 20, position: 1, chances: { week: 0.4, month: 0.7 } },
+  { code: '2306306', name: 'Itapajé', customers: 1200, hours: 12.3, position: 2, chances: { week: 0.2, month: 0.5 } },
+];
+
+export const showcase: Showcase = {
+  products: [
+    { title: 'Nobreak 600 VA', store: 'Loja A', url: 'https://loja.example/nobreak', photoUrl: 'https://api.example/v1/showcase/photos/a.webp' },
+    { title: 'Lanterna recarregável', store: 'Loja B', url: 'https://loja.example/lanterna', photoUrl: 'https://api.example/v1/showcase/photos/b.webp' },
+  ],
+  advertiserFormUrl: 'https://forms.example/anunciar',
+};

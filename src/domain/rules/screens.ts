@@ -1,0 +1,40 @@
+/** Telas da sequência de um lugar, na ordem da v1. Os ids aparecem nos endereços (`&tela=`). */
+export const SCREEN_IDS = [
+  'horas', 'posicao', 'semana', 'mes', 'quadra', 'meses', 'causas', 'circuitos', 'produtos', 'sobre',
+] as const;
+
+export type ScreenId = (typeof SCREEN_IDS)[number];
+
+export function isScreenId(value: string | null): value is ScreenId {
+  return value !== null && (SCREEN_IDS as readonly string[]).includes(value);
+}
+
+/** Sem perspectiva da quadra, sem a tela; sem produtos, sem a aba. */
+export function screenOrder(hasSeason: boolean, hasProducts: boolean): ScreenId[] {
+  return SCREEN_IDS.filter(
+    (id) => (id !== 'quadra' || hasSeason) && (id !== 'produtos' || hasProducts),
+  );
+}
+
+const NAMES: Readonly<Record<ScreenId, string>> = {
+  horas: 'Horas',
+  posicao: 'Posição',
+  semana: 'Semana',
+  mes: 'Mês',
+  quadra: 'Quadra',
+  meses: 'Meses',
+  causas: 'Causas',
+  circuitos: 'Circuitos',
+  produtos: 'Produtos',
+  sobre: 'Sobre',
+};
+
+/** Nomes curtos do progresso; no estado, a posição é a lista de cidades e os circuitos, a tabela. */
+export function screenNames(isState: boolean): Readonly<Record<ScreenId, string>> {
+  return isState ? { ...NAMES, posicao: 'Cidades', circuitos: 'Tabela' } : NAMES;
+}
+
+/** Telas com texto centralizado (D-027; a quadra desde 2026-12-04). */
+export const CENTERED_SCREENS: ReadonlySet<ScreenId> = new Set([
+  'horas', 'posicao', 'semana', 'mes', 'quadra',
+]);

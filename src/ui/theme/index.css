@@ -1,0 +1,169 @@
+/* Luzômetro · identidade "Papel e tinta" (spec de 2026-12-02, §5), a mesma da v1. Só tema claro.
+   Contraste conferido nos 10 fundos: texto >= 13,9:1; secundário >= 5,9:1; dados >= 4,9:1;
+   branco sobre o verde-petróleo 6,0:1. O verde claro de apoio só aparece em marcas com rótulo
+   ou tabela ao lado; nunca é a única forma de ler o dado. */
+
+@import 'tailwindcss';
+
+/* Fontes servidas pelo próprio site (desenho v2 §2). Fraunces com os eixos opsz, wght e SOFT. */
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+
+@theme {
+  --color-*: initial;
+  --color-ink: #1e1b18;
+  --color-ink-2: #5c564f;
+  --color-data: #0e6e6e;
+  --color-data-dark: #0b5a5a;
+  --color-data-support: #9cc5c2;
+  --color-sun: #e9b44c;
+  --color-paper: #fbfaf7;
+  --color-white: #ffffff;
+  --color-track: rgb(30 27 24 / 0.12);
+  --color-line: rgb(30 27 24 / 0.16);
+  --color-paper-glass: rgb(251 250 247 / 0.94);
+  --color-paper-soft: rgb(251 250 247 / 0.92);
+  --color-white-soft: rgb(255 255 255 / 0.72);
+
+  --color-bg-hours: #e4ecef;
+  --color-bg-position: #f1eadf;
+  --color-bg-week: #e2ede6;
+  --color-bg-month: #ece6ee;
+  --color-bg-months: #f3e6df;
+  --color-bg-season: #f5edc9;
+  --color-bg-causes: #e8ebdd;
+  --color-bg-circuits: #f2f0ec;
+  --color-bg-products: #e9e9ef;
+  --color-bg-about: #fbfaf7;
+
+  --font-sans: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-title: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-title--font-variation-settings: 'SOFT' 100;
+
+  /* celular (390 px) → computador (>= 1100 px) */
+  --text-num: clamp(6rem, 3.6rem + 10vw, 10.5rem); /* 96 → 168 px */
+  --text-num--line-height: 0.9;
+  --text-num--letter-spacing: -0.03em;
+  --text-tit: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem); /* 30 → 44 px */
+  --text-tit--line-height: 1.15;
+  --text-rot: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); /* 16 → 18 px */
+  --text-txt: clamp(1.25rem, 1.2rem + 0.25vw, 1.375rem); /* 20 → 22 px */
+  --text-txt--line-height: 1.5;
+  --text-note: clamp(1rem, 0.98rem + 0.1vw, 1.0625rem); /* 16 → 17 px */
+  --text-brand: clamp(2rem, 1.6rem + 2vw, 3rem);
+  --text-hero: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  --text-hero--line-height: 1.05;
+
+  --radius-card: 1rem;
+  --breakpoint-wide: 56.25rem; /* barra lateral de progresso e duas colunas */
+
+  --animate-appear: appear linear both;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+:root {
+  --bar-height: 3.75rem;
+  --page-margin: clamp(1.5rem, 4vw, 3rem);
+  color-scheme: light;
+  accent-color: var(--color-data);
+}
+
+@layer base {
+  html {
+    scroll-snap-type: y proximity;
+    scroll-padding-block-start: var(--bar-height);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--text-txt);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  a {
+    color: var(--color-data);
+    text-decoration-line: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 0.08em;
+  }
+
+  a:hover {
+    color: var(--color-data-dark);
+    text-decoration-thickness: 0.14em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-data);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
+  .sem-js {
+    padding: 3rem var(--page-margin);
+  }
+
+  /* Tabelas (circuitos, cidades e as versões em tabela dos gráficos), como na v1. */
+  table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    text-align: start;
+    padding: 1rem 1rem 0.25rem;
+    font-weight: 700;
+    font-size: var(--text-rot);
+  }
+
+  th,
+  td {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    border-block-end: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  tbody th {
+    font-weight: 700;
+  }
+}
+
+/* Cada tela surge ao entrar na janela, só quando o navegador sabe animar pela rolagem e a
+   pessoa não pediu menos movimento. */
+@utility appear-on-scroll {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: var(--animate-appear);
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* Margens laterais das telas; no computador, espaço para a barra de progresso à direita. */
+@utility px-page {
+  padding-inline: var(--page-margin);
+}

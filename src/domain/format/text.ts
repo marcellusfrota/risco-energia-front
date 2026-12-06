@@ -1,0 +1,19 @@
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export function plural(n: number, one: string, many: string): string {
+  return n === 1 ? one : many;
+}
+
+/** Nome para comparar na busca: sem acentos, minúsculo e sem espaços nas pontas. */
+export function normalizeName(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+}
+
+const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+
+/** Ordem alfabética do português (acentos não mudam a ordem). */
+export function compareNames(a: string, b: string): number {
+  return collator.compare(a, b);
+}

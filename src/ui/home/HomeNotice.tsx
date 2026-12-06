@@ -1,0 +1,15 @@
+/** Aviso de que são estimativas, e o texto de privacidade. */
+export function HomeNotice({ privacy }: { privacy: string }) {
+  return (
+    <aside aria-label="Sobre estes números" className="grid gap-3 rounded-card bg-bg-position px-5 py-4 text-note">
+      <p>
+        <strong>Estimativas, não comunicação oficial.</strong> Projeto independente de pesquisa com dados
+        públicos da ANEEL, sem relação com a distribuidora nem com a ANEEL. Se a luz faltou agora, use os
+        canais da distribuidora.
+      </p>
+      <p>
+        <strong>Privacidade:</strong> {privacy}
+      </p>
+    </aside>
+  );
+}

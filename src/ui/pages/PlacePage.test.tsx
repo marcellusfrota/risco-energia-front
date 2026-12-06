@@ -1,0 +1,119 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { DataUnavailableError } from '../../application/errors.ts';
+import type { ScreenId } from '../../domain/rules/screens.ts';
+import { fakeGateway } from '../../test/fakeGateway.ts';
+import { meta, showcase, state } from '../../test/fixtures.ts';
+import { renderWithProviders } from '../../test/render.tsx';
+import { PlacePage } from './PlacePage.tsx';
+
+const FORTALEZA = '2304400';
+
+function renderPlace(code: string, gateway = fakeGateway(), screenId: ScreenId | null = null, moveFocus = false) {
+  return renderWithProviders(<PlacePage code={code} screen={screenId} moveFocus={moveFocus} navigationId={0} />, gateway);
+}
+
+const shownScreens = () =>
+  Array.from(document.querySelectorAll<HTMLElement>('section[data-screen]'), (s) => s.dataset.screen);
+
+describe('página de um lugar', () => {
+  it('município: telas na ordem da v1, barra, progresso e aviso', async () => {
+    renderPlace(FORTALEZA);
+    await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
+    expect(shownScreens()).toEqual([
+      'horas', 'posicao', 'semana', 'mes', 'quadra', 'meses', 'causas', 'circuitos', 'produtos', 'sobre',
+    ]);
+    const bar = screen.getByRole('banner');
+    expect(within(bar).getByText('Fortaleza')).toBeInTheDocument();
+    expect(within(bar).getByRole('link', { name: 'Trocar cidade' })).toHaveAttribute('href', '#busca');
+    const nav = screen.getByRole('navigation', { name: 'Telas de Fortaleza' });
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'Horas', 'Posição', 'Semana', 'Mês', 'Quadra', 'Meses', 'Causas', 'Circuitos', 'Produtos', 'Sobre',
+    ]);
+    expect(within(nav).getByRole('link', { name: 'Horas' })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('status')).toHaveTextContent('Fortaleza: 10 telas. Role para avançar.');
+    expect(document.title).toBe('Fortaleza · Luzômetro');
+    expect(window.location.hash).toBe(`#m=${FORTALEZA}&tela=horas`);
+  });
+
+  it('estado: lista de cidades no lugar dos circuitos, sem pedir a ficha de município', async () => {
+    const gateway = fakeGateway();
+    renderPlace('ce', gateway);
+    expect(
+      await screen.findByRole('heading', { level: 2, name: `As ${state.municipalityCount} cidades do Ceará` }),
+    ).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Telas de Ceará' });
+    expect(within(nav).getByRole('link', { name: 'Cidades' })).toHaveAttribute('href', '#m=ce&tela=posicao');
+    expect(within(nav).getByRole('link', { name: 'Tabela' })).toHaveAttribute('href', '#m=ce&tela=circuitos');
+    expect(gateway.getMunicipality).not.toHaveBeenCalled();
+  });
+
+  it('sem quadra e sem produtos: oito telas e o Sobre sem a pergunta dos produtos', async () => {
+    const gateway = fakeGateway({
+      getMeta: () => Promise.resolve({ ...meta, season: null }),
+      getShowcase: () => Promise.resolve({ ...showcase, products: [] }),
+    });
+    renderPlace(FORTALEZA, gateway);
+    await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
+    expect(shownScreens()).toEqual(['horas', 'posicao', 'semana', 'mes', 'meses', 'causas', 'circuitos', 'sobre']);
+    expect(screen.queryByText('Por que há produtos nesta página?')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Fortaleza: 8 telas. Role para avançar.');
+  });
+
+  it('Sobre com produtos traz a pergunta da publicidade; a aba marca os links como patrocinados', async () => {
+    renderPlace(FORTALEZA);
+    expect(await screen.findByRole('heading', { level: 3, name: 'Por que há produtos nesta página?' })).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: 'Ver na loja: Nobreak 600 VA (Loja A, abre em nova aba)' });
+    expect(link).toHaveAttribute('rel', 'sponsored noopener');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('município fora da lista volta à busca com a mensagem da v1, sem pedir a ficha', async () => {
+    const gateway = fakeGateway();
+    renderPlace('9999999', gateway);
+    expect(await screen.findByText('Não achamos essa cidade nesta base. Escolha um nome da lista.')).toBeVisible();
+    expect(screen.getByLabelText('Sua cidade no Ceará')).toHaveFocus();
+    expect(gateway.getMunicipality).not.toHaveBeenCalled();
+  });
+
+  it('ficha que a API não acha (404) também volta à busca', async () => {
+    renderPlace('2300101');
+    expect(await screen.findByText('Não achamos essa cidade nesta base. Escolha um nome da lista.')).toBeVisible();
+  });
+
+  it('endereço com tela: rola até ela e põe o foco no título', async () => {
+    renderPlace(FORTALEZA, fakeGateway(), 'causas', true);
+    await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
+    const title = document.getElementById('titulo-causas');
+    await waitFor(() => { expect(title).toHaveFocus(); });
+    expect(document.getElementById('tela-causas')?.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+    expect(window.location.hash).toBe(`#m=${FORTALEZA}&tela=causas`);
+  });
+
+  it('clicar no progresso leva à tela sem trocar de página', async () => {
+    const user = userEvent.setup();
+    renderPlace(FORTALEZA);
+    const nav = await screen.findByRole('navigation', { name: 'Telas de Fortaleza' });
+    await user.click(within(nav).getByRole('link', { name: 'Sobre' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Perguntas e respostas' })).toHaveFocus();
+    expect(document.getElementById('tela-sobre')?.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+  });
+
+  it('API fora do ar: mensagem e botão de tentar de novo', async () => {
+    const user = userEvent.setup();
+    const getMunicipality = vi.fn().mockRejectedValueOnce(new DataUnavailableError('x'));
+    const gateway = fakeGateway({ getMunicipality });
+    getMunicipality.mockImplementation((code: string) => fakeGateway().getMunicipality(code));
+    renderPlace(FORTALEZA, gateway);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não conseguimos carregar os dados agora.');
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' })).toBeInTheDocument();
+  });
+
+  it('vitrine com erro: as telas seguem, sem a aba de produtos', async () => {
+    renderPlace(FORTALEZA, fakeGateway({ getShowcase: () => Promise.reject(new DataUnavailableError('x')) }));
+    await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
+    expect(shownScreens()).not.toContain('produtos');
+  });
+});

@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import { causeCategory, causeLead, orderedCauses } from './causes.ts';
+import { chanceTexts } from './chance.ts';
+import { hoursComparison } from './hours.ts';
+import { rankFromEnd } from './position.ts';
+import { privacyText } from './privacy.ts';
+import { screenNames, screenOrder } from './screens.ts';
+import { forecast, meta } from '../../test/fixtures.ts';
+import type { Segment } from '../format/rich.ts';
+
+const plainText = (segments: readonly Segment[]) => segments.map((s) => s.text).join('');
+
+describe('ordem das telas', () => {
+  it('tem as dez telas quando há quadra e produtos', () => {
+    expect(screenOrder(true, true)).toEqual([
+      'horas', 'posicao', 'semana', 'mes', 'quadra', 'meses', 'causas', 'circuitos', 'produtos', 'sobre',
+    ]);
+  });
+
+  it('tira a quadra e os produtos quando não há', () => {
+    expect(screenOrder(false, false)).not.toContain('quadra');
+    expect(screenOrder(false, false)).not.toContain('produtos');
+  });
+
+  it('o estado chama posição de Cidades e circuitos de Tabela', () => {
+    expect(screenNames(true).posicao).toBe('Cidades');
+    expect(screenNames(true).circuitos).toBe('Tabela');
+    expect(screenNames(false).posicao).toBe('Posição');
+  });
+});
+
+describe('comparação das horas com a cidade típica', () => {
+  it('no estado, fala da mediana', () => {
+    expect(plainText(hoursComparison(null, 12.34, true))).toBe(
+      'sem energia. Metade das cidades ficou abaixo de 12,3 horas, e metade acima.',
+    );
+  });
+
+  it('diz "praticamente igual" abaixo de meia hora de diferença', () => {
+    const parts = hoursComparison(12.6, 12.3, false);
+    expect(parts.find((s) => s.strong)?.text).toBe('praticamente igual');
+    expect(plainText(parts)).toBe('sem energia, praticamente igual à cidade típica do Ceará (12,3 h).');
+  });
+
+  it('diz quantas horas a mais ou a menos', () => {
+    expect(plainText(hoursComparison(20, 12.3, false))).toBe(
+      'sem energia. São 7,7 horas a mais que a cidade típica do Ceará (12,3 h).',
+    );
+    expect(plainText(hoursComparison(10, 12.3, false))).toContain('2,3 horas a menos');
+  });
+});
+
+describe('posição no estado', () => {
+  it('conta do lado mais perto', () => {
+    expect(rankFromEnd(3, 168)).toEqual({ rank: 3, side: 'mais' });
+    expect(rankFromEnd(84, 168)).toEqual({ rank: 84, side: 'mais' });
+    expect(rankFromEnd(168, 168)).toEqual({ rank: 1, side: 'menos' });
+  });
+});
+
+describe('textos da chance', () => {
+  it('semana e próximo mês', () => {
+    expect(chanceTexts('semana', forecast, 'Fortaleza', false)).toEqual({
+      label: 'Próxima semana',
+      title: 'Na próxima semana, de 7 a 13 de dezembro de 2026',
+      note: 'Média dos circuitos de Fortaleza, ponderada pelos consumidores. Estimativa de 5 de dezembro de 2026.',
+    });
+    expect(chanceTexts('mes', forecast, 'Ceará', true).title).toBe('No próximo mês, janeiro de 2027');
+  });
+
+  it('diz "Este mês" quando o mês começa hoje', () => {
+    const today = { ...forecast, monthStart: forecast.today };
+    expect(chanceTexts('mes', today, 'Ceará', true)).toMatchObject({ label: 'Este mês', title: 'Neste mês, janeiro de 2027' });
+  });
+});
+
+describe('causas', () => {
+  it('começa a frase conforme o tamanho da fatia', () => {
+    expect(causeLead(0.55)).toBe('A maior parte');
+    expect(causeLead(0.45)).toBe('Cerca de metade');
+    expect(causeLead(0.44)).toBe('A maior fatia');
+  });
+
+  it('ordena pela fatia, com Outras sempre no fim', () => {
+    const items = orderedCauses(meta.causes, [0.2, 0.3, 0.1, 0.4]);
+    expect(items.map((c) => c.key)).toEqual(['Próprias do sistema', 'Meio ambiente', 'Terceiros', 'Outras']);
+  });
+
+  it('associa a categoria pela chave', () => {
+    expect(causeCategory('Meio ambiente')).toBe('nature');
+    expect(causeCategory('Desconhecida')).toBe('other');
+  });
+});
+
+describe('privacidade', () => {
+  it('com produtos e formulário é o texto do desenho', () => {
+    expect(privacyText(true, true)).toBe(
+      'A página não usa cookies e não guarda nada no seu navegador. Os números e as fotos dos produtos ' +
+        'vêm do servidor do próprio Luzômetro. A loja só recebe algo de você se você clicar num produto, ' +
+        'e o Google, se você abrir o formulário de anunciantes.',
+    );
+  });
+
+  it('se ajusta ao que existe', () => {
+    expect(privacyText(true, false)).toMatch(/clicar num produto\.$/);
+    expect(privacyText(false, true)).toMatch(/O Google só recebe algo de você pelo formulário/);
+    expect(privacyText(false, false)).toBe(
+      'A página não usa cookies e não guarda nada no seu navegador. Os números vêm do servidor do próprio Luzômetro.',
+    );
+  });
+});

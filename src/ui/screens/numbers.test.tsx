@@ -1,0 +1,82 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { fortaleza, meta, seasonOutlook, state } from '../../test/fixtures.ts';
+import { renderWithProviders } from '../../test/render.tsx';
+import { sequenceData } from '../../test/sequence.ts';
+import { ChanceScreen } from './ChanceScreen.tsx';
+import { HoursScreen } from './HoursScreen.tsx';
+import { PositionScreen } from './PositionScreen.tsx';
+import { SeasonScreen } from './SeasonScreen.tsx';
+
+const heading = () => screen.getByRole('heading', { level: 2 });
+
+describe('horas', () => {
+  it('município: número e comparação com a cidade típica', () => {
+    renderWithProviders(<HoursScreen data={sequenceData()} />);
+    expect(heading()).toHaveTextContent('Em 12 meses, cada consumidor ficou em média');
+    expect(screen.getByText('20,0')).toBeInTheDocument();
+    expect(screen.getByText(/São/).textContent).toBe('sem energia. São 7,7 horas a mais que a cidade típica do Ceará (12,3 h).');
+    expect(screen.getByText(/interrupções por consumidor/)).toHaveTextContent('Em média, 8,4 interrupções por consumidor no período.');
+    expect(screen.getByText(`De ${meta.sheet.label}.`)).toBeInTheDocument();
+  });
+
+  it('estado: fala da mediana', () => {
+    renderWithProviders(<HoursScreen data={sequenceData(state)} />);
+    expect(heading()).toHaveTextContent('cada consumidor do Ceará ficou em média');
+    expect(screen.getByText(/Metade das cidades/)).toHaveTextContent('Metade das cidades ficou abaixo de 12,3 horas, e metade acima.');
+  });
+});
+
+describe('posição', () => {
+  it('município: posição e régua com o rótulo da cidade', () => {
+    renderWithProviders(<PositionScreen data={sequenceData()} />);
+    expect(heading()).toHaveTextContent('Fortaleza é a 1ª cidade com mais horas sem energia');
+    expect(screen.getByRole('img', { name: /Fortaleza: 20,0 horas por consumidor\. As 3 cidades vão de 4,5 a 20,0/ })).toBeInTheDocument();
+  });
+
+  it('estado: faixa e listas de menos e mais horas', () => {
+    renderWithProviders(<PositionScreen data={sequenceData(state)} />);
+    expect(heading()).toHaveTextContent('De 4,5 a 20,0 horas');
+    const fewest = screen.getByRole('heading', { name: 'Menos horas' }).parentElement;
+    expect(within(fewest ?? document.body).getByRole('link', { name: 'Abaiara' })).toHaveAttribute('href', '#m=2300101');
+  });
+});
+
+describe('chance', () => {
+  it('município mostra a comparação com o Ceará', () => {
+    renderWithProviders(<ChanceScreen kind="semana" data={sequenceData()} />);
+    expect(heading()).toHaveTextContent('Na próxima semana, de 7 a 13 de dezembro de 2026');
+    expect(screen.getByText('40%')).toBeInTheDocument();
+    expect(screen.getByText(/No Ceará:/)).toHaveTextContent('No Ceará: 30%');
+  });
+
+  it('estado não se compara consigo mesmo', () => {
+    renderWithProviders(<ChanceScreen kind="mes" data={sequenceData(state)} />);
+    expect(heading()).toHaveTextContent('No próximo mês, janeiro de 2027');
+    expect(screen.queryByText(/No Ceará:/)).toBeNull();
+  });
+});
+
+describe('quadra chuvosa', () => {
+  it('com clima: cenários, mecanismos, tabela e cautelas', () => {
+    renderWithProviders(<SeasonScreen data={sequenceData()} outlook={seasonOutlook} />);
+    expect(heading()).toHaveTextContent(
+      'De fevereiro a maio de 2027, sob El Niño, cada consumidor de Fortaleza pode ficar de 3,3 a 7,5 horas sem energia',
+    );
+    expect(screen.getByText('5,1')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Variação das horas em cada cenário de El Niño' })).toHaveTextContent('Mais seco');
+    expect(screen.getByRole('img', { name: 'El Niño típico: 5,1 horas, provavelmente de 4,0 a 6,4' })).toBeInTheDocument();
+    expect(screen.getByText(/Cenários, não previsão/)).toHaveTextContent('leia com mais cautela.');
+  });
+
+  it('sem clima: só a média histórica', () => {
+    renderWithProviders(<SeasonScreen data={sequenceData()} outlook={{ ...seasonOutlook, useClimate: false }} />);
+    expect(heading()).toHaveTextContent('De fevereiro a maio, cada consumidor de Fortaleza costuma ficar de 4,8 a 13,3 horas sem energia');
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('sem entrada para o lugar', () => {
+    renderWithProviders(<SeasonScreen data={sequenceData({ ...fortaleza, season: null })} outlook={seasonOutlook} />);
+    expect(heading()).toHaveTextContent('Ainda não há perspectiva da quadra chuvosa para Fortaleza');
+  });
+});
