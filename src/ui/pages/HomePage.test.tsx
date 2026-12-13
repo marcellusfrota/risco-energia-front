@@ -73,4 +73,12 @@ describe('rodapé', () => {
     renderWithProviders(<Footer />);
     expect(await screen.findByRole('link', { name: /Preencha o formulário/ })).toHaveAttribute('href', 'https://forms.example/anunciar');
   });
+
+  it('mostra quem desenvolveu, mesmo sem o formulário', async () => {
+    renderWithProviders(<Footer />, fakeGateway({ getShowcase: () => Promise.reject(new DataUnavailableError('x')) }));
+    const credit = await screen.findByRole('link', { name: /Alpha Pixel Studio/ });
+    expect(credit).toHaveAttribute('href', 'https://alphapixelstudio.com.br');
+    expect(credit.closest('p')).toHaveTextContent('Desenvolvido por Alpha Pixel Studio');
+    expect(screen.queryByRole('link', { name: /Preencha o formulário/ })).not.toBeInTheDocument();
+  });
 });

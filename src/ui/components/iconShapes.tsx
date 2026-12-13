@@ -4,6 +4,14 @@ import type { ReactNode } from 'react';
 const Accent = ({ d }: { d: string }) => <path d={d} className="fill-sun" stroke="none" opacity={0.55} />;
 
 export const ICON_SHAPES = {
+  /** Lâmpada da marca (2026-12-13). */
+  lampada: (
+    <>
+      <Accent d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+      <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+      <path d="M9.5 19h5M10.5 21.5h3" />
+    </>
+  ),
   raio: (
     <>
       <Accent d="M13 2 4 14h7l-1 8 10-13h-7z" />

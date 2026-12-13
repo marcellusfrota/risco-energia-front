@@ -10,10 +10,44 @@
       name="description"
       content="Quanto, quando e por que falta luz em cada cidade do Ceará, com a chance estimada para a próxima semana e o próximo mês. Estimativas com dados públicos da ANEEL."
     />
+    <link rel="canonical" href="https://luzometro.com.br/" />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Luzômetro" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://luzometro.com.br/" />
+    <meta property="og:title" content="Luzômetro · a energia da sua cidade, mês a mês" />
+    <meta
+      property="og:description"
+      content="Quanto, quando e por que falta luz em cada cidade do Ceará, com a chance estimada para a próxima semana e o próximo mês. Estimativas com dados públicos da ANEEL."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Luzômetro",
+        "url": "https://luzometro.com.br/",
+        "inLanguage": "pt-BR",
+        "description": "Estimativas de quanto, quando e por que falta energia em cada município do Ceará, feitas com dados públicos por um projeto independente de pesquisa, sem relação com a distribuidora nem com a ANEEL."
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>
     <noscript><p class="sem-js">O Luzômetro precisa de JavaScript para montar as telas.</p></noscript>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Resumo em HTML para quem lê a página sem JavaScript (robôs de busca com IA); o React troca este conteúdo. -->
+      <div class="sem-js">
+        <h1>Luzômetro</h1>
+        <p>
+          Quanto, quando e por que falta energia em cada município do Ceará, com a chance estimada de uma interrupção
+          relevante na próxima semana e no próximo mês.
+        </p>
+        <p>
+          São estimativas de um projeto independente de pesquisa, feitas com dados públicos, sem relação com a
+          distribuidora nem com a ANEEL.
+        </p>
+      </div>
+    </div>
   </body>
 </html>

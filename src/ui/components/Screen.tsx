@@ -13,10 +13,12 @@ interface Props {
   readonly children?: ReactNode;
   /** Gráfico, tabela ou lista ao lado (ou abaixo) do texto. */
   readonly visual?: ReactNode;
+  /** Nota abaixo do texto e do visual, na largura toda. */
+  readonly footnote?: ReactNode;
 }
 
 /** Uma tela da sequência: rótulo com ícone, título focável e o conteúdo (`tela()` da v1). */
-export function Screen({ id, label, icon, title, children, visual }: Props) {
+export function Screen({ id, label, icon, title, children, visual, footnote }: Props) {
   const layout = screenLayout(id, visual !== undefined);
   const centered = CENTERED_SCREENS.has(id);
   return (
@@ -37,6 +39,7 @@ export function Screen({ id, label, icon, title, children, visual }: Props) {
           {children}
         </div>
         {visual !== undefined && <div className={layout.visual}>{visual}</div>}
+        {footnote !== undefined && <div className={layout.footnote}>{footnote}</div>}
       </div>
     </section>
   );

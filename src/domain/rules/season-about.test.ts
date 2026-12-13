@@ -41,9 +41,22 @@ describe('perguntas do Sobre', () => {
     expect(questions.at(-1)).toBe('A página coleta meus dados?');
   });
 
+  it('orienta sobre aparelhos queimados antes dos produtos, citando a ANEEL e a lei', () => {
+    const list = aboutQuestions(meta, true, 'p');
+    const i = list.findIndex((x) => x.question === 'O que fazer quando queimar aparelhos eletrônicos?');
+    expect(i).toBe(list.length - 3);
+    expect(list[i]?.answer).toContain('até 5 anos');
+    expect(list[i]?.answer).toContain('167');
+    expect(list[i]?.sources?.map((x) => x.url)).toEqual([
+      'https://www2.aneel.gov.br/cedoc/ren20211000.html',
+      'https://www.enel.com.br/content/dam/enel-br/one-hub-brasil---2018/tarifas-taxas-impostos/cear%C3%A1/Anexo-IV-Ren20211000.pdf',
+      'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm',
+    ]);
+  });
+
   it('sem quadra nem produtos, tira as duas perguntas', () => {
     const questions = aboutQuestions({ ...meta, season: null }, false, 'p').map((x) => x.question);
-    expect(questions).toHaveLength(9);
+    expect(questions).toHaveLength(10);
     expect(questions).not.toContain('Por que há produtos nesta página?');
   });
 

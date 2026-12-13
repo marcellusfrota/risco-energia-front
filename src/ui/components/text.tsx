@@ -14,9 +14,9 @@ export function Paragraph({ children }: { children: ReactNode }) {
   return <p className="max-w-[38rem] text-pretty">{children}</p>;
 }
 
-/** Nota de rodapé da tela: período, fonte, ressalvas. */
-export function Note({ children }: { children: ReactNode }) {
-  return <p className="max-w-[40rem] text-note text-ink-2">{children}</p>;
+/** Nota de rodapé da tela: período, fonte, ressalvas. `wide` tira o limite de largura. */
+export function Note({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+  return <p className={`${wide ? '' : 'max-w-[40rem] '}text-note text-ink-2`}>{children}</p>;
 }
 
 /** Destaque secundário em caixa clara (interrupções por consumidor). */

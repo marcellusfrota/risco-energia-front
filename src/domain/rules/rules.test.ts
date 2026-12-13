@@ -4,7 +4,7 @@ import { chanceTexts } from './chance.ts';
 import { hoursComparison } from './hours.ts';
 import { rankFromEnd } from './position.ts';
 import { privacyText } from './privacy.ts';
-import { screenNames, screenOrder } from './screens.ts';
+import { CENTERED_SCREENS, screenNames, screenOrder } from './screens.ts';
 import { forecast, meta } from '../../test/fixtures.ts';
 import type { Segment } from '../format/rich.ts';
 
@@ -26,6 +26,15 @@ describe('ordem das telas', () => {
     expect(screenNames(true).posicao).toBe('Cidades');
     expect(screenNames(true).circuitos).toBe('Tabela');
     expect(screenNames(false).posicao).toBe('Posição');
+  });
+
+  it('o menu chama as perguntas de F.A.Q.', () => {
+    expect(screenNames(false).sobre).toBe('F.A.Q.');
+    expect(screenNames(true).sobre).toBe('F.A.Q.');
+  });
+
+  it('centraliza só as telas de número; a quadra fica em duas colunas, como meses', () => {
+    expect([...CENTERED_SCREENS]).toEqual(['horas', 'posicao', 'semana', 'mes']);
   });
 });
 

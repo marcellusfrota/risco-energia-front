@@ -1,9 +1,17 @@
 import { formatPercent } from '../format/numbers.ts';
 import type { Meta } from '../models/meta.ts';
+import { DAMAGED_APPLIANCES } from './damagedAppliances.ts';
+
+/** Fonte citada numa resposta, com o endereço. */
+export interface Source {
+  readonly label: string;
+  readonly url: string;
+}
 
 export interface Question {
   readonly question: string;
   readonly answer: string;
+  readonly sources?: readonly Source[];
 }
 
 const q = (question: string, answer: string): Question => ({ question, answer });
@@ -61,6 +69,7 @@ export function aboutQuestions(meta: Meta, hasProducts: boolean, privacy: string
     q('Por que cidades com mais consumidores têm chance maior?', 'Porque é mais fácil uma interrupção atingir 100 consumidores num circuito grande. Para comparar, prefira cidades de tamanho parecido.'),
     q('O que é um circuito?', 'Um trecho da rede de média tensão que sai de uma subestação. Cada endereço é atendido por um circuito, e uma cidade costuma ter vários. O município de cada circuito é o mais frequente nos registros recentes.'),
     q('Qual é o período?', `Horas, interrupções, posição e causas: de ${meta.sheet.label}. Meses do ano: média de ${meta.monthProfile.label}, só anos completos. Chances: estimadas em ${f.todayLabel}.`),
+    DAMAGED_APPLIANCES,
     hasProducts ? PRODUCTS : null,
     q('A página coleta meus dados?', privacy),
   ];

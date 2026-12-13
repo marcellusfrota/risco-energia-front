@@ -47,11 +47,12 @@ export function SeasonScreen({ data, outlook }: { data: SequenceData; outlook: S
       icon="nuvem"
       title={`De fevereiro a maio de ${outlook.year}, sob El Niño, cada consumidor ${who} pode ficar de ${formatNumber(low)} a ${formatNumber(high)} horas sem energia`}
       visual={
-        <div className="mx-auto grid max-w-[40rem] items-start gap-10 xl:max-w-none xl:grid-cols-[minmax(21.5rem,1fr)_minmax(0,35rem)] xl:gap-12">
+        <div className="grid gap-10">
           <MechanismTable outlook={outlook} />
           <ScenarioBars outlook={outlook} entry={entry} placeName={place.name} />
         </div>
       }
+      footnote={<Note wide>{[CAVEAT, source, ...seasonWarnings(outlook)].join(' ')}</Note>}
     >
       <BigNumber value={formatNumber(entry.scenarios?.tipico?.central)} unit="h" />
       <Paragraph>
@@ -63,7 +64,6 @@ export function SeasonScreen({ data, outlook }: { data: SequenceData; outlook: S
           <RichText segments={segments} />
         </Paragraph>
       ))}
-      <Note>{[CAVEAT, source, ...seasonWarnings(outlook)].join(' ')}</Note>
     </Screen>
   );
 }

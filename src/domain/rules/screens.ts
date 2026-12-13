@@ -26,7 +26,7 @@ const NAMES: Readonly<Record<ScreenId, string>> = {
   causas: 'Causas',
   circuitos: 'Circuitos',
   produtos: 'Produtos',
-  sobre: 'Sobre',
+  sobre: 'F.A.Q.',
 };
 
 /** Nomes curtos do progresso; no estado, a posição é a lista de cidades e os circuitos, a tabela. */
@@ -34,7 +34,7 @@ export function screenNames(isState: boolean): Readonly<Record<ScreenId, string>
   return isState ? { ...NAMES, posicao: 'Cidades', circuitos: 'Tabela' } : NAMES;
 }
 
-/** Telas com texto centralizado (D-027; a quadra desde 2026-12-04). */
+/** Telas com texto centralizado (D-027). A quadra foi centralizada de 2026-12-04 a 2026-12-13; agora segue meses. */
 export const CENTERED_SCREENS: ReadonlySet<ScreenId> = new Set([
-  'horas', 'posicao', 'semana', 'mes', 'quadra',
+  'horas', 'posicao', 'semana', 'mes',
 ]);

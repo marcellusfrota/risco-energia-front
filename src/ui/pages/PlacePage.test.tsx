@@ -29,7 +29,7 @@ describe('página de um lugar', () => {
     expect(within(bar).getByRole('link', { name: 'Trocar cidade' })).toHaveAttribute('href', '#busca');
     const nav = screen.getByRole('navigation', { name: 'Telas de Fortaleza' });
     expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual([
-      'Horas', 'Posição', 'Semana', 'Mês', 'Quadra', 'Meses', 'Causas', 'Circuitos', 'Produtos', 'Sobre',
+      'Horas', 'Posição', 'Semana', 'Mês', 'Quadra', 'Meses', 'Causas', 'Circuitos', 'Produtos', 'F.A.Q.',
     ]);
     expect(within(nav).getByRole('link', { name: 'Horas' })).toHaveAttribute('aria-current', 'step');
     expect(screen.getByRole('status')).toHaveTextContent('Fortaleza: 10 telas. Role para avançar.');
@@ -95,7 +95,7 @@ describe('página de um lugar', () => {
     const user = userEvent.setup();
     renderPlace(FORTALEZA);
     const nav = await screen.findByRole('navigation', { name: 'Telas de Fortaleza' });
-    await user.click(within(nav).getByRole('link', { name: 'Sobre' }));
+    await user.click(within(nav).getByRole('link', { name: 'F.A.Q.' }));
     expect(screen.getByRole('heading', { level: 2, name: 'Perguntas e respostas' })).toHaveFocus();
     expect(document.getElementById('tela-sobre')?.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
   });

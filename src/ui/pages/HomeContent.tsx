@@ -6,6 +6,7 @@ import type { Showcase } from '../../domain/models/showcase.ts';
 import type { StateOverview } from '../../domain/models/state.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { privacyText } from '../../domain/rules/privacy.ts';
+import { Icon } from '../components/Icon.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { HomeNotice } from '../home/HomeNotice.tsx';
 import { StateCards } from '../home/StateCards.tsx';
@@ -39,7 +40,10 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
       <div className="mx-auto grid w-full max-w-[46rem] gap-6">
         <p className="grid gap-[0.15rem]">
           <span className="font-title text-brand font-bold tracking-[-0.02em] after:mt-[0.35rem] after:block after:h-[0.35rem] after:w-14 after:rounded-full after:bg-sun after:content-['']">
-            Luzômetro
+            <span className="inline-flex items-center gap-[0.3em]">
+              <Icon name="lampada" className="size-[0.9em]" />
+              Luzômetro
+            </span>
           </span>
           <span className="text-rot text-ink-2">a energia da sua cidade, mês a mês</span>
         </p>
