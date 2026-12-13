@@ -31,6 +31,22 @@ describe('envio do front ao S3', () => {
     });
   });
 
+  it('sobe as páginas dos lugares sem extensão, como HTML de cache curto, e o sitemap como XML', () => {
+    const [page, sitemap] = planUploads(['cidade/fortaleza/index.html', 'sitemap.xml']);
+    expect(page).toEqual({
+      file: 'cidade/fortaleza/index.html',
+      key: 'cidade/fortaleza',
+      contentType: 'text/html; charset=utf-8',
+      cacheControl: 'public, max-age=60',
+    });
+    expect(sitemap).toEqual({
+      file: 'sitemap.xml',
+      key: 'sitemap.xml',
+      contentType: 'application/xml; charset=utf-8',
+      cacheControl: 'public, max-age=60',
+    });
+  });
+
   it('recusa arquivo de tipo desconhecido', () => {
     expect(() => planUploads(['assets/mapa.bin'])).toThrow('assets/mapa.bin');
   });

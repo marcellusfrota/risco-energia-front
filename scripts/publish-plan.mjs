@@ -22,6 +22,7 @@ const CONTENT_TYPES = {
   '.json': 'application/json',
   '.webmanifest': 'application/manifest+json',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.webp': 'image/webp',
@@ -46,17 +47,23 @@ function byKey(a, b) {
   return a.key < b.key ? -1 : 1;
 }
 
+// Páginas dos lugares: dist/cidade/<slug>/index.html sobe como cidade/<slug>, sem extensão.
+const PLACE_PAGE = /^cidade\/([^/]+)\/index\.html$/;
+
 /**
- * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios: primeiro os assets
- * (nomes com hash, cache de um ano), depois os demais e, por último, o index.html (cache curto).
+ * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios ({ file, key, ... }):
+ * primeiro os assets (nomes com hash, cache de um ano), depois os demais e, por último, o
+ * index.html (cache curto).
  */
-export function planUploads(keys) {
-  return keys
-    .map((key) => {
-      const contentType = CONTENT_TYPES[extensionOf(key)];
-      if (!contentType) throw new Error(`Arquivo sem tipo conhecido no build: ${key}`);
+export function planUploads(files) {
+  return files
+    .map((file) => {
+      const page = PLACE_PAGE.exec(file);
+      const key = page ? `cidade/${page[1]}` : file;
+      const contentType = CONTENT_TYPES[extensionOf(file)];
+      if (!contentType) throw new Error(`Arquivo sem tipo conhecido no build: ${file}`);
       const cacheControl = key.startsWith('assets/') ? IMMUTABLE : SHORT;
-      return { key, contentType, cacheControl };
+      return { file, key, contentType, cacheControl };
     })
     .sort((a, b) => uploadOrder(a.key) - uploadOrder(b.key) || byKey(a, b));
 }

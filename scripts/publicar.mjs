@@ -1,6 +1,7 @@
 // Publica o front no bucket do S3: build apontando para a API de produção e envio de cada
 // arquivo com o tipo e o Cache-Control certos. Os assets (nomes com hash) vão primeiro e o
-// index.html por último, para a página nova nunca pedir um arquivo que ainda não chegou.
+// index.html por último, para a página nova nunca pedir um arquivo que ainda não chegou. Depois
+// do build, gera as páginas estáticas dos lugares, o sitemap.xml e a lista do llms.txt (paginas.mjs).
 // Com --limpar, depois do envio, apaga de assets/ o que saiu do build e tem 7 dias ou mais
 // (staleAssets); abas abertas com um index.html mais novo que isso continuam achando os assets.
 //
@@ -9,6 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { generatePages } from './paginas.mjs';
 import { API_URL, builtApiUrls, planUploads, staleAssets } from './publish-plan.mjs';
 
 const DIST = 'dist';
@@ -55,9 +57,9 @@ function listFiles() {
 
 const aws = () => process.env.AWS_CLI || 'aws';
 
-function upload(bucket, { key, contentType, cacheControl }) {
+function upload(bucket, { file, key, contentType, cacheControl }) {
   const args = [
-    's3', 'cp', join(DIST, ...key.split('/')), `s3://${bucket}/${key}`,
+    's3', 'cp', join(DIST, ...file.split('/')), `s3://${bucket}/${key}`,
     '--region', REGION, '--content-type', contentType, '--cache-control', cacheControl, '--only-show-errors',
   ];
   const result = spawnSync(aws(), args, { stdio: 'inherit' });
@@ -87,6 +89,7 @@ const args = process.argv.slice(2);
 const bucket = readBucket(args);
 build();
 checkBuild();
+console.log(`${await generatePages({ api: API_URL, dist: DIST })} páginas de lugares geradas.`);
 const uploads = planUploads(listFiles());
 for (const item of uploads) upload(bucket, item);
 console.log(`${uploads.length} arquivos enviados para s3://${bucket}.`);

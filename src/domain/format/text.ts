@@ -11,6 +11,11 @@ export function normalizeName(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 }
 
+/** Nome para endereço: sem acento, minúsculo, com hífens no lugar de espaços e sinais. */
+export function slugify(text: string): string {
+  return normalizeName(text).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
 const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
 
 /** Ordem alfabética do português (acentos não mudam a ordem). */

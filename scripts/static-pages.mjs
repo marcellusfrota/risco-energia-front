@@ -1,0 +1,84 @@
+// Montagem das páginas estáticas dos lugares a partir do index.html do build: título, descrição,
+// canonical, Open Graph, JSON-LD e o resumo em HTML (entre os marcadores do #root). Também o
+// sitemap.xml e a seção dos lugares no llms.txt. Funções puras; o gerador é paginas.mjs.
+
+export const SITE = 'https://luzometro.com.br';
+
+const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+export function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (char) => ENTITIES[char]);
+}
+
+/** Troca o único trecho que casa com `pattern`; se não houver exatamente um, o modelo mudou. */
+function replaceOnce(html, pattern, replace, label) {
+  const global = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`);
+  const count = html.match(global)?.length ?? 0;
+  if (count !== 1) throw new Error(`O index.html do build não tem exatamente um trecho de ${label} (${count}).`);
+  return html.replace(pattern, replace);
+}
+
+function jsonLd(page, url) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: page.summary.heading,
+    url,
+    inLanguage: 'pt-BR',
+    description: page.summary.description,
+    isPartOf: { '@type': 'WebSite', name: 'Luzômetro', url: `${SITE}/` },
+  };
+  // "<" escapado: o JSON fica dentro de uma tag <script>.
+  return JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
+}
+
+function summaryHtml(summary) {
+  const paragraphs = summary.paragraphs.map((text) => `        <p>${escapeHtml(text)}</p>`).join('\n');
+  return [
+    '<!-- resumo:inicio -->',
+    '      <div class="sem-js">',
+    `        <h1>${escapeHtml(summary.heading)}</h1>`,
+    paragraphs,
+    '        <p><a href="/">Ver as outras cidades do Ceará no Luzômetro</a></p>',
+    '      </div>',
+    '      <!-- resumo:fim -->',
+  ].join('\n');
+}
+
+/** HTML da página de um lugar: `page` = { code, path, summary } (summary vem de staticSummary). */
+export function renderPage(template, page) {
+  const url = `${SITE}${page.path}`;
+  const { title, description } = page.summary;
+  let html = template;
+  html = replaceOnce(html, /<html lang="pt-BR">/, () => `<html lang="pt-BR" data-lugar="${escapeHtml(page.code)}">`, 'html');
+  html = replaceOnce(html, /<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`, 'title');
+  html = replaceOnce(html, /(<meta\s+name="description"\s+content=")[^"]*(")/, (_, a, b) => `${a}${escapeHtml(description)}${b}`, 'description');
+  html = replaceOnce(html, /(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => `${a}${url}${b}`, 'canonical');
+  html = replaceOnce(html, /(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => `${a}${url}${b}`, 'og:url');
+  html = replaceOnce(html, /(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => `${a}${escapeHtml(title)}${b}`, 'og:title');
+  html = replaceOnce(
+    html,
+    /(<meta\s+property="og:description"\s+content=")[^"]*(")/,
+    (_, a, b) => `${a}${escapeHtml(description)}${b}`,
+    'og:description',
+  );
+  html = replaceOnce(
+    html,
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    () => `<script type="application/ld+json">\n${jsonLd(page, url)}\n    </script>`,
+    'JSON-LD',
+  );
+  html = replaceOnce(html, /<!-- resumo:inicio -->[\s\S]*?<!-- resumo:fim -->/, () => summaryHtml(page.summary), 'resumo');
+  return html;
+}
+
+/** sitemap.xml com os endereços e a data da publicação (AAAA-MM-DD). */
+export function sitemapXml(urls, lastmod) {
+  const entries = urls.map((url) => `  <url><loc>${escapeHtml(url)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+}
+
+/** Seção dos lugares para o fim do llms.txt: `entries` = [{ name, url }]. */
+export function llmsCities(entries) {
+  return `\n## Municípios\n\n${entries.map(({ name, url }) => `- [${name}](${url})`).join('\n')}\n`;
+}
