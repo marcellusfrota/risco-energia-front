@@ -60,3 +60,19 @@ export function planUploads(keys) {
     })
     .sort((a, b) => uploadOrder(a.key) - uploadOrder(b.key) || byKey(a, b));
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Assets do bucket que podem sair: só em assets/, fora do build novo e enviados há `minAgeDays`
+ * dias ou mais (abas abertas há menos tempo ainda podem pedir os nomes antigos). Em ordem de chave.
+ * `remote` traz { key, lastModified } da listagem do S3.
+ */
+export function staleAssets(remote, builtKeys, now, minAgeDays = 7) {
+  const built = new Set(builtKeys);
+  const limit = now.getTime() - minAgeDays * DAY_MS;
+  return remote
+    .filter(({ key, lastModified }) => key.startsWith('assets/') && !built.has(key) && new Date(lastModified).getTime() <= limit)
+    .map(({ key }) => key)
+    .sort();
+}

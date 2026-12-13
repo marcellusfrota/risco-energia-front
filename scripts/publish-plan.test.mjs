@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { API_URL, builtApiUrls, planUploads } from './publish-plan.mjs';
+import { API_URL, builtApiUrls, planUploads, staleAssets } from './publish-plan.mjs';
 
 describe('envio do front ao S3', () => {
   it('manda os assets primeiro e o index.html por último', () => {
@@ -59,5 +59,31 @@ describe('endereço da API gravado no build', () => {
   it('junta repetições e mostra cada endereço uma vez', () => {
     const code = "VITE_API_URL:'https://a.example' VITE_API_URL:'https://a.example' VITE_API_URL:'https://b.example'";
     expect(builtApiUrls(code)).toEqual(['https://a.example', 'https://b.example']);
+  });
+});
+
+describe('limpeza dos assets antigos', () => {
+  const now = new Date('2026-12-20T12:00:00Z');
+  const remote = [
+    { key: 'assets/index-Novo.js', lastModified: '2026-12-20T11:59:00Z' },
+    { key: 'assets/index-Velho.js', lastModified: '2026-12-10T12:00:00Z' },
+    { key: 'assets/index-Recente.js', lastModified: '2026-12-15T12:00:00Z' },
+    { key: 'assets/index-Limite.css', lastModified: '2026-12-13T12:00:00Z' },
+    { key: 'llms.txt', lastModified: '2026-01-01T00:00:00Z' },
+  ];
+  const built = ['index.html', 'llms.txt', 'assets/index-Novo.js'];
+
+  it('apaga só os assets que saíram do build e têm 7 dias ou mais', () => {
+    expect(staleAssets(remote, built, now)).toEqual(['assets/index-Limite.css', 'assets/index-Velho.js']);
+  });
+
+  it('nunca apaga o que está no build nem arquivos fora de assets/', () => {
+    const stale = staleAssets(remote, built, now);
+    expect(stale).not.toContain('assets/index-Novo.js');
+    expect(stale).not.toContain('llms.txt');
+  });
+
+  it('sem nada no bucket, não apaga nada', () => {
+    expect(staleAssets([], built, now)).toEqual([]);
   });
 });

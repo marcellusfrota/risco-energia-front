@@ -1,14 +1,15 @@
 // Publica o front no bucket do S3: build apontando para a API de produção e envio de cada
 // arquivo com o tipo e o Cache-Control certos. Os assets (nomes com hash) vão primeiro e o
 // index.html por último, para a página nova nunca pedir um arquivo que ainda não chegou.
-// Nada é apagado do bucket: abas abertas com o index.html anterior continuam achando os assets.
+// Com --limpar, depois do envio, apaga de assets/ o que saiu do build e tem 7 dias ou mais
+// (staleAssets); abas abertas com um index.html mais novo que isso continuam achando os assets.
 //
-// Uso, na pasta front/:  npm run publicar -- --bucket <bucket do front>
+// Uso, na pasta front/:  npm run publicar -- --bucket <bucket do front> [--limpar]
 // A AWS CLI usa a sessão do `aws login`. Se ela não estiver no PATH, aponte AWS_CLI para ela.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
-import { API_URL, builtApiUrls, planUploads } from './publish-plan.mjs';
+import { API_URL, builtApiUrls, planUploads, staleAssets } from './publish-plan.mjs';
 
 const DIST = 'dist';
 const REGION = 'sa-east-1';
@@ -52,19 +53,41 @@ function listFiles() {
     .map((path) => path.split(sep).join('/'));
 }
 
+const aws = () => process.env.AWS_CLI || 'aws';
+
 function upload(bucket, { key, contentType, cacheControl }) {
-  const aws = process.env.AWS_CLI || 'aws';
   const args = [
     's3', 'cp', join(DIST, ...key.split('/')), `s3://${bucket}/${key}`,
     '--region', REGION, '--content-type', contentType, '--cache-control', cacheControl, '--only-show-errors',
   ];
-  const result = spawnSync(aws, args, { stdio: 'inherit' });
+  const result = spawnSync(aws(), args, { stdio: 'inherit' });
   if (result.status !== 0) fail(`O envio de ${key} falhou. Rode de novo: os arquivos já enviados não mudam.`);
 }
 
-const bucket = readBucket(process.argv.slice(2));
+function listRemoteAssets(bucket) {
+  const args = [
+    's3api', 'list-objects-v2', '--bucket', bucket, '--prefix', 'assets/', '--region', REGION,
+    '--query', 'Contents[].{key: Key, lastModified: LastModified}', '--output', 'json',
+  ];
+  const result = spawnSync(aws(), args, { encoding: 'utf8' });
+  if (result.status !== 0) fail(`A listagem dos assets falhou; nada foi apagado.\n${result.stderr}`);
+  return JSON.parse(result.stdout.trim() || 'null') ?? [];
+}
+
+function clean(bucket, builtKeys) {
+  const stale = staleAssets(listRemoteAssets(bucket), builtKeys, new Date());
+  for (const key of stale) {
+    const result = spawnSync(aws(), ['s3', 'rm', `s3://${bucket}/${key}`, '--region', REGION, '--only-show-errors'], { stdio: 'inherit' });
+    if (result.status !== 0) fail(`A remoção de ${key} falhou. O site não é afetado; rode de novo depois.`);
+  }
+  console.log(`${stale.length} assets antigos apagados.`);
+}
+
+const args = process.argv.slice(2);
+const bucket = readBucket(args);
 build();
 checkBuild();
 const uploads = planUploads(listFiles());
 for (const item of uploads) upload(bucket, item);
 console.log(`${uploads.length} arquivos enviados para s3://${bucket}.`);
+if (args.includes('--limpar')) clean(bucket, uploads.map((item) => item.key));
