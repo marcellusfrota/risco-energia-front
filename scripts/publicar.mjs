@@ -1,0 +1,70 @@
+// Publica o front no bucket do S3: build apontando para a API de produção e envio de cada
+// arquivo com o tipo e o Cache-Control certos. Os assets (nomes com hash) vão primeiro e o
+// index.html por último, para a página nova nunca pedir um arquivo que ainda não chegou.
+// Nada é apagado do bucket: abas abertas com o index.html anterior continuam achando os assets.
+//
+// Uso, na pasta front/:  npm run publicar -- --bucket <bucket do front>
+// A AWS CLI usa a sessão do `aws login`. Se ela não estiver no PATH, aponte AWS_CLI para ela.
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { API_URL, builtApiUrls, planUploads } from './publish-plan.mjs';
+
+const DIST = 'dist';
+const REGION = 'sa-east-1';
+const BUCKET_NAME = /^luzometro-front-[0-9a-f]+$/;
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+function readBucket(args) {
+  const index = args.indexOf('--bucket');
+  const bucket = index >= 0 ? args[index + 1] : undefined;
+  if (!bucket || !BUCKET_NAME.test(bucket)) fail('Informe o bucket do front: --bucket luzometro-front-<sufixo>.');
+  return bucket;
+}
+
+function build() {
+  // As variáveis do processo valem mais que os arquivos .env do Vite (o .env.local aponta para 127.0.0.1).
+  const env = { ...process.env, VITE_API_URL: API_URL };
+  const result = spawnSync('npm run build', { shell: true, stdio: 'inherit', env });
+  if (result.status !== 0) fail('O build falhou; nada foi enviado.');
+}
+
+function checkBuild() {
+  if (!existsSync(join(DIST, 'index.html'))) fail('O build não gerou dist/index.html; nada foi enviado.');
+  const assets = join(DIST, 'assets');
+  const code = readdirSync(assets)
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => readFileSync(join(assets, name), 'utf8'))
+    .join(' ');
+  const urls = builtApiUrls(code);
+  if (urls.length !== 1 || urls[0] !== API_URL) {
+    fail(`O build aponta para ${urls.join(', ') || 'nenhum endereço'}, e não só para ${API_URL}; nada foi enviado.`);
+  }
+}
+
+function listFiles() {
+  return readdirSync(DIST, { recursive: true })
+    .filter((path) => statSync(join(DIST, path)).isFile())
+    .map((path) => path.split(sep).join('/'));
+}
+
+function upload(bucket, { key, contentType, cacheControl }) {
+  const aws = process.env.AWS_CLI || 'aws';
+  const args = [
+    's3', 'cp', join(DIST, ...key.split('/')), `s3://${bucket}/${key}`,
+    '--region', REGION, '--content-type', contentType, '--cache-control', cacheControl, '--only-show-errors',
+  ];
+  const result = spawnSync(aws, args, { stdio: 'inherit' });
+  if (result.status !== 0) fail(`O envio de ${key} falhou. Rode de novo: os arquivos já enviados não mudam.`);
+}
+
+const bucket = readBucket(process.argv.slice(2));
+build();
+checkBuild();
+const uploads = planUploads(listFiles());
+for (const item of uploads) upload(bucket, item);
+console.log(`${uploads.length} arquivos enviados para s3://${bucket}.`);

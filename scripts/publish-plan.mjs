@@ -1,0 +1,62 @@
+// Plano do envio do build ao S3: chave, tipo e Cache-Control de cada arquivo, em ordem.
+// Os tipos vêm de uma tabela fixa, sem depender do palpite da AWS CLI pela extensão.
+
+export const API_URL = 'https://api.luzometro.com.br';
+
+// O Vite grava o import.meta.env como objeto literal: VITE_API_URL:`...` (o minificador
+// pode usar crase, aspas simples ou duplas). Exemplos em mensagens de erro não casam.
+const BUILT_API_URL = /VITE_API_URL:(["'`])([^"'`]*)\1/g;
+
+/** Endereços da API gravados no build, sem repetição, na ordem em que aparecem. */
+export function builtApiUrls(code) {
+  return [...new Set(Array.from(code.matchAll(BUILT_API_URL), (match) => match[2]))];
+}
+
+const IMMUTABLE = 'public, max-age=31536000, immutable';
+const SHORT = 'public, max-age=60';
+
+const CONTENT_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+};
+
+function extensionOf(key) {
+  const name = key.slice(key.lastIndexOf('/') + 1);
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(dot).toLowerCase() : '';
+}
+
+function uploadOrder(key) {
+  if (key.startsWith('assets/')) return 0;
+  return key === 'index.html' ? 2 : 1;
+}
+
+function byKey(a, b) {
+  if (a.key === b.key) return 0;
+  return a.key < b.key ? -1 : 1;
+}
+
+/**
+ * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios: primeiro os assets
+ * (nomes com hash, cache de um ano), depois os demais e, por último, o index.html (cache curto).
+ */
+export function planUploads(keys) {
+  return keys
+    .map((key) => {
+      const contentType = CONTENT_TYPES[extensionOf(key)];
+      if (!contentType) throw new Error(`Arquivo sem tipo conhecido no build: ${key}`);
+      const cacheControl = key.startsWith('assets/') ? IMMUTABLE : SHORT;
+      return { key, contentType, cacheControl };
+    })
+    .sort((a, b) => uploadOrder(a.key) - uploadOrder(b.key) || byKey(a, b));
+}
