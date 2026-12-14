@@ -122,8 +122,13 @@ export const municipalities: MunicipalitySummary[] = [
 
 export const showcase: Showcase = {
   products: [
-    { title: 'Nobreak 600 VA', store: 'Loja A', url: 'https://loja.example/nobreak', photoUrl: 'https://api.example/v1/showcase/photos/a.webp' },
-    { title: 'Lanterna recarregável', store: 'Loja B', url: 'https://loja.example/lanterna', photoUrl: 'https://api.example/v1/showcase/photos/b.webp' },
+    { title: 'Nobreak 600 VA', store: 'Loja A', url: 'https://loja.example/nobreak', photoUrl: 'https://api.example/v1/showcase/photos/a.webp', category: 'energia-de-reserva' },
+    { title: 'Painel solar 550 W', store: 'Loja B', url: 'https://loja.example/painel', photoUrl: 'https://api.example/v1/showcase/photos/b.webp', category: 'energia-solar' },
+    { title: 'Estação de energia portátil', store: 'Loja A', url: 'https://loja.example/estacao', photoUrl: 'https://api.example/v1/showcase/photos/c.webp', category: 'energia-de-reserva' },
+  ],
+  categories: [
+    { slug: 'energia-de-reserva', label: 'Energia de reserva' },
+    { slug: 'energia-solar', label: 'Energia solar' },
   ],
   advertiserFormUrl: 'https://forms.example/anunciar',
 };

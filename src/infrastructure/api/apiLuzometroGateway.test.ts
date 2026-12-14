@@ -21,8 +21,12 @@ const responses: Record<string, unknown> = {
   } satisfies MunicipalityDto,
   '/v1/showcase': {
     products: [
-      { title: 'Nobreak', store: 'Loja', url: 'https://loja.example/a', photoPath: '/v1/showcase/photos/a.webp' },
-      { title: 'Ruim', store: 'Loja', url: 'javascript:alert(1)', photoPath: '/v1/showcase/photos/b.webp' },
+      { title: 'Nobreak', store: 'Loja', url: 'https://loja.example/a', photoPath: '/v1/showcase/photos/a.webp', category: 'energia-de-reserva' },
+      { title: 'Ruim', store: 'Loja', url: 'javascript:alert(1)', photoPath: '/v1/showcase/photos/b.webp', category: 'protecao' },
+    ],
+    categories: [
+      { slug: 'energia-de-reserva', label: 'Energia de reserva' },
+      { slug: 'protecao', label: 'Proteção dos aparelhos' },
     ],
     advertiserFormUrl: 'http://forms.example/sem-https',
   } satisfies ShowcaseDto,
@@ -75,8 +79,13 @@ describe('adaptador da API', () => {
   it('vitrine: foto com o endereço da API e só links https', async () => {
     const showcase = await gateway.getShowcase();
     expect(showcase.products).toEqual([
-      { title: 'Nobreak', store: 'Loja', url: 'https://loja.example/a', photoUrl: 'http://api.example/v1/showcase/photos/a.webp' },
+      {
+        title: 'Nobreak', store: 'Loja', url: 'https://loja.example/a',
+        photoUrl: 'http://api.example/v1/showcase/photos/a.webp', category: 'energia-de-reserva',
+      },
     ]);
+    // A categoria do link recusado some junto com ele.
+    expect(showcase.categories).toEqual([{ slug: 'energia-de-reserva', label: 'Energia de reserva' }]);
     expect(showcase.advertiserFormUrl).toBeNull();
   });
 });

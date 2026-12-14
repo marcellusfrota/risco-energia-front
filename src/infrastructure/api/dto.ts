@@ -126,6 +126,8 @@ export interface MetaDto {
 }
 
 export interface ShowcaseDto {
-  products: { title: string; store: string; url: string; photoPath: string }[];
+  /** `category` e `categories` chegaram com os filtros (2026-12-14); a API anterior não os envia. */
+  products: { title: string; store: string; url: string; photoPath: string; category?: string }[];
+  categories?: { slug: string; label: string }[];
   advertiserFormUrl: string | null;
 }

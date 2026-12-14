@@ -36,7 +36,7 @@ export function SequenceScreen({ id, data }: { id: ScreenId; data: SequenceData 
         <CircuitsScreen place={place} minCustomers={meta.coverage.minCustomersPerCircuit} />
       );
     case 'produtos':
-      return <ProductsScreen products={showcase.products} />;
+      return <ProductsScreen products={showcase.products} categories={showcase.categories} />;
     case 'sobre': {
       const hasProducts = showcase.products.length > 0;
       const privacy = privacyText(hasProducts, showcase.advertiserFormUrl !== null);
