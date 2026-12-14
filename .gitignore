@@ -9,3 +9,4 @@ coverage/
 
 # ---------- Documentação: só local ----------
 *.md
+!/README.md

@@ -1,0 +1,74 @@
+# Luzômetro · interface
+
+A interface do [Luzômetro](https://luzometro.com.br), que estima com dados públicos a chance de interrupções **não programadas** de energia no Ceará. Para o estado e para 168 municípios, ela mostra:
+
+- as horas sem energia por consumidor no ano;
+- a posição do lugar no estado;
+- os meses e as causas mais comuns;
+- os circuitos;
+- a perspectiva da quadra chuvosa;
+- a probabilidade de uma interrupção relevante na próxima semana e no próximo mês.
+
+Os dados vêm só da API, que está em [risco-energia-api](https://github.com/marcellusfrota/risco-energia-api), junto com a pesquisa e o modelo.
+
+**É um projeto independente de pesquisa, não um serviço operacional nem um sistema de alertas, e não tem relação com a Enel nem com a ANEEL.** Os números são estimativas estatísticas, não avisos oficiais.
+
+## Stack
+
+- React 19, TypeScript em modo estrito e Vite.
+- Tailwind CSS 4, com os tokens de cor e tipografia no `@theme`.
+- TanStack Query para os dados da API.
+- Vitest e Testing Library nos testes. ESLint com `typescript-eslint`, `react-hooks` e `jsx-a11y`.
+- Fontes servidas pelo próprio site: Fraunces e Atkinson Hyperlegible.
+
+## Como está organizado
+
+```
+src/
+├── domain/          # modelos e regras puras: formatação pt-BR, textos, ordem das telas
+├── application/     # porta de acesso aos dados (interface) e consultas
+├── infrastructure/  # cliente HTTP, DTOs da API /v1 e mapeadores DTO → domínio
+├── ui/              # componentes, gráficos em SVG, uma tela por arquivo, layout
+└── app/             # composição: provedores, injeção da porta, rotas
+```
+
+As dependências só apontam para dentro: o domínio não conhece React nem `fetch`. Os componentes recebem a porta de dados por contexto, e nos testes ela é trocada por uma porta falsa, sem rede.
+
+## Decisões de interface
+
+- **Acessibilidade como requisito**, com meta WCAG 2.2 AA:
+  - navegação por teclado, foco visível e avisos ao leitor de tela;
+  - respeito a `prefers-reduced-motion`;
+  - nenhuma informação só pela cor;
+  - nenhum carrossel que gire sozinho.
+- **Gráficos em SVG**, sem biblioteca de gráficos, cada um com uma tabela ou um texto equivalente.
+- **Tom sóbrio:** os riscos aparecem como estimativas, sem alarme.
+- **Páginas estáticas por lugar** (`cidade/<slug>/`), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos.
+- **Aba Produtos:** publicidade marcada como tal, com links `rel="sponsored"`. Ela não depende da cidade nem dos números de risco.
+
+## Uso local
+
+Requer Node 22.
+
+```
+npm install
+cp .env.example .env.local   # defina VITE_API_URL, por exemplo http://127.0.0.1:8000
+npm run dev                  # http://localhost:5173
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Para ver dados de verdade, suba a API localmente (instruções no repositório da API). A origem `http://localhost:5173` precisa estar liberada no CORS dela.
+
+## Publicação
+
+`npm run publicar` faz o build com o endereço da API de produção e confere que o build não traz outro endereço. Depois gera as páginas estáticas e envia os arquivos para um bucket S3 servido pelo CloudFront, nesta ordem:
+1. os arquivos com hash no nome, com cache longo e imutável;
+2. o resto, com cache curto;
+3. o `index.html`, por último.
+
+## Licença
+
+O código está sob a licença MIT com a condição Commons Clause: pode ser usado, copiado e modificado, mas não vendido (ver [LICENSE](LICENSE)). As fotos e os nomes dos produtos da vitrine pertencem às lojas e não fazem parte do código.
