@@ -61,9 +61,10 @@ describe('quadra chuvosa', () => {
   it('com clima: cenários, mecanismos, tabela e cautelas', () => {
     renderWithProviders(<SeasonScreen data={sequenceData()} outlook={seasonOutlook} />);
     expect(heading()).toHaveTextContent(
-      'De fevereiro a maio de 2027, sob El Niño, cada consumidor de Fortaleza pode ficar de 3,3 a 7,5 horas sem energia',
+      'De fevereiro a maio de 2027, sob El Niño, cada consumidor de Fortaleza pode ficar de 3,3 a 7,5 horas sem energia (5,1 h no cenário típico)',
     );
-    expect(screen.getByText('5,1')).toBeInTheDocument();
+    expect(screen.queryByText('5,1')).toBeNull();
+    expect(screen.getByText(/^Na média das quadras de/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Variação das horas em cada cenário de El Niño' })).toHaveTextContent('Mais seco');
     expect(screen.getByRole('img', { name: 'El Niño típico: 5,1 horas, provavelmente de 4,0 a 6,4' })).toBeInTheDocument();
     expect(screen.getByText(/Cenários, não previsão/)).toHaveTextContent('leia com mais cautela.');
@@ -71,7 +72,10 @@ describe('quadra chuvosa', () => {
 
   it('sem clima: só a média histórica', () => {
     renderWithProviders(<SeasonScreen data={sequenceData()} outlook={{ ...seasonOutlook, useClimate: false }} />);
-    expect(heading()).toHaveTextContent('De fevereiro a maio, cada consumidor de Fortaleza costuma ficar de 4,8 a 13,3 horas sem energia');
+    expect(heading()).toHaveTextContent(
+      /^De fevereiro a maio, cada consumidor de Fortaleza costuma ficar de 4,8 a 13,3 horas sem energia \(\d+,\d h em média\)$/,
+    );
+    expect(screen.getByText(/^A média vem das quadras de/)).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
   });
 

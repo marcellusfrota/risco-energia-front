@@ -79,5 +79,29 @@ describe('tabela das cidades (estado)', () => {
     expect(heading()).toHaveTextContent('As 3 cidades do Ceará');
     expect(firstColumn()).toEqual(['Fortaleza', 'Itapajé', 'Abaiara']);
     expect(screen.getByRole('link', { name: 'Itapajé' })).toHaveAttribute('href', '#m=2306306');
+    expect(screen.queryByRole('button', { name: 'Mostrar todas as cidades' })).toBeNull();
+  });
+
+  it('mostra 10 cidades e um botão para ver todas; a ordenação vale para todas', async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      code: `23000${String(i).padStart(2, '0')}`,
+      name: `Cidade ${String.fromCharCode(76 - i)}`,
+      customers: 100,
+      hours: i + 1,
+      position: 12 - i,
+      chances: { week: 0.1, month: 0.2 },
+    }));
+    renderWithProviders(<CitiesScreen municipalities={many} count={12} />);
+    expect(firstColumn()).toHaveLength(10);
+    expect(firstColumn()[0]).toBe('Cidade A');
+    await user.click(screen.getByRole('button', { name: /^Cidade/ }));
+    expect(firstColumn()).toHaveLength(10);
+    expect(firstColumn()[0]).toBe('Cidade A');
+    expect(firstColumn()[9]).toBe('Cidade J');
+    await user.click(screen.getByRole('button', { name: 'Mostrar todas as cidades' }));
+    expect(firstColumn()).toHaveLength(12);
+    expect(screen.queryByRole('button', { name: 'Mostrar todas as cidades' })).toBeNull();
+    expect(screen.getByRole('rowheader', { name: 'Cidade K' })).toHaveFocus();
   });
 });

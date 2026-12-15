@@ -5,7 +5,7 @@ import { MechanismTable } from '../charts/MechanismTable.tsx';
 import { ScenarioBars } from '../charts/ScenarioBars.tsx';
 import { RichText } from '../components/RichText.tsx';
 import { Screen } from '../components/Screen.tsx';
-import { BigNumber, Note, Paragraph } from '../components/text.tsx';
+import { Note, Paragraph } from '../components/text.tsx';
 import type { SequenceData } from './sequenceData.ts';
 
 const LABEL = 'Próxima quadra chuvosa';
@@ -27,11 +27,10 @@ export function SeasonScreen({ data, outlook }: { data: SequenceData; outlook: S
         id="quadra"
         label={LABEL}
         icon="nuvem"
-        title={`De fevereiro a maio, cada consumidor ${who} costuma ficar de ${formatNumber(entry.minimum)} a ${formatNumber(entry.maximum)} horas sem energia`}
+        title={`De fevereiro a maio, cada consumidor ${who} costuma ficar de ${formatNumber(entry.minimum)} a ${formatNumber(entry.maximum)} horas sem energia (${formatNumber(entry.mean)}\u00a0h em média)`}
       >
-        <BigNumber value={formatNumber(entry.mean)} unit="h" />
         <Paragraph>
-          {`é a média das quadras de ${r0} a ${r1}. Com o El Niño, a seca tende a reduzir as horas por raios, vento e árvores, ` +
+          {`A média vem das quadras de ${r0} a ${r1}. Com o El Niño, a seca tende a reduzir as horas por raios, vento e árvores, ` +
             'e o calor tende a aumentar as falhas de equipamento e sobrecarga. No nosso teste, esse ajuste pelo clima não acertou ' +
             'mais que a média simples, por isso não mostramos números por cenário.'}
         </Paragraph>
@@ -45,7 +44,7 @@ export function SeasonScreen({ data, outlook }: { data: SequenceData; outlook: S
       id="quadra"
       label={LABEL}
       icon="nuvem"
-      title={`De fevereiro a maio de ${outlook.year}, sob El Niño, cada consumidor ${who} pode ficar de ${formatNumber(low)} a ${formatNumber(high)} horas sem energia`}
+      title={`De fevereiro a maio de ${outlook.year}, sob El Niño, cada consumidor ${who} pode ficar de ${formatNumber(low)} a ${formatNumber(high)} horas sem energia (${formatNumber(entry.scenarios?.tipico?.central)}\u00a0h no cenário típico)`}
       visual={
         <div className="grid gap-10">
           <MechanismTable outlook={outlook} />
@@ -54,10 +53,9 @@ export function SeasonScreen({ data, outlook }: { data: SequenceData; outlook: S
       }
       footnote={<Note wide>{[CAVEAT, source, ...seasonWarnings(outlook)].join(' ')}</Note>}
     >
-      <BigNumber value={formatNumber(entry.scenarios?.tipico?.central)} unit="h" />
       <Paragraph>
-        {`no cenário típico de El Niño. Na média das quadras de ${r0} a ${r1}, foram `}
-        <strong>{`${formatNumber(entry.mean)} h`}</strong>.
+        {`Na média das quadras de ${r0} a ${r1}, foram `}
+        <strong>{`${formatNumber(entry.mean)}\u00a0h`}</strong>.
       </Paragraph>
       {mechanismParagraphs(outlook).map((segments, i) => (
         <Paragraph key={i}>

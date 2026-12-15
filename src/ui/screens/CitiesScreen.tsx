@@ -28,10 +28,14 @@ export function CitiesScreen({ municipalities, count }: { municipalities: readon
           rows={municipalities}
           rowKey={(m) => m.code}
           initialSort={{ column: 2, direction: 'descending' }}
+          limit={{ rows: 10, showAllLabel: 'Mostrar todas as cidades' }}
         />
       }
     >
-      <Paragraph>Toque no nome para ver a história da cidade. Os cabeçalhos ordenam a tabela.</Paragraph>
+      <Paragraph>
+        A tabela começa pelas 10 cidades com mais horas. Toque no nome para ver a história da cidade. Os cabeçalhos
+        ordenam a tabela.
+      </Paragraph>
     </Screen>
   );
 }
