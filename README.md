@@ -4,6 +4,7 @@ A interface do [Luzômetro](https://luzometro.com.br), que estima com dados púb
 
 - as horas sem energia por consumidor no ano;
 - a posição do lugar no estado;
+- no estado, um mapa das cidades pelas horas sem energia;
 - os meses e as causas mais comuns;
 - os circuitos;
 - a perspectiva da quadra chuvosa;
@@ -72,3 +73,9 @@ Para ver dados de verdade, suba a API localmente (instruções no repositório d
 ## Licença
 
 O código está sob a licença MIT com a condição Commons Clause: pode ser usado, copiado e modificado, mas não vendido (ver [LICENSE](LICENSE)). As fotos e os nomes dos produtos da vitrine pertencem às lojas e não fazem parte do código.
+
+O contorno das cidades no mapa (`src/ui/charts/maps/ceara.json`) não faz parte do código nem está sob a licença dele. Ele vem da Malha Municipal 2022 do IBGE, na versão simplificada da [API de malhas](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3), convertida por `scripts/malha.mjs`:
+- é dado público federal, de livre utilização (Decreto 8.777/2016, art. 4º);
+- o IBGE disponibiliza a malha municipal e os produtos derivados dela sob licença compatível com a Creative Commons BY 4.0;
+- crédito: IBGE, Malha Municipal 2022;
+- a malha não é a divisão político-administrativa oficial.

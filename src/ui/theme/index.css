@@ -36,6 +36,14 @@
   --color-bg-circuits: #f2f0ec;
   --color-bg-products: #e9e9ef;
   --color-bg-about: #fbfaf7;
+  --color-bg-map: #fbfaf7;
+  /* Mapa do estado (D-044): um tom só, claro → escuro = menos → mais horas. Validado sobre o papel. */
+  --color-map-1: #d9a291;
+  --color-map-2: #cb7960;
+  --color-map-3: #b35537;
+  --color-map-4: #923719;
+  --color-map-5: #6a2107;
+  --color-map-none: #dedad3;
 
   --font-sans: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-title: 'Fraunces Variable', Georgia, 'Times New Roman', serif;

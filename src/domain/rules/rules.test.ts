@@ -11,15 +11,22 @@ import type { Segment } from '../format/rich.ts';
 const plainText = (segments: readonly Segment[]) => segments.map((s) => s.text).join('');
 
 describe('ordem das telas', () => {
-  it('tem as dez telas quando há quadra e produtos', () => {
-    expect(screenOrder(true, true)).toEqual([
+  it('na cidade, as dez telas quando há quadra e produtos (sem o mapa)', () => {
+    expect(screenOrder(true, true, false)).toEqual([
       'horas', 'posicao', 'semana', 'mes', 'quadra', 'meses', 'causas', 'circuitos', 'produtos', 'sobre',
     ]);
   });
 
+  it('no estado, o mapa vem logo antes das cidades', () => {
+    expect(screenOrder(true, true, true)).toEqual([
+      'horas', 'mapa', 'posicao', 'semana', 'mes', 'quadra', 'meses', 'causas', 'circuitos', 'produtos', 'sobre',
+    ]);
+    expect(screenNames(true).mapa).toBe('Mapa');
+  });
+
   it('tira a quadra e os produtos quando não há', () => {
-    expect(screenOrder(false, false)).not.toContain('quadra');
-    expect(screenOrder(false, false)).not.toContain('produtos');
+    expect(screenOrder(false, false, true)).not.toContain('quadra');
+    expect(screenOrder(false, false, true)).not.toContain('produtos');
   });
 
   it('o estado chama posição de Cidades e circuitos de Tabela', () => {

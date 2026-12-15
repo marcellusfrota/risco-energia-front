@@ -1,0 +1,57 @@
+import { fireEvent, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { municipalities } from '../../test/fixtures.ts';
+import { renderWithProviders } from '../../test/render.tsx';
+import { MapScreen } from './MapScreen.tsx';
+
+const shape = (code: string) => {
+  const path = document.querySelector(`path[data-code="${code}"]`);
+  if (!path) throw new Error(`sem o caminho ${code}`);
+  return path;
+};
+
+describe('tela do mapa do estado', () => {
+  beforeEach(() => {
+    window.location.hash = '';
+  });
+
+  it('mapa com descrição, legenda em faixas e as cidades sem ficha', async () => {
+    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    const map = await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
+    expect(map).toHaveAccessibleName(/181 cidades sem ficha própria/);
+    expect(document.querySelectorAll('path[data-code]')).toHaveLength(184);
+    const legend = screen.getByRole('list', { name: 'Legenda do mapa' });
+    expect(legend).toHaveTextContent('até');
+    expect(legend).toHaveTextContent('mais de');
+    expect(legend).toHaveTextContent('sem ficha própria (181)');
+  });
+
+  it('texto: título, resumo calculado e o caminho para a tabela', async () => {
+    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Onde a energia mais falta no Ceará' })).toBeInTheDocument();
+    expect(screen.getByText(/Mais horas: Fortaleza, Itapajé e Abaiara\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'tabela' })).toHaveAttribute('href', '#m=ce&tela=circuitos');
+    expect(screen.getByText(/Fontes: ANEEL/)).toHaveTextContent('IBGE');
+    await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
+  });
+
+  it('clique numa cidade com ficha abre a cidade; sem ficha, nada acontece', async () => {
+    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
+    fireEvent.click(shape('2300150'));
+    expect(window.location.hash).toBe('');
+    fireEvent.click(shape('2304400'));
+    expect(window.location.hash).toBe('#m=2304400');
+  });
+
+  it('o ponteiro mostra a dica com as horas e a posição', async () => {
+    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
+    fireEvent.pointerMove(shape('2304400'), { clientX: 10, clientY: 10 });
+    expect(screen.getByText('20,0 h')).toBeInTheDocument();
+    expect(screen.getByText('Fortaleza · 1ª com mais horas')).toBeInTheDocument();
+    fireEvent.pointerMove(shape('2300150'), { clientX: 10, clientY: 10 });
+    expect(screen.getByText('Acarape')).toBeInTheDocument();
+    expect(screen.getByText('sem ficha própria')).toBeInTheDocument();
+  });
+});

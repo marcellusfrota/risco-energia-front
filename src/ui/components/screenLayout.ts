@@ -4,6 +4,7 @@ import { CENTERED_SCREENS, type ScreenId } from '../../domain/rules/screens.ts';
 const BACKGROUNDS: Readonly<Record<ScreenId, string>> = {
   horas: 'bg-bg-hours',
   posicao: 'bg-bg-position',
+  mapa: 'bg-bg-map',
   semana: 'bg-bg-week',
   mes: 'bg-bg-month',
   quadra: 'bg-bg-season',

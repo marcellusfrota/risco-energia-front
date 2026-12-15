@@ -6,6 +6,7 @@ import { ChanceScreen } from '../screens/ChanceScreen.tsx';
 import { CircuitsScreen } from '../screens/CircuitsScreen.tsx';
 import { CitiesScreen } from '../screens/CitiesScreen.tsx';
 import { HoursScreen } from '../screens/HoursScreen.tsx';
+import { MapScreen } from '../screens/MapScreen.tsx';
 import { MonthsScreen } from '../screens/MonthsScreen.tsx';
 import { PositionScreen } from '../screens/PositionScreen.tsx';
 import { ProductsScreen } from '../screens/ProductsScreen.tsx';
@@ -20,6 +21,8 @@ export function SequenceScreen({ id, data }: { id: ScreenId; data: SequenceData 
       return <HoursScreen data={data} />;
     case 'posicao':
       return <PositionScreen data={data} />;
+    case 'mapa':
+      return <MapScreen municipalities={data.municipalities} />;
     case 'semana':
     case 'mes':
       return <ChanceScreen kind={id} data={data} />;

@@ -23,7 +23,7 @@ export interface SequenceProps {
  */
 export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProps) {
   const { meta, place, showcase } = data;
-  const order = screenOrder(meta.season !== null, showcase.products.length > 0);
+  const order = screenOrder(meta.season !== null, showcase.products.length > 0, place.kind === 'state');
   const target = screen && order.includes(screen) ? screen : null;
   const first = order[0] ?? 'horas';
   const containerRef = useRef<HTMLDivElement>(null);
