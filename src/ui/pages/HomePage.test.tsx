@@ -1,33 +1,56 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DataUnavailableError } from '../../application/errors.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
-import { meta } from '../../test/fixtures.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { Footer } from '../layout/Footer.tsx';
 import { HomePage } from './HomePage.tsx';
 
 const props = { errorMessage: null, focusSearch: false, moveFocus: false, navigationId: 0 };
+const SEARCH = 'Escolha sua cidade ou veja o histórico do estado';
 
 describe('tela inicial', () => {
-  it('mostra os números do Ceará e o aviso', async () => {
-    renderWithProviders(<HomePage {...props} />);
+  it('mostra o seletor, a busca e o aviso, sem os números do estado', async () => {
+    const gateway = fakeGateway();
+    renderWithProviders(<HomePage {...props} />, gateway);
     expect(await screen.findByRole('heading', { level: 1, name: 'Como é a energia na sua cidade?' })).toBeInTheDocument();
-    expect(screen.getByText('14,0')).toBeInTheDocument();
-    expect(screen.getByText('30%')).toBeInTheDocument();
-    expect(screen.getByText(`de chance em ${meta.forecast.monthLabel}`)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Ver histórico do Ceará/ })).toHaveAttribute('href', '#m=ce');
+    expect(screen.queryByText('14,0')).not.toBeInTheDocument();
+    expect(screen.queryByText(/cobre/)).not.toBeInTheDocument();
     expect(screen.getByRole('complementary', { name: 'Sobre estes números' })).toHaveTextContent(
       'Os números e as fotos dos produtos vêm do servidor do próprio Luzômetro.',
     );
     expect(document.title).toBe('Luzômetro · a energia da sua cidade, mês a mês');
+    expect(gateway.getState).not.toHaveBeenCalled();
+  });
+
+  it('seletor de estado: Ceará marcado; São Paulo e Rio de Janeiro desativados', async () => {
+    renderWithProviders(<HomePage {...props} />);
+    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(3);
+    expect(within(group).getByRole('radio', { name: 'Ceará' })).toBeChecked();
+    for (const name of ['São Paulo', 'Rio de Janeiro']) {
+      const off = within(group).getByRole('radio', { name });
+      expect(off).toBeDisabled();
+      expect(off).not.toBeChecked();
+    }
+  });
+
+  it('ordem: seletor, busca e o botão do histórico do estado escolhido', async () => {
+    renderWithProviders(<HomePage {...props} />);
+    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
+    const search = screen.getByLabelText(SEARCH);
+    const history = screen.getByRole('link', { name: 'Ver histórico do estado: Ceará' });
+    expect(history).toHaveAttribute('href', '#m=ce');
+    expect(history).toHaveTextContent(/^Ver histórico do estado/);
+    expect(group.compareDocumentPosition(search)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(search.compareDocumentPosition(history)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('a busca aceita o nome sem acento e abre a cidade', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
-    await user.type(await screen.findByLabelText('Sua cidade no Ceará'), 'itapaje');
+    await user.type(await screen.findByLabelText(SEARCH), 'itapaje');
     await user.click(screen.getByRole('button', { name: 'Ver' }));
     expect(window.location.hash).toBe('#m=2306306');
   });
@@ -35,7 +58,7 @@ describe('tela inicial', () => {
   it('erros da busca: vazio e cidade fora da lista', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
-    const input = await screen.findByLabelText('Sua cidade no Ceará');
+    const input = await screen.findByLabelText(SEARCH);
     await user.click(screen.getByRole('button', { name: 'Ver' }));
     expect(screen.getByText('Digite o nome de uma cidade.')).toBeVisible();
     expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -47,24 +70,27 @@ describe('tela inicial', () => {
 
   it('chega com a mensagem de cidade desconhecida e o foco na busca', async () => {
     renderWithProviders(<HomePage {...props} errorMessage="Não achamos essa cidade nesta base. Escolha um nome da lista." />);
-    const input = await screen.findByLabelText('Sua cidade no Ceará');
+    const input = await screen.findByLabelText(SEARCH);
     expect(screen.getByText('Não achamos essa cidade nesta base. Escolha um nome da lista.')).toBeVisible();
     expect(input).toHaveFocus();
   });
 
   it('API fora do ar: mensagem e botão de tentar de novo', async () => {
     const user = userEvent.setup();
-    const getState = vi.fn().mockRejectedValueOnce(new DataUnavailableError('x')).mockResolvedValue((await fakeGateway().getState()));
-    renderWithProviders(<HomePage {...props} />, fakeGateway({ getState }));
+    const listMunicipalities = vi
+      .fn()
+      .mockRejectedValueOnce(new DataUnavailableError('x'))
+      .mockResolvedValue(await fakeGateway().listMunicipalities());
+    renderWithProviders(<HomePage {...props} />, fakeGateway({ listMunicipalities }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Não conseguimos carregar os dados agora.');
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
-    await waitFor(() => { expect(screen.getByText('14,0')).toBeInTheDocument(); });
-    expect(getState).toHaveBeenCalledTimes(2);
+    await waitFor(() => { expect(screen.getByLabelText(SEARCH)).toBeInTheDocument(); });
+    expect(listMunicipalities).toHaveBeenCalledTimes(2);
   });
 
   it('vitrine com erro não impede a tela', async () => {
     renderWithProviders(<HomePage {...props} />, fakeGateway({ getShowcase: () => Promise.reject(new DataUnavailableError('x')) }));
-    expect(await screen.findByText('14,0')).toBeInTheDocument();
+    expect(await screen.findByLabelText(SEARCH)).toBeInTheDocument();
   });
 });
 

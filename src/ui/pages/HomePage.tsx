@@ -1,7 +1,5 @@
-import { useMeta, useMunicipalities, useShowcase, useStateOverview } from '../../application/queries/queries.ts';
-import type { Meta } from '../../domain/models/meta.ts';
+import { useMunicipalities, useShowcase } from '../../application/queries/queries.ts';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
-import type { StateOverview } from '../../domain/models/state.ts';
 import { HOME_TITLE, useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { combine, optionalShowcase } from './combineQueries.ts';
 import { Main } from '../layout/Main.tsx';
@@ -16,14 +14,10 @@ export interface HomePageProps {
   readonly navigationId: number;
 }
 
-/** Tela inicial: busca da cidade e os números do Ceará. */
+/** Tela inicial: escolha do estado e busca da cidade. Os números do estado ficam na página dele (#m=ce). */
 export function HomePage(props: HomePageProps) {
   useDocumentTitle(HOME_TITLE);
-  const loaded = combine<[Meta, StateOverview, MunicipalitySummary[]]>(
-    useMeta(),
-    useStateOverview(),
-    useMunicipalities(),
-  );
+  const loaded = combine<[MunicipalitySummary[]]>(useMunicipalities());
   const showcase = optionalShowcase(useShowcase());
 
   if (loaded.status === 'error') {
@@ -40,13 +34,11 @@ export function HomePage(props: HomePageProps) {
       </Main>
     );
   }
-  const [meta, state, municipalities] = loaded.data;
+  const [municipalities] = loaded.data;
   return (
     <Main>
       <HomeContent
         {...props}
-        meta={meta}
-        state={state}
         municipalities={municipalities}
         showcase={showcase}
       />

@@ -119,6 +119,14 @@ export const ICON_SHAPES = {
       <path d="M9 11V7a3 3 0 0 1 6 0v4" />
     </>
   ),
+  /** Marca de escolhido (seletor de estado). */
+  marcado: (
+    <>
+      <circle cx="12" cy="12" r="9" className="fill-sun" stroke="none" opacity={0.55} />
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12.4 2.7 2.7L16.2 9.6" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICON_SHAPES;

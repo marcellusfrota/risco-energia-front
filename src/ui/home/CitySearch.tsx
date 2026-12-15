@@ -40,7 +40,7 @@ export function CitySearch({ municipalities, initialError, inputRef }: Props) {
   return (
     <form role="search" action="#" onSubmit={onSubmit}>
       <label htmlFor="campo-cidade" className="mb-2 block text-rot font-bold">
-        Sua cidade no Ceará
+        Escolha sua cidade ou veja o histórico do estado
       </label>
       <div className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-white py-[0.35rem] pr-[0.35rem] pl-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-data">
         <Icon name="buscar" className="size-[1.4rem] text-ink-2" />

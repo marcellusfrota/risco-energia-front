@@ -1,25 +1,24 @@
-import { useEffect, useRef } from 'react';
-import type { Meta } from '../../domain/models/meta.ts';
+import { useEffect, useRef, useState } from 'react';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
 import { STATE_CODE } from '../../domain/models/place.ts';
 import type { Showcase } from '../../domain/models/showcase.ts';
-import type { StateOverview } from '../../domain/models/state.ts';
-import { placeHash } from '../../domain/rules/addresses.ts';
+import { findStateChoice, STATE_CHOICES } from '../../domain/models/stateChoice.ts';
 import { privacyText } from '../../domain/rules/privacy.ts';
 import { Icon } from '../components/Icon.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { HomeNotice } from '../home/HomeNotice.tsx';
-import { StateCards } from '../home/StateCards.tsx';
+import { StateChooser } from '../home/StateChooser.tsx';
+import { StateHistoryLink } from '../home/StateHistoryLink.tsx';
 import type { HomePageProps } from './HomePage.tsx';
 
 interface Props extends HomePageProps {
-  readonly meta: Meta;
-  readonly state: StateOverview;
   readonly municipalities: readonly MunicipalitySummary[];
   readonly showcase: Showcase;
 }
 
 export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId, ...data }: Props) {
+  const [stateCode, setStateCode] = useState<string>(STATE_CODE);
+  const chosen = findStateChoice(stateCode);
   const searchRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -55,24 +54,14 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         >
           Como é a energia na sua cidade?
         </h1>
-        <p className="max-w-[36rem] text-ink-2">
-          Por enquanto, o Luzômetro cobre <strong className="text-ink">só as cidades do Ceará</strong>. A ideia
-          é incluir outros estados no futuro.
-        </p>
+        <StateChooser choices={STATE_CHOICES} value={chosen.code} onChange={setStateCode} />
         <CitySearch
           key={navigationId}
           municipalities={data.municipalities}
           initialError={errorMessage}
           inputRef={searchRef}
         />
-        <h2 className="mt-4 text-rot font-bold">No Ceará</h2>
-        <StateCards state={data.state} monthLabel={data.meta.forecast.monthLabel} />
-        <a
-          href={placeHash(STATE_CODE)}
-          className="inline-flex min-h-[3.25rem] items-center gap-[0.6rem] justify-self-start rounded-[0.9rem] border-2 border-data bg-white px-6 font-bold text-data no-underline hover:bg-data hover:text-white"
-        >
-          Ver histórico do Ceará<span aria-hidden="true">→</span>
-        </a>
+        <StateHistoryLink choice={chosen} />
         <HomeNotice privacy={privacy} />
       </div>
     </section>

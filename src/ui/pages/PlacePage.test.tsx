@@ -73,7 +73,7 @@ describe('página de um lugar', () => {
     const gateway = fakeGateway();
     renderPlace('9999999', gateway);
     expect(await screen.findByText('Não achamos essa cidade nesta base. Escolha um nome da lista.')).toBeVisible();
-    expect(screen.getByLabelText('Sua cidade no Ceará')).toHaveFocus();
+    expect(screen.getByLabelText('Escolha sua cidade ou veja o histórico do estado')).toHaveFocus();
     expect(gateway.getMunicipality).not.toHaveBeenCalled();
   });
 
