@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { SearchCity } from '../../domain/rules/citySearch.ts';
+import { type SearchCity, searchLabel } from '../../domain/rules/citySearch.ts';
 
 interface Props {
   readonly id: string;
@@ -25,7 +25,8 @@ function keepVisible(list: HTMLUListElement, active: number) {
 }
 
 /**
- * Lista de sugestões da busca. O foco fica no campo (o teclado age nele, pelo `aria-activedescendant`);
+ * Lista de sugestões da busca, sempre com a sigla do estado ("Lagoinha (SP)"): com mais estados,
+ * nomes iguais se distinguem. O foco fica no campo (o teclado age nele, pelo `aria-activedescendant`);
  * o clique ou o toque escolhem a cidade, e o `mousedown` sem efeito evita tirar o foco do campo antes.
  */
 export function CitySuggestions({ id, suggestions, active, onPick }: Props) {
@@ -55,7 +56,7 @@ export function CitySuggestions({ id, suggestions, active, onPick }: Props) {
           onClick={() => { onPick(city); }}
           className={`cursor-pointer px-4 py-3 text-txt ${index === active ? 'bg-data text-white' : 'text-ink hover:bg-track'}`}
         >
-          {city.name}
+          {searchLabel(city)}
         </li>
       ))}
     </ul>

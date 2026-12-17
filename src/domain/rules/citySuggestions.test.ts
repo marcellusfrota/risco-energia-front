@@ -33,6 +33,12 @@ describe('sugestões da busca', () => {
     expect(names('s')).toEqual(['Salto', "Santa Bárbara d'Oeste", 'Santos', 'São Carlos', 'São Paulo']);
   });
 
+  it('aceita o nome com a sigla, como aparece na lista; a sigla sozinha não acha todas', () => {
+    expect(names('São Paulo (SP)')).toEqual(['São Paulo']);
+    expect(names('sao paulo (sp)')).toEqual(['São Paulo']);
+    expect(names('sp')).toEqual([]);
+  });
+
   it('sem texto, sem sugestões; texto que não casa, lista vazia', () => {
     expect(names('')).toEqual([]);
     expect(names('   ')).toEqual([]);

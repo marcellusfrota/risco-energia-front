@@ -64,7 +64,7 @@ describe('tela inicial', () => {
     expect(window.location.hash).toBe('#m=2306306');
   });
 
-  it('a lista sugere só as cidades do estado marcado, sem acento nem maiúscula', async () => {
+  it('a lista sugere só as cidades do estado marcado, com a sigla, sem acento nem maiúscula', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
     const input = await screen.findByRole('combobox', { name: SEARCH });
@@ -72,14 +72,14 @@ describe('tela inicial', () => {
     expect(input).toHaveAttribute('aria-expanded', 'false');
     await user.type(input, 'a');
     expect(input).toHaveAttribute('aria-expanded', 'true');
-    expect(options()).toEqual(['Abaiara', 'Aratuba']);
+    expect(options()).toEqual(['Abaiara (CE)', 'Aratuba (CE)']);
     await user.click(screen.getByRole('radio', { name: 'São Paulo' }));
     await user.clear(input);
     await user.type(input, 'SAO');
-    expect(options()).toEqual(['São Paulo']);
+    expect(options()).toEqual(['São Paulo (SP)']);
     await user.clear(input);
     await user.type(input, 'ca');
-    expect(options()).toEqual(['Caçapava', 'Campinas']);
+    expect(options()).toEqual(['Caçapava (SP)', 'Campinas (SP)']);
   });
 
   it('teclado: as setas escolhem a sugestão, Enter abre a cidade e Esc fecha a lista', async () => {
@@ -91,11 +91,12 @@ describe('tela inicial', () => {
     await user.keyboard('{Escape}');
     expect(input).toHaveAttribute('aria-expanded', 'false');
     await user.keyboard('{ArrowDown}{ArrowDown}');
-    const active = screen.getByRole('option', { name: 'Campinas' });
+    const active = screen.getByRole('option', { name: 'Campinas (SP)' });
     expect(active).toHaveAttribute('aria-selected', 'true');
     expect(input).toHaveAttribute('aria-activedescendant', active.id);
     await user.keyboard('{Enter}');
     expect(window.location.hash).toBe('#m=3509502');
+    expect(input).toHaveValue('Campinas (SP)');
   });
 
   it('toque numa sugestão abre a cidade, e a lista diz quantas há', async () => {
@@ -103,7 +104,7 @@ describe('tela inicial', () => {
     renderWithProviders(<HomePage {...props} />);
     await user.type(await screen.findByRole('combobox', { name: SEARCH }), 'forta');
     expect(screen.getByRole('status')).toHaveTextContent('1 cidade na lista; use as setas para escolher.');
-    await user.click(screen.getByRole('option', { name: 'Fortaleza' }));
+    await user.click(screen.getByRole('option', { name: 'Fortaleza (CE)' }));
     expect(window.location.hash).toBe('#m=2304400');
   });
 

@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useMemo, useState } from 'react';
 import { plural } from '../../domain/format/text.ts';
-import type { SearchCity } from '../../domain/rules/citySearch.ts';
+import { type SearchCity, searchLabel } from '../../domain/rules/citySearch.ts';
 import { suggestCities } from '../../domain/rules/citySuggestions.ts';
 import { useAnnounce } from '../components/LiveAnnouncer.tsx';
 
@@ -37,7 +37,7 @@ export function useCityCombobox(cities: readonly SearchCity[], onPick: (city: Se
     setActive(-1);
   };
   const pick = (city: SearchCity) => {
-    setQuery(city.name);
+    setQuery(searchLabel(city));
     close();
     onPick(city);
   };
