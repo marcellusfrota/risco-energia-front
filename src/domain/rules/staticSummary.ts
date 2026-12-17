@@ -3,8 +3,11 @@ import { formatNumber, formatPercent } from '../format/numbers.ts';
 import { capitalize } from '../format/text.ts';
 import type { Meta } from '../models/meta.ts';
 import type { Place } from '../models/place.ts';
+import { statePath } from './addresses.ts';
 import { causeLead } from './causes.ts';
+import { periodLabel } from './period.ts';
 import { rankFromEnd } from './position.ts';
+import { statePhrases } from './states.ts';
 
 /** Texto da página estática de um lugar, para quem lê a página sem JavaScript. */
 export interface StaticSummary {
@@ -12,34 +15,42 @@ export interface StaticSummary {
   readonly description: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
+  /** Link do fim do resumo: na cidade, a página do estado; no estado, a busca. */
+  readonly link: { readonly href: string; readonly text: string };
 }
 
 const CHANCE =
   'A chance de uma interrupção relevante na próxima semana e no próximo mês é calculada todo dia e aparece na página interativa.';
+const TAIL = 'Posição no estado, meses e causas mais comuns, com dados públicos da ANEEL.';
 
 function hoursParagraph(place: Place, meta: Meta, of: string): string {
   if (place.hours === null) {
     return `Ainda não há registros suficientes para calcular as horas sem energia ${of} neste período.`;
   }
   return (
-    `De ${meta.sheet.label}, cada consumidor ${of} ficou em média ${formatNumber(place.hours)} horas sem energia, ` +
+    `De ${periodLabel(meta.sheet)}, cada consumidor ${of} ficou em média ${formatNumber(place.hours)} horas sem energia, ` +
     `em ${formatNumber(place.interruptions)} interrupções.`
   );
 }
 
 function positionParagraph(place: Place, meta: Meta): string | null {
   if (place.kind !== 'municipality' || place.hours === null) return null;
-  const { rank, side } = rankFromEnd(place.position, meta.coverage.municipalities);
-  return `${place.name} é a ${rank}ª cidade com ${side} horas sem energia entre os ${meta.coverage.municipalities} municípios do Ceará com dados.`;
+  const total = meta.coverage.municipalities;
+  const { rank, side } = rankFromEnd(place.position, total);
+  return (
+    `${place.name} é a ${rank}ª cidade com ${side} horas sem energia entre as ${total} cidades ` +
+    `${statePhrases(meta.state).of} com ficha própria.`
+  );
 }
 
+/** O mês de pico e, onde existe (no Ceará), a parte da quadra chuvosa. */
 function monthParagraph(place: Place): string | null {
   const peak = place.highlights.peakMonth;
   if (peak === null) return null;
-  return (
-    `${capitalize(monthName(peak))} é o mês em que a energia mais falta. Na quadra chuvosa, de fevereiro a maio, ` +
-    `ficam ${formatPercent(place.highlights.rainySeasonShare)} das horas sem energia do ano.`
-  );
+  const month = `${capitalize(monthName(peak))} é o mês em que a energia mais falta.`;
+  const rainy = place.highlights.rainySeasonShare;
+  if (rainy === null) return month;
+  return `${month} Na quadra chuvosa, de fevereiro a maio, ficam ${formatPercent(rainy)} das horas sem energia do ano.`;
 }
 
 function causeParagraph(place: Place, meta: Meta): string | null {
@@ -55,14 +66,15 @@ function causeParagraph(place: Place, meta: Meta): string | null {
  * publicado). Os números são os da publicação usada no build, com o período escrito.
  */
 export function staticSummary(place: Place, meta: Meta): StaticSummary {
+  const phrases = statePhrases(meta.state);
   const isState = place.kind === 'state';
-  const where = isState ? `no ${place.name}` : `em ${place.name}`;
-  const of = isState ? `do ${place.name}` : `de ${place.name}`;
-  const tail = 'Posição no estado, meses e causas mais comuns, com dados públicos da ANEEL.';
+  const where = isState ? phrases.in : `em ${place.name}`;
+  const of = isState ? phrases.of : `de ${place.name}`;
   const description =
     place.hours === null
       ? `Falta de energia ${where}: posição no estado, meses e causas mais comuns, com dados públicos da ANEEL.`
-      : `${capitalize(where)}, cada consumidor ficou em média ${formatNumber(place.hours)} horas sem energia de ${meta.sheet.label}. ${tail}`;
+      : `${capitalize(where)}, cada consumidor ficou em média ${formatNumber(place.hours)} horas sem energia de ` +
+        `${periodLabel(meta.sheet)}. ${TAIL}`;
   const paragraphs = [
     hoursParagraph(place, meta, of),
     positionParagraph(place, meta),
@@ -72,9 +84,12 @@ export function staticSummary(place: Place, meta: Meta): StaticSummary {
     meta.notice,
   ].filter((text): text is string => text !== null);
   return {
-    title: `Falta de energia ${where}${isState ? '' : ' (CE)'} · Luzômetro`,
+    title: `Falta de energia ${where}${isState ? '' : ` (${meta.state.abbreviation})`} · Luzômetro`,
     description,
     heading: `Falta de energia ${where}`,
     paragraphs,
+    link: isState
+      ? { href: '/', text: 'Buscar outra cidade no Luzômetro' }
+      : { href: statePath(meta.state.name), text: `Ver as outras cidades ${phrases.of} no Luzômetro` },
   };
 }

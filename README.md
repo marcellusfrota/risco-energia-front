@@ -1,18 +1,20 @@
 # Luzômetro · interface
 
-A interface do [Luzômetro](https://luzometro.com.br), que estima com dados públicos a chance de interrupções **não programadas** de energia no Ceará. Para o estado e para 168 municípios, ela mostra:
+A interface do [Luzômetro](https://luzometro.com.br), que estima com dados públicos a chance de interrupções **não programadas** de energia no Ceará e no estado de São Paulo. Para cada estado e para 588 municípios com ficha própria (168 no Ceará e 420 em São Paulo), ela mostra:
 
 - as horas sem energia por consumidor no ano;
 - a posição do lugar no estado;
 - no estado, um mapa das cidades pelas horas sem energia;
 - os meses e as causas mais comuns;
 - os circuitos;
-- a perspectiva da quadra chuvosa;
+- a perspectiva da quadra chuvosa, só no Ceará;
 - a probabilidade de uma interrupção relevante na próxima semana e no próximo mês.
+
+As outras 241 cidades (16 no Ceará e 225 em São Paulo) têm uma página que explica por que não têm ficha própria.
 
 Os dados vêm só da API, que está em [risco-energia-api](https://github.com/marcellusfrota/risco-energia-api), junto com a pesquisa e o modelo.
 
-**É um projeto independente de pesquisa, não um serviço operacional nem um sistema de alertas, e não tem relação com a Enel nem com a ANEEL.** Os números são estimativas estatísticas, não avisos oficiais.
+**É um projeto independente de pesquisa, não um serviço operacional nem um sistema de alertas, e não tem relação com as distribuidoras nem com a ANEEL.** Os números são estimativas estatísticas, não avisos oficiais.
 
 ## Stack
 
@@ -44,7 +46,7 @@ As dependências só apontam para dentro: o domínio não conhece React nem `fet
   - nenhum carrossel que gire sozinho.
 - **Gráficos em SVG**, sem biblioteca de gráficos, cada um com uma tabela ou um texto equivalente.
 - **Tom sóbrio:** os riscos aparecem como estimativas, sem alarme.
-- **Páginas estáticas por lugar** (`cidade/<slug>/`), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos.
+- **Páginas estáticas por lugar** (`estado/<slug>/` e `cidade/<slug>/`, com e sem ficha), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos.
 - **Aba Produtos:** publicidade marcada como tal, com links `rel="sponsored"`. Ela não depende da cidade nem dos números de risco.
 
 ## Uso local

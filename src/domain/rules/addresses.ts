@@ -23,9 +23,14 @@ export function parseHash(hash: string, pageCode: string | null = null): Route {
   return { kind: 'home', focusSearch: params.has('busca') };
 }
 
-/** Endereço da página estática de um lugar (`/cidade/juazeiro-do-norte`). */
+/** Endereço da página estática de uma cidade (`/cidade/juazeiro-do-norte`). */
 export function placePath(name: string): string {
   return `/cidade/${slugify(name)}`;
+}
+
+/** Endereço da página estática de um estado (`/estado/sao-paulo`): o prefixo separa o estado da capital. */
+export function statePath(name: string): string {
+  return `/estado/${slugify(name)}`;
 }
 
 export function placeHash(code: string, screen?: ScreenId | null): string {

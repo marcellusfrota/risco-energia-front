@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, llmsCities, renderPage, sitemapXml } from './static-pages.mjs';
+import { assertUniquePaths, escapeHtml, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
 
 const TEMPLATE = `<!doctype html>
 <html lang="pt-BR">
@@ -38,6 +38,7 @@ const PAGE = {
     description: 'Em Fortaleza, "aspas" & mais.',
     heading: 'Falta de energia em Fortaleza',
     paragraphs: ['Primeiro <parágrafo>.', 'Segundo.'],
+    link: { href: '/estado/ceara', text: 'Ver as outras cidades do Ceará no Luzômetro' },
   },
 };
 
@@ -63,10 +64,18 @@ describe('página estática de um lugar', () => {
     });
   });
 
+  it('endereço antigo: canônica, og:url e JSON-LD apontam para o endereço novo', () => {
+    const legacy = renderPage(TEMPLATE, { ...PAGE, code: 'ce', path: '/cidade/ceara', canonical: '/estado/ceara' });
+    expect(legacy).toContain('<link rel="canonical" href="https://luzometro.com.br/estado/ceara" />');
+    expect(legacy).toContain('<meta property="og:url" content="https://luzometro.com.br/estado/ceara" />');
+    expect(legacy).toContain('"url": "https://luzometro.com.br/estado/ceara"');
+    expect(legacy).toContain('<html lang="pt-BR" data-lugar="ce">');
+  });
+
   it('põe o resumo entre os marcadores, com o texto escapado, e mantém o JavaScript', () => {
     expect(html).toContain('<h1>Falta de energia em Fortaleza</h1>');
     expect(html).toContain('<p>Primeiro &lt;parágrafo&gt;.</p>');
-    expect(html).toContain('<a href="/">');
+    expect(html).toContain('<p><a href="/estado/ceara">Ver as outras cidades do Ceará no Luzômetro</a></p>');
     expect(html).not.toContain('<h1>Luzômetro</h1>');
     expect(html).toContain('src="/assets/index-Ab12.js"');
   });
@@ -84,10 +93,31 @@ describe('sitemap e llms.txt', () => {
     expect(xml.match(/<url>/g)).toHaveLength(2);
   });
 
-  it('acrescenta a seção dos lugares no formato do llms.txt', () => {
-    expect(llmsCities([{ name: 'Ceará', url: 'https://luzometro.com.br/cidade/ceara' }, { name: 'Fortaleza', url: 'https://luzometro.com.br/cidade/fortaleza' }])).toBe(
-      '\n## Municípios\n\n- [Ceará](https://luzometro.com.br/cidade/ceara)\n- [Fortaleza](https://luzometro.com.br/cidade/fortaleza)\n',
+  it('acrescenta as seções dos estados e das cidades no formato do llms.txt', () => {
+    expect(
+      llmsPlaces({
+        states: [{ name: 'Estado de São Paulo', url: 'https://luzometro.com.br/estado/sao-paulo' }],
+        cities: [{ name: 'Campinas (SP)', url: 'https://luzometro.com.br/cidade/campinas' }],
+      }),
+    ).toBe(
+      '\n## Estados\n\n- [Estado de São Paulo](https://luzometro.com.br/estado/sao-paulo)\n' +
+        '\n## Municípios\n\n- [Campinas (SP)](https://luzometro.com.br/cidade/campinas)\n',
     );
+  });
+
+  it('para se dois lugares teriam o mesmo endereço, citando os dois', () => {
+    expect(() =>
+      assertUniquePaths([
+        { path: '/cidade/x', name: 'X (CE)' },
+        { path: '/cidade/x', name: 'X (SP)' },
+      ]),
+    ).toThrow('X (CE) e X (SP) teriam o mesmo endereço (/cidade/x)');
+    expect(() =>
+      assertUniquePaths([
+        { path: '/cidade/sao-paulo', name: 'São Paulo (SP)' },
+        { path: '/estado/sao-paulo', name: 'Estado de São Paulo' },
+      ]),
+    ).not.toThrow();
   });
 
   it('escapa o que o HTML exige', () => {

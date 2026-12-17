@@ -1,20 +1,26 @@
-// Gera em dist/, depois do build, as páginas estáticas dos lugares (cidade/<slug>/index.html),
-// o sitemap.xml e a lista dos lugares no fim do llms.txt. Lê a API com o cliente e as regras de
-// texto do próprio front (o Node 22 roda os .ts direto).
+// Gera em dist/, depois do build, as páginas estáticas dos estados (estado/<slug>/index.html) e das
+// cidades, com e sem ficha (cidade/<slug>/index.html), o sitemap.xml e a lista dos lugares no fim do
+// llms.txt. Lê a API com o cliente e as regras de texto do próprio front (o Node 22 roda os .ts direto).
 //
 // Uso, na pasta front/, depois do build:  node scripts/paginas.mjs [--api http://127.0.0.1:8000]
 // Sem --api, lê a API de produção. O npm run publicar chama generatePages sozinho.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { placePath } from '../src/domain/rules/addresses.ts';
+import { compareNames } from '../src/domain/format/text.ts';
+import { placePath, statePath } from '../src/domain/rules/addresses.ts';
+import { statePhrases } from '../src/domain/rules/states.ts';
 import { staticSummary } from '../src/domain/rules/staticSummary.ts';
+import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutSheet.ts';
 import { ApiLuzometroGateway } from '../src/infrastructure/api/apiLuzometroGateway.ts';
 import { createHttpClient } from '../src/infrastructure/http/httpClient.ts';
 import { API_URL } from './publish-plan.mjs';
-import { SITE, llmsCities, renderPage, sitemapXml } from './static-pages.mjs';
+import { SITE, assertUniquePaths, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
 
 const PARALLEL = 4;
+
+/** Endereço já publicado de um estado: continua no ar, com a canônica no endereço novo. */
+const LEGACY_STATE_PATHS = { ce: '/cidade/ceara' };
 
 /** Como Promise.all, mas com no máximo `limit` chamadas à API ao mesmo tempo. */
 async function mapLimited(items, limit, fn) {
@@ -30,35 +36,64 @@ async function mapLimited(items, limit, fn) {
   return results;
 }
 
-/** Reescreve a seção dos lugares do llms.txt (rodar duas vezes não duplica a lista). */
-function writeLlms(dist, entries) {
+/** Reescreve as seções dos lugares do llms.txt (rodar duas vezes não duplica as listas). */
+function writeLlms(dist, places) {
   const path = join(dist, 'llms.txt');
   const text = readFileSync(path, 'utf8');
-  const start = text.indexOf('\n## Municípios');
-  const base = (start >= 0 ? text.slice(0, start) : text).replace(/\s+$/, '\n');
-  writeFileSync(path, base + llmsCities(entries));
+  const starts = ['\n## Estados', '\n## Municípios'].map((heading) => text.indexOf(heading)).filter((i) => i >= 0);
+  const base = (starts.length > 0 ? text.slice(0, Math.min(...starts)) : text).replace(/\s+$/, '\n');
+  writeFileSync(path, base + llmsPlaces(places));
+}
+
+/** As páginas de um estado: a dele (e a do endereço antigo), as das cidades com ficha e as das sem ficha. */
+async function statePages(gateway, ref) {
+  const [meta, state, cities] = await Promise.all([
+    gateway.getMeta(ref.code),
+    gateway.getState(ref),
+    gateway.listMunicipalities(ref.code),
+  ]);
+  const municipalities = await mapLimited(cities.withSheet, PARALLEL, (item) => gateway.getMunicipality(item.code));
+  const label = (name) => `${name} (${meta.state.abbreviation})`;
+  const own = { kind: 'state', code: ref.code, name: statePhrases(meta.state).label, path: statePath(ref.name), summary: staticSummary(state, meta) };
+  const legacy = LEGACY_STATE_PATHS[ref.code];
+  return [
+    own,
+    ...(legacy ? [{ ...own, kind: 'legacy', path: legacy, canonical: own.path }] : []),
+    ...municipalities.map((m) => ({
+      kind: 'city', code: m.code, name: label(m.name), path: placePath(m.name), summary: staticSummary(m, meta),
+    })),
+    ...cities.withoutSheet.map((c) => ({
+      kind: 'city', code: c.code, name: label(c.name), path: placePath(c.name), summary: withoutSheetSummary(c, meta),
+    })),
+  ];
 }
 
 export async function generatePages({ api = API_URL, dist = 'dist', today = new Date() } = {}) {
   const gateway = new ApiLuzometroGateway(createHttpClient({ baseUrl: api, timeoutMs: 20_000 }), api);
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
-  const ce = { code: 'ce', name: 'Ceará' };
-  const [meta, state, cities] = await Promise.all([gateway.getMeta(ce.code), gateway.getState(ce), gateway.listMunicipalities(ce.code)]);
-  const municipalities = await mapLimited(cities.withSheet, PARALLEL, (item) => gateway.getMunicipality(item.code));
-  const pages = new Map();
-  for (const place of [state, ...municipalities]) {
-    const path = placePath(place.name);
-    const other = pages.get(path);
-    if (other) throw new Error(`${other} e ${place.name} teriam o mesmo endereço (${path}); nada foi gerado a mais.`);
-    pages.set(path, place.name);
-    const dir = join(dist, ...path.slice(1).split('/'));
+  const pages = [];
+  for (const ref of await gateway.listStates()) pages.push(...(await statePages(gateway, ref)));
+  assertUniquePaths(pages);
+  for (const page of pages) {
+    const dir = join(dist, ...page.path.slice(1).split('/'));
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'index.html'), renderPage(template, { code: place.code, path, summary: staticSummary(place, meta) }));
+    writeFileSync(join(dir, 'index.html'), renderPage(template, page));
   }
-  const urls = [`${SITE}/`, ...[...pages.keys()].map((path) => `${SITE}${path}`)];
-  writeFileSync(join(dist, 'sitemap.xml'), sitemapXml(urls, today.toISOString().slice(0, 10)));
-  writeLlms(dist, [...pages].map(([path, name]) => ({ name, url: `${SITE}${path}` })));
-  return pages.size;
+  // Sitemap e llms.txt só com as canônicas: a página antiga do Ceará fica de fora.
+  const canonical = pages.filter((p) => p.kind !== 'legacy');
+  const entry = (p) => ({ name: p.name, url: `${SITE}${p.path}` });
+  writeFileSync(
+    join(dist, 'sitemap.xml'),
+    sitemapXml([`${SITE}/`, ...canonical.map((p) => `${SITE}${p.path}`)], today.toISOString().slice(0, 10)),
+  );
+  writeLlms(dist, {
+    states: canonical.filter((p) => p.kind === 'state').map(entry),
+    cities: canonical
+      .filter((p) => p.kind === 'city')
+      .sort((a, b) => compareNames(a.name, b.name))
+      .map(entry),
+  });
+  return pages.length;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

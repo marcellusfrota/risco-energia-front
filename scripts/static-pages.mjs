@@ -34,20 +34,24 @@ function jsonLd(page, url) {
 
 function summaryHtml(summary) {
   const paragraphs = summary.paragraphs.map((text) => `        <p>${escapeHtml(text)}</p>`).join('\n');
+  const { href, text } = summary.link;
   return [
     '<!-- resumo:inicio -->',
     '      <div class="sem-js">',
     `        <h1>${escapeHtml(summary.heading)}</h1>`,
     paragraphs,
-    '        <p><a href="/">Ver as outras cidades do Ceará no Luzômetro</a></p>',
+    `        <p><a href="${escapeHtml(href)}">${escapeHtml(text)}</a></p>`,
     '      </div>',
     '      <!-- resumo:fim -->',
   ].join('\n');
 }
 
-/** HTML da página de um lugar: `page` = { code, path, summary } (summary vem de staticSummary). */
+/**
+ * HTML da página de um lugar: `page` = { code, path, canonical?, summary } (summary vem de
+ * staticSummary ou withoutSheetSummary). Sem `canonical`, a canônica é o próprio endereço.
+ */
 export function renderPage(template, page) {
-  const url = `${SITE}${page.path}`;
+  const url = `${SITE}${page.canonical ?? page.path}`;
   const { title, description } = page.summary;
   let html = template;
   html = replaceOnce(html, /<html lang="pt-BR">/, () => `<html lang="pt-BR" data-lugar="${escapeHtml(page.code)}">`, 'html');
@@ -78,7 +82,18 @@ export function sitemapXml(urls, lastmod) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 
-/** Seção dos lugares para o fim do llms.txt: `entries` = [{ name, url }]. */
-export function llmsCities(entries) {
-  return `\n## Municípios\n\n${entries.map(({ name, url }) => `- [${name}](${url})`).join('\n')}\n`;
+/** Para antes de gravar qualquer coisa se dois lugares teriam o mesmo endereço: `pages` = [{ path, name }]. */
+export function assertUniquePaths(pages) {
+  const seen = new Map();
+  for (const { path, name } of pages) {
+    const other = seen.get(path);
+    if (other !== undefined) throw new Error(`${other} e ${name} teriam o mesmo endereço (${path}); nada foi gerado.`);
+    seen.set(path, name);
+  }
+}
+
+/** Seções dos lugares para o fim do llms.txt: `places` = { states: [{ name, url }], cities: [{ name, url }] }. */
+export function llmsPlaces({ states, cities }) {
+  const list = (entries) => entries.map(({ name, url }) => `- [${name}](${url})`).join('\n');
+  return `\n## Estados\n\n${list(states)}\n\n## Municípios\n\n${list(cities)}\n`;
 }

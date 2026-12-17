@@ -47,6 +47,16 @@ describe('envio do front ao S3', () => {
     });
   });
 
+  it('sobe as páginas dos estados do mesmo jeito, sem extensão', () => {
+    const [page] = planUploads(['estado/sao-paulo/index.html']);
+    expect(page).toEqual({
+      file: 'estado/sao-paulo/index.html',
+      key: 'estado/sao-paulo',
+      contentType: 'text/html; charset=utf-8',
+      cacheControl: 'public, max-age=60',
+    });
+  });
+
   it('recusa arquivo de tipo desconhecido', () => {
     expect(() => planUploads(['assets/mapa.bin'])).toThrow('assets/mapa.bin');
   });

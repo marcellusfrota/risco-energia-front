@@ -1,27 +1,28 @@
 # Luzômetro
 
-> Estimativas de quanto, quando e por que falta energia em cada município do Ceará, com a chance de uma interrupção relevante na próxima semana e no próximo mês. Projeto independente de pesquisa, feito com dados públicos, sem relação com a distribuidora nem com a ANEEL.
+> Estimativas de quanto, quando e por que falta energia em cada município do Ceará e do estado de São Paulo, com a chance de uma interrupção relevante na próxima semana e no próximo mês. Projeto independente de pesquisa, feito com dados públicos, sem relação com as distribuidoras nem com a ANEEL.
 
 Os números são estimativas, não avisos oficiais. Se a luz faltou agora, use os canais de atendimento da distribuidora.
 
-### O que o site mostra, para o Ceará e para cada município
+### O que o site mostra, para cada estado e para cada município com ficha própria
 
 - Horas sem energia por consumidor no último ano com dados e interrupções por consumidor. A conta é parecida com o DEC da ANEEL, mas não aplica os critérios oficiais, como expurgos e duração mínima; por isso os valores são diferentes dos oficiais.
 - A posição do município entre os do estado.
 - Os meses do ano em que a energia mais falta e as causas mais comuns.
 - A chance de uma interrupção relevante na próxima semana e no próximo mês. Interrupção relevante é um dia em que interrupções não programadas atingiram 100 ou mais consumidores do mesmo circuito.
-- A perspectiva da quadra chuvosa (fevereiro a maio): cenários, não previsão.
+- A perspectiva da quadra chuvosa do Ceará (fevereiro a maio): cenários, não previsão.
 - Os circuitos de média tensão do município. Um circuito é um trecho da rede que sai de uma subestação; uma cidade costuma ter vários.
+- Nas cidades sem ficha própria, o motivo: energia que chega por circuitos de cidades vizinhas, dados incompletos ou nenhum registro no ano.
 
 ### De onde vêm os números
 
-- Interrupções que a distribuidora informa à ANEEL, publicadas como dados abertos, com cerca de dois meses de atraso.
+- Interrupções que as distribuidoras informam à ANEEL, publicadas como dados abertos, com cerca de dois meses de atraso.
 - Base de Dados Geográfica da Distribuidora (BDGD), da ANEEL.
 - Nomes dos municípios: IBGE.
 
 ## Site
 
-- [Luzômetro](https://luzometro.com.br/): busca por município e os números do Ceará.
+- [Luzômetro](https://luzometro.com.br/): busca por município e os números do Ceará e do estado de São Paulo.
 
 ## Código aberto
 
