@@ -2,10 +2,12 @@ import { type PointerEvent, useMemo, useState } from 'react';
 import { formatNumber } from '../../domain/format/numbers.ts';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
 import type { StateRef } from '../../domain/models/states.ts';
+import type { CityWithoutSheet } from '../../domain/models/withoutSheet.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { classLabels, classOf, mapBreaks } from '../../domain/rules/mapClasses.ts';
 import { rankFromEnd } from '../../domain/rules/position.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
+import { REASON_LABELS } from '../../domain/rules/withoutSheet.ts';
 import { useTooltip } from '../components/Tooltip.tsx';
 import { MapLegend } from './MapLegend.tsx';
 import geometry from './maps/ceara.json';
@@ -24,22 +26,26 @@ interface Props {
   /** Meses da ficha, para a descrição do mapa. */
   readonly months: number;
   readonly municipalities: readonly MunicipalitySummary[];
+  /** Cidades sem ficha própria: hachuradas, com o motivo na dica e a página delas no clique. */
+  readonly withoutSheet: readonly CityWithoutSheet[];
 }
 
 const codeAt = (target: EventTarget) =>
   target instanceof Element ? (target.closest('[data-code]')?.getAttribute('data-code') ?? null) : null;
 
 /**
- * Mapa do estado (D-044): cada cidade pintada pela faixa de horas sem energia. O ponteiro mostra a
- * dica e o clique abre a cidade; pelo teclado, as mesmas cidades estão na tabela da tela "Tabela".
+ * Mapa do estado (D-044): cada cidade pintada pela faixa de horas sem energia; as sem ficha,
+ * hachuradas. O ponteiro mostra a dica e o clique abre a cidade; pelo teclado, as mesmas cidades
+ * estão nas tabelas da tela "Tabela".
  */
-export default function StateMap({ state, months, municipalities }: Props) {
+export default function StateMap({ state, months, municipalities, withoutSheet }: Props) {
   const tooltip = useTooltip();
   const [active, setActive] = useState<string | null>(null);
   const cities = useMemo(
     () => new Map(municipalities.filter((m): m is WithHours => m.hours !== null).map((m) => [m.code, m])),
     [municipalities],
   );
+  const reasons = useMemo(() => new Map(withoutSheet.map((c) => [c.code, c.reason])), [withoutSheet]);
   const breaks = useMemo(() => mapBreaks([...cities.values()].map((m) => m.hours)), [cities]);
   const labels = classLabels(breaks);
   const missing = geometry.municipalities.filter((g) => !cities.has(g.code)).length;
@@ -59,7 +65,9 @@ export default function StateMap({ state, months, municipalities }: Props) {
     setActive(shape.code);
     const city = cities.get(shape.code);
     if (!city) {
-      tooltip.show('sem ficha própria', shape.name, e.clientX, e.clientY);
+      const reason = reasons.get(shape.code);
+      const label = reason ? `${shape.name} · ${REASON_LABELS[reason]}` : shape.name;
+      tooltip.show('sem ficha própria', label, e.clientX, e.clientY);
       return;
     }
     const { rank, side } = rankFromEnd(city.position, municipalities.length);
@@ -78,7 +86,7 @@ export default function StateMap({ state, months, municipalities }: Props) {
         onPointerLeave={() => { setActive(null); tooltip.hide(); }}
         onClick={(e) => {
           const code = codeAt(e.target);
-          if (code !== null && cities.has(code)) window.location.hash = placeHash(code);
+          if (code !== null && (cities.has(code) || reasons.has(code))) window.location.hash = placeHash(code);
         }}
       >
         <defs>

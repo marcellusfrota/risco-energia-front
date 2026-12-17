@@ -41,7 +41,7 @@ describe('página de um lugar', () => {
     const gateway = fakeGateway();
     renderPlace('ce', gateway);
     expect(
-      await screen.findByRole('heading', { level: 2, name: `As ${state.municipalityCount} cidades do Ceará` }),
+      await screen.findByRole('heading', { level: 2, name: `As ${state.municipalityCount} cidades com ficha própria no Ceará` }),
     ).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Telas de Ceará' });
     expect(within(nav).getByRole('link', { name: 'Cidades' })).toHaveAttribute('href', '#m=ce&tela=posicao');
@@ -117,11 +117,38 @@ describe('página de um lugar', () => {
     expect(shownScreens()).not.toContain('produtos');
   });
 
-  it('estado sem dados ou código fora dos estados volta à busca, sem pedir nada do estado', async () => {
+  it('estado sem dados ou código fora dos estados volta à busca', async () => {
     const gateway = fakeGateway();
     renderPlace('rj', gateway);
     expect(await screen.findByText('Não achamos essa cidade nesta base. Escolha um nome da lista.')).toBeVisible();
-    expect(gateway.getMeta).not.toHaveBeenCalledWith('rj', expect.anything());
+    expect(gateway.getMeta).not.toHaveBeenCalled();
+  });
+
+  it('cidade sem ficha: página própria com o motivo, a distribuidora e o link para o estado, sem pedir a ficha', async () => {
+    const gateway = fakeGateway();
+    renderPlace('3509502', gateway);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Campinas (SP) não tem ficha própria' })).toBeInTheDocument();
+    expect(screen.getByText('Distribuidora: CPFL Paulista')).toBeInTheDocument();
+    expect(screen.getByText(/não pôde ser ligada a um circuito/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver a ficha do estado de São Paulo' })).toHaveAttribute('href', '#m=sp');
+    expect(within(screen.getByRole('banner')).getByText('Campinas')).toBeInTheDocument();
+    expect(document.title).toBe('Campinas (SP) · Luzômetro');
+    expect(gateway.getMunicipality).not.toHaveBeenCalled();
+  });
+
+  it('sem distribuidora (Holambra), a linha some; o motivo cita o ano dos dados', async () => {
+    renderPlace('3519055');
+    await screen.findByRole('heading', { level: 1, name: 'Holambra (SP) não tem ficha própria' });
+    expect(screen.queryByText(/^Distribuidora/)).toBeNull();
+    expect(
+      screen.getByText('O arquivo de interrupções que a ANEEL publica para 2026 não tem nenhum registro de Holambra.'),
+    ).toBeInTheDocument();
+  });
+
+  it('cidade do Ceará sem ficha: os números entram na ficha do Ceará', async () => {
+    renderPlace('2301406');
+    expect(await screen.findByText(/na ficha do Ceará\.$/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver a ficha do Ceará' })).toHaveAttribute('href', '#m=ce');
   });
 
   it('estado de São Paulo: sem quadra, "Estado de São Paulo" na barra e no título', async () => {

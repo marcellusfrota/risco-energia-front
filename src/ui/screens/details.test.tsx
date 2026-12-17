@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fortaleza, meta, municipalities, state } from '../../test/fixtures.ts';
-import { spState } from '../../test/fixtures-sp.ts';
+import { spCities, spMeta, spMunicipalities, spState } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { sequenceData, spSequenceData } from '../../test/sequence.ts';
 import { CausesScreen } from './CausesScreen.tsx';
@@ -87,8 +87,8 @@ describe('circuitos', () => {
 
 describe('tabela das cidades (estado)', () => {
   it('links para cada cidade, por horas decrescentes', () => {
-    renderWithProviders(<CitiesScreen state={meta.state} municipalities={municipalities} />);
-    expect(heading()).toHaveTextContent('As 3 cidades do Ceará');
+    renderWithProviders(<CitiesScreen state={meta.state} municipalities={municipalities} withoutSheet={[]} />);
+    expect(heading()).toHaveTextContent('As 3 cidades com ficha própria no Ceará');
     expect(firstColumn()).toEqual(['Fortaleza', 'Itapajé', 'Abaiara']);
     expect(screen.getByRole('link', { name: 'Itapajé' })).toHaveAttribute('href', '#m=2306306');
     expect(screen.queryByRole('button', { name: 'Mostrar todas as cidades' })).toBeNull();
@@ -104,7 +104,7 @@ describe('tabela das cidades (estado)', () => {
       position: 12 - i,
       chances: { week: 0.1, month: 0.2 },
     }));
-    renderWithProviders(<CitiesScreen state={meta.state} municipalities={many} />);
+    renderWithProviders(<CitiesScreen state={meta.state} municipalities={many} withoutSheet={[]} />);
     expect(firstColumn()).toHaveLength(10);
     expect(firstColumn()[0]).toBe('Cidade A');
     await user.click(screen.getByRole('button', { name: /^Cidade/ }));
@@ -115,5 +115,14 @@ describe('tabela das cidades (estado)', () => {
     expect(firstColumn()).toHaveLength(12);
     expect(screen.queryByRole('button', { name: 'Mostrar todas as cidades' })).toBeNull();
     expect(screen.getByRole('rowheader', { name: 'Cidade K' })).toHaveFocus();
+  });
+
+  it('cidades sem ficha numa segunda tabela, com o motivo e o link', () => {
+    renderWithProviders(<CitiesScreen state={spMeta.state} municipalities={spMunicipalities} withoutSheet={spCities.withoutSheet} />);
+    expect(heading()).toHaveTextContent('As 2 cidades com ficha própria no estado de São Paulo');
+    const table = screen.getByRole('region', { name: 'As 2 cidades sem ficha própria' });
+    expect(within(table).getByRole('link', { name: 'Campinas' })).toHaveAttribute('href', '#m=3509502');
+    expect(within(table).getByRole('row', { name: /Holambra/ })).toHaveTextContent('sem registros no ano');
+    expect(screen.getByText('Outras 2 cidades não têm ficha própria; a segunda tabela diz por quê.')).toBeInTheDocument();
   });
 });

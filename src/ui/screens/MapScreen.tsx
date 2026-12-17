@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { formatNumber } from '../../domain/format/numbers.ts';
 import type { Meta } from '../../domain/models/meta.ts';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
+import type { CityWithoutSheet } from '../../domain/models/withoutSheet.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { mapSummary } from '../../domain/rules/mapSummary.ts';
 import { periodLabel } from '../../domain/rules/period.ts';
@@ -25,10 +26,11 @@ function Loading() {
 interface Props {
   readonly meta: Meta;
   readonly municipalities: readonly MunicipalitySummary[];
+  readonly withoutSheet: readonly CityWithoutSheet[];
 }
 
 /** Tela "Mapa" do estado (D-044): as cidades pintadas pelas horas sem energia no período da ficha. */
-export function MapScreen({ meta, municipalities }: Props) {
+export function MapScreen({ meta, municipalities, withoutSheet }: Props) {
   const summary = mapSummary(municipalities);
   const phrases = statePhrases(meta.state);
   return (
@@ -39,7 +41,7 @@ export function MapScreen({ meta, municipalities }: Props) {
       title={`Onde a energia mais falta ${phrases.in}`}
       visual={
         <Suspense fallback={<Loading />}>
-          <StateMap state={meta.state} months={meta.sheet.months} municipalities={municipalities} />
+          <StateMap state={meta.state} months={meta.sheet.months} municipalities={municipalities} withoutSheet={withoutSheet} />
         </Suspense>
       }
       footnote={
@@ -50,9 +52,9 @@ export function MapScreen({ meta, municipalities }: Props) {
               'melhores e piores.'}
           </Note>
           <Note wide>
-            Hachuradas: cidades pequenas atendidas por circuitos de cidades vizinhas, sem ficha própria. Os contornos
-            são simplificados e servem só para localizar as cidades; não são a divisa oficial. Fontes: ANEEL
-            (interrupções) e IBGE (Malha Municipal 2022).
+            Hachuradas: cidades sem ficha própria; toque numa delas para ver o motivo. Os contornos são simplificados e
+            servem só para localizar as cidades; não são a divisa oficial. Fontes: ANEEL (interrupções) e IBGE (Malha
+            Municipal 2022).
           </Note>
         </div>
       }
