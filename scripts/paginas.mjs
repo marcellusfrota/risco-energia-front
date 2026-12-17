@@ -42,8 +42,9 @@ function writeLlms(dist, entries) {
 export async function generatePages({ api = API_URL, dist = 'dist', today = new Date() } = {}) {
   const gateway = new ApiLuzometroGateway(createHttpClient({ baseUrl: api, timeoutMs: 20_000 }), api);
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
-  const [meta, state, list] = await Promise.all([gateway.getMeta(), gateway.getState(), gateway.listMunicipalities()]);
-  const municipalities = await mapLimited(list, PARALLEL, (item) => gateway.getMunicipality(item.code));
+  const ce = { code: 'ce', name: 'Ceará' };
+  const [meta, state, cities] = await Promise.all([gateway.getMeta(ce.code), gateway.getState(ce), gateway.listMunicipalities(ce.code)]);
+  const municipalities = await mapLimited(cities.withSheet, PARALLEL, (item) => gateway.getMunicipality(item.code));
   const pages = new Map();
   for (const place of [state, ...municipalities]) {
     const path = placePath(place.name);

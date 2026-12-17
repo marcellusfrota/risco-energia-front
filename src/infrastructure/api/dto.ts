@@ -1,4 +1,5 @@
 /** Respostas da API `/v1`, como chegam (camelCase). Espelho de `presentation/schemas` da API. */
+import type { DistributorDto } from './dtoStates.ts';
 
 export interface ChancesDto {
   week: number | null;
@@ -21,7 +22,7 @@ export interface SeasonEntryDto {
 
 export interface HighlightsDto {
   peakMonth: number | null;
-  rainySeasonShare: number;
+  rainySeasonShare: number | null;
   mainCause: number | null;
 }
 
@@ -52,19 +53,8 @@ export interface MunicipalityDto extends PlaceDto {
   name: string;
   position: number;
   circuits: CircuitDto[];
-}
-
-export interface MunicipalitySummaryDto {
-  code: string;
-  name: string;
-  customers: number;
-  hours: number | null;
-  position: number;
-  chances: ChancesDto;
-}
-
-export interface MunicipalityListDto {
-  items: MunicipalitySummaryDto[];
+  state: string;
+  distributors: { code: string; name: string }[];
 }
 
 export interface RankedMunicipalityDto {
@@ -118,11 +108,21 @@ export interface MetaDto {
       month: { predicted: number; observed: number };
     } | null;
   };
-  sheet: { start: string; endExclusive: string; label: string; withheldLabel: string | null };
+  sheet: {
+    start: string;
+    endExclusive: string;
+    label: string;
+    withheldLabel: string | null;
+    months: number;
+    excludedMonths: string[];
+    excludedLabel: string | null;
+  };
   monthProfile: { years: number; label: string };
   causes: { key: string; name: string; examples: string; origin: string }[];
   coverage: { municipalities: number; circuits: number; customers: number; minCustomersPerCircuit: number };
   season: SeasonOutlookDto | null;
+  state: { code: string; abbreviation: string; name: string };
+  distributors: DistributorDto[];
 }
 
 export interface ShowcaseDto {

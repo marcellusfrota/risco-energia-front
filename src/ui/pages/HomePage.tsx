@@ -1,5 +1,6 @@
 import { useMunicipalities, useShowcase } from '../../application/queries/queries.ts';
-import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
+import type { StateCities } from '../../domain/models/municipality.ts';
+import { STATE_CODE } from '../../domain/models/place.ts';
 import { HOME_TITLE, useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { combine, optionalShowcase } from './combineQueries.ts';
 import { Main } from '../layout/Main.tsx';
@@ -17,7 +18,7 @@ export interface HomePageProps {
 /** Tela inicial: escolha do estado e busca da cidade. Os números do estado ficam na página dele (#m=ce). */
 export function HomePage(props: HomePageProps) {
   useDocumentTitle(HOME_TITLE);
-  const loaded = combine<[MunicipalitySummary[]]>(useMunicipalities());
+  const loaded = combine<[StateCities]>(useMunicipalities(STATE_CODE));
   const showcase = optionalShowcase(useShowcase());
 
   if (loaded.status === 'error') {
@@ -34,12 +35,12 @@ export function HomePage(props: HomePageProps) {
       </Main>
     );
   }
-  const [municipalities] = loaded.data;
+  const [cities] = loaded.data;
   return (
     <Main>
       <HomeContent
         {...props}
-        municipalities={municipalities}
+        municipalities={cities.withSheet}
         showcase={showcase}
       />
     </Main>

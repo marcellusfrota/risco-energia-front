@@ -116,4 +116,11 @@ describe('página de um lugar', () => {
     await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
     expect(shownScreens()).not.toContain('produtos');
   });
+
+  it('estado sem dados ou código fora dos estados volta à busca, sem pedir nada do estado', async () => {
+    const gateway = fakeGateway();
+    renderPlace('rj', gateway);
+    expect(await screen.findByText('Não achamos essa cidade nesta base. Escolha um nome da lista.')).toBeVisible();
+    expect(gateway.getMeta).not.toHaveBeenCalledWith('rj', expect.anything());
+  });
 });

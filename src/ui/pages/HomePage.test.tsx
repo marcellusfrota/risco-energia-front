@@ -80,7 +80,7 @@ describe('tela inicial', () => {
     const listMunicipalities = vi
       .fn()
       .mockRejectedValueOnce(new DataUnavailableError('x'))
-      .mockResolvedValue(await fakeGateway().listMunicipalities());
+      .mockResolvedValue(await fakeGateway().listMunicipalities('ce'));
     renderWithProviders(<HomePage {...props} />, fakeGateway({ listMunicipalities }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Não conseguimos carregar os dados agora.');
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));

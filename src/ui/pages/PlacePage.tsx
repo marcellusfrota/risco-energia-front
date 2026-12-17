@@ -20,6 +20,7 @@ export function PlacePage({ code, screen, moveFocus, navigationId }: PlacePagePr
   const load = usePlaceData(code);
   switch (load.status) {
     case 'unknown':
+    case 'withoutSheet':
       return <HomePage errorMessage={UNKNOWN_PLACE} focusSearch={false} moveFocus={false} navigationId={navigationId} />;
     case 'error':
       return (

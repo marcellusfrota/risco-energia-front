@@ -1,6 +1,7 @@
 // Dados SINTÉTICOS para testar o código. Não são números reais do Ceará.
 import type { ForecastCalendar, Meta } from '../domain/models/meta.ts';
-import type { Municipality, MunicipalitySummary } from '../domain/models/municipality.ts';
+import type { Municipality, MunicipalitySummary, StateCities } from '../domain/models/municipality.ts';
+import type { CityWithoutSheet } from '../domain/models/withoutSheet.ts';
 import type { SeasonEntry, SeasonOutlook } from '../domain/models/season.ts';
 import type { Showcase } from '../domain/models/showcase.ts';
 import type { StateOverview } from '../domain/models/state.ts';
@@ -47,7 +48,10 @@ export const meta: Meta = {
   generatedLabel: '5 de dezembro de 2026, 07:10',
   notice: 'São estimativas de um projeto independente de pesquisa.',
   forecast,
-  sheet: { start: '2025-10-01', endExclusive: '2026-10-01', label: 'outubro de 2025 a setembro de 2026', withheldLabel: null },
+  sheet: {
+    start: '2025-10-01', endExclusive: '2026-10-01', label: 'outubro de 2025 a setembro de 2026', withheldLabel: null,
+    months: 12, excludedMonths: [], excludedLabel: null,
+  },
   monthProfile: { years: 7, label: '2019 a 2025' },
   causes: [
     { key: 'Meio ambiente', name: 'Natureza', examples: 'chuva, raios, vento e árvores', origin: 'da natureza' },
@@ -57,6 +61,8 @@ export const meta: Meta = {
   ],
   coverage: { municipalities: 3, circuits: 5, customers: 3000, minCustomersPerCircuit: 50 },
   season: seasonOutlook,
+  state: { code: 'ce', abbreviation: 'CE', name: 'Ceará' },
+  distributors: [{ code: 'enel_ce', name: 'Enel CE', notes: { week: [], month: [] } }],
 };
 
 const seasonEntry: SeasonEntry = {
@@ -93,6 +99,8 @@ export const fortaleza: Municipality = {
     { code: 'ABC02', hidden: false, customers: 380, hours: 12, interruptions: 6, relevantDays: 4, chances: { week: 0.2, month: 0.5 } },
     { code: 'ABC03', hidden: true, customers: null, hours: null, interruptions: null, relevantDays: null, chances: { week: null, month: null } },
   ],
+  state: 'ce',
+  distributors: [{ code: 'enel_ce', name: 'Enel CE' }],
 };
 
 export const state: StateOverview = {
@@ -119,6 +127,12 @@ export const municipalities: MunicipalitySummary[] = [
   { code: '2304400', name: 'Fortaleza', customers: 1000, hours: 20, position: 1, chances: { week: 0.4, month: 0.7 } },
   { code: '2306306', name: 'Itapajé', customers: 1200, hours: 12.3, position: 2, chances: { week: 0.2, month: 0.5 } },
 ];
+
+export const aratuba: CityWithoutSheet = {
+  code: '2301406', name: 'Aratuba', state: 'ce', distributors: ['enel_ce'], reason: 'served_by_neighbors',
+};
+
+export const ceCities: StateCities = { withSheet: municipalities, withoutSheet: [aratuba] };
 
 export const showcase: Showcase = {
   products: [

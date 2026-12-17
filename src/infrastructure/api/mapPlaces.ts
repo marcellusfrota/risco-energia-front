@@ -1,13 +1,9 @@
-import type { Municipality, MunicipalitySummary } from '../../domain/models/municipality.ts';
-import { type PlaceBase, STATE_CODE, STATE_NAME } from '../../domain/models/place.ts';
+import type { Municipality } from '../../domain/models/municipality.ts';
+import type { PlaceBase } from '../../domain/models/place.ts';
 import type { SeasonEntry } from '../../domain/models/season.ts';
 import type { StateOverview } from '../../domain/models/state.ts';
-import type {
-  MunicipalityDto,
-  MunicipalitySummaryDto,
-  SeasonEntryDto,
-  StateDto,
-} from './dto.ts';
+import type { StateRef } from '../../domain/models/states.ts';
+import type { MunicipalityDto, SeasonEntryDto, StateDto } from './dto.ts';
 
 function mapSeasonEntry(dto: SeasonEntryDto | null): SeasonEntry | null {
   if (!dto) return null;
@@ -36,10 +32,10 @@ function mapPlaceBase(dto: StateDto | MunicipalityDto, code: string, name: strin
   };
 }
 
-/** O estado ganha o código e o nome que a v1 usa nos endereços (`#m=ce`). */
-export function mapState(dto: StateDto): StateOverview {
+/** A rota do estado não traz o código nem o nome: vêm da lista dos estados (`#m=sp`). */
+export function mapState(dto: StateDto, ref: StateRef): StateOverview {
   return {
-    ...mapPlaceBase(dto, STATE_CODE, STATE_NAME),
+    ...mapPlaceBase(dto, ref.code, ref.name),
     kind: 'state',
     municipalityCount: dto.municipalityCount,
     medianMunicipalityHours: dto.medianMunicipalityHours,
@@ -54,9 +50,7 @@ export function mapMunicipality(dto: MunicipalityDto): Municipality {
     kind: 'municipality',
     position: dto.position,
     circuits: dto.circuits.map((c) => ({ ...c, chances: { ...c.chances } })),
+    state: dto.state,
+    distributors: dto.distributors.map((d) => ({ code: d.code, name: d.name })),
   };
-}
-
-export function mapMunicipalitySummary(dto: MunicipalitySummaryDto): MunicipalitySummary {
-  return { ...dto, chances: { ...dto.chances } };
 }

@@ -8,7 +8,7 @@ import { NotFoundError } from '../errors.ts';
 import { GatewayProvider } from '../GatewayContext.tsx';
 import type { LuzometroGateway } from '../ports/luzometroGateway.ts';
 import { createQueryClient } from '../queryClient.ts';
-import { useMunicipality } from './queries.ts';
+import { useCitiesOf, useMeta, useMunicipality } from './queries.ts';
 
 function wrapper(gateway: LuzometroGateway, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return ({ children }: { children: ReactNode }) => (
@@ -36,5 +36,18 @@ describe('consultas', () => {
     const { result } = renderHook(() => useMunicipality('9999999'), { wrapper: wrapper(gateway, createQueryClient()) });
     await waitFor(() => { expect(result.current.error).toBeInstanceOf(NotFoundError); });
     expect(gateway.getMunicipality).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem estado, não busca a meta', () => {
+    const gateway = fakeGateway();
+    renderHook(() => useMeta(null), { wrapper: wrapper(gateway) });
+    expect(gateway.getMeta).not.toHaveBeenCalled();
+  });
+
+  it('busca as cidades de cada estado, com e sem ficha', async () => {
+    const gateway = fakeGateway();
+    const { result } = renderHook(() => useCitiesOf(['ce', 'sp']), { wrapper: wrapper(gateway) });
+    await waitFor(() => { expect(result.current.every((q) => q.data !== undefined)).toBe(true); });
+    expect(result.current.map((q) => q.data?.withoutSheet.map((c) => c.name))).toEqual([['Aratuba'], ['Campinas', 'Holambra']]);
   });
 });

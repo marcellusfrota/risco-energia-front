@@ -28,10 +28,16 @@ export function mapMeta(dto: MetaDto): Meta {
     generatedLabel: dto.generatedLabel,
     notice: dto.notice,
     forecast: { ...dto.forecast },
-    sheet: { ...dto.sheet },
+    sheet: { ...dto.sheet, excludedMonths: [...dto.sheet.excludedMonths] },
     monthProfile: { ...dto.monthProfile },
     causes: dto.causes.map((c) => ({ ...c })),
     coverage: { ...dto.coverage },
     season: mapSeasonOutlook(dto.season),
+    state: { code: dto.state.code, abbreviation: dto.state.abbreviation, name: dto.state.name },
+    distributors: dto.distributors.map((d) => ({
+      code: d.code,
+      name: d.name,
+      notes: { week: d.notes.week.map((n) => ({ ...n })), month: d.notes.month.map((n) => ({ ...n })) },
+    })),
   };
 }

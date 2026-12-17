@@ -1,4 +1,6 @@
+import type { Distributor } from './distributors.ts';
 import type { SeasonOutlook } from './season.ts';
+import type { StateIdentity } from './states.ts';
 
 export interface Calibration {
   readonly predicted: number;
@@ -30,6 +32,11 @@ export interface SheetPeriod {
   readonly endExclusive: string;
   readonly label: string;
   readonly withheldLabel: string | null;
+  /** Meses que entram na ficha, já sem os de fora; somados, sem converter para um ano. */
+  readonly months: number;
+  /** Meses sem dado de alguma distribuidora, fora da ficha (ISO, dia 1). */
+  readonly excludedMonths: readonly string[];
+  readonly excludedLabel: string | null;
 }
 
 export interface MonthProfile {
@@ -62,4 +69,7 @@ export interface Meta {
   readonly causes: readonly CauseText[];
   readonly coverage: Coverage;
   readonly season: SeasonOutlook | null;
+  readonly state: StateIdentity;
+  /** Distribuidoras do estado, com as notas do teste final. */
+  readonly distributors: readonly Distributor[];
 }

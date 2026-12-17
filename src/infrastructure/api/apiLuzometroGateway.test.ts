@@ -1,22 +1,41 @@
 // Respostas SINTÉTICAS no formato da API /v1, para testar os mapeadores.
 import { describe, expect, it, vi } from 'vitest';
+import { UnexpectedResponseError } from '../../application/errors.ts';
 import { createHttpClient } from '../http/httpClient.ts';
 import { ApiLuzometroGateway } from './apiLuzometroGateway.ts';
 import type { MetaDto, MunicipalityDto, ShowcaseDto, StateDto } from './dto.ts';
+import type { StateListDto, StateMunicipalityListDto } from './dtoStates.ts';
 
 const API = 'http://api.example';
+const chances = { week: 0.2, month: 0.5 };
 const highlights = { peakMonth: 4, rainySeasonShare: 0.5, mainCause: 0 };
 const season = { mean: 7, minimum: 4.8, maximum: 13.3, scenarios: { tipico: { central: 5.1, low: 4, high: 6.4 } }, elNinoRange: [3.3, 7.5] as [number, number] };
 const place = {
-  circuitCount: 2, customers: 900, hours: 10, interruptions: 5, chances: { week: 0.2, month: 0.5 },
+  circuitCount: 2, customers: 900, hours: 10, interruptions: 5, chances,
   monthShares: Array<number>(12).fill(1 / 12), causeShares: [0.4, 0.3, 0.2, 0.1], season, highlights,
 };
+const noSheet = { customers: null, hours: null, position: null, chances: null };
 
 const responses: Record<string, unknown> = {
-  '/v1/state': { ...place, municipalityCount: 2, medianMunicipalityHours: 9, fewestHours: [], mostHours: [] } satisfies StateDto,
-  '/v1/municipalities': { items: [{ code: '2304400', name: 'Fortaleza', customers: 500, hours: 10, position: 1, chances: { week: 0.2, month: 0.5 } }] },
+  '/v1/states': {
+    items: [{ code: 'sp', abbreviation: 'SP', name: 'São Paulo', municipalityCount: 1, dataUntil: '2026-10-31' }],
+  } satisfies StateListDto,
+  '/v1/states/sp': {
+    ...place, season: null, highlights: { ...highlights, rainySeasonShare: null },
+    municipalityCount: 1, medianMunicipalityHours: 9, fewestHours: [], mostHours: [],
+  } satisfies StateDto,
+  '/v1/states/ce/municipalities': {
+    items: [
+      { code: '2304400', name: 'Fortaleza', distributors: ['enel_ce'], customers: 500, hours: 10, position: 1, chances, withoutSheet: null },
+      { code: '2301406', name: 'Aratuba', distributors: ['enel_ce'], ...noSheet, withoutSheet: 'served_by_neighbors' },
+    ],
+  } satisfies StateMunicipalityListDto,
+  // Contrato quebrado: cidade "com ficha" sem números.
+  '/v1/states/sp/municipalities': {
+    items: [{ code: '3550308', name: 'São Paulo', distributors: ['enel_sp'], ...noSheet, withoutSheet: null }],
+  } satisfies StateMunicipalityListDto,
   '/v1/municipalities/2304400': {
-    ...place, code: '2304400', name: 'Fortaleza', position: 1,
+    ...place, code: '2304400', name: 'Fortaleza', position: 1, state: 'ce', distributors: [{ code: 'enel_ce', name: 'Enel CE' }],
     circuits: [{ code: 'X1', hidden: true, customers: null, hours: null, interruptions: null, relevantDays: null, chances: { week: null, month: null } }],
   } satisfies MunicipalityDto,
   '/v1/showcase': {
@@ -30,14 +49,17 @@ const responses: Record<string, unknown> = {
     ],
     advertiserFormUrl: 'http://forms.example/sem-https',
   } satisfies ShowcaseDto,
-  '/v1/meta': {
+  '/v1/states/sp/meta': {
     generatedLabel: 'g', notice: 'n',
     forecast: {
       today: '2026-12-05', todayLabel: 't', weekStart: '2026-12-07', weekLabel: 'w', monthStart: '2027-01-01',
-      monthLabel: 'm', dataUntil: '2026-09-30', dataUntilLabel: 'd', fitUntilLabel: 'f', finalTest: null,
+      monthLabel: 'm', dataUntil: '2026-10-31', dataUntilLabel: 'd', fitUntilLabel: 'f', finalTest: null,
     },
-    sheet: { start: '2025-10-01', endExclusive: '2026-10-01', label: 's', withheldLabel: null },
-    monthProfile: { years: 7, label: 'p' },
+    sheet: {
+      start: '2026-01-01', endExclusive: '2026-11-01', label: 'janeiro a outubro de 2026', withheldLabel: null,
+      months: 9, excludedMonths: ['2026-09-01'], excludedLabel: 'setembro de 2026',
+    },
+    monthProfile: { years: 8, label: '2018 a 2025' },
     causes: [{ key: 'Outras', name: 'Outras causas', examples: 'e', origin: 'o' }],
     coverage: { municipalities: 1, circuits: 1, customers: 1, minCustomersPerCircuit: 50 },
     season: {
@@ -45,6 +67,8 @@ const responses: Record<string, unknown> = {
       referenceRainRange: [-0.18, 0.18],
       scenarios: [{ id: 'tipico', name: 'El Niño típico', rain: -0.2, temperature: 0.3, extrapolation: false, mechanisms: [{ name: 'raios', change: -0.1 }] }],
     },
+    state: { code: 'sp', abbreviation: 'SP', name: 'São Paulo' },
+    distributors: [{ code: 'edp_sp', name: 'EDP SP', notes: { week: [], month: [{ criterion: 'ece', value: 0.052, limit: 0.05 }] } }],
   } satisfies MetaDto,
 };
 
@@ -56,23 +80,43 @@ const fetchFn = vi.fn<typeof fetch>((input) => {
 const gateway = new ApiLuzometroGateway(createHttpClient({ baseUrl: API, fetchFn }), API);
 
 describe('adaptador da API', () => {
-  it('o estado ganha o código e o nome da v1', async () => {
-    expect(await gateway.getState()).toMatchObject({ kind: 'state', code: 'ce', name: 'Ceará', municipalityCount: 2 });
+  it('lista os estados com dados', async () => {
+    expect(await gateway.listStates()).toEqual([
+      { code: 'sp', abbreviation: 'SP', name: 'São Paulo', municipalityCount: 1, dataUntil: '2026-10-31' },
+    ]);
   });
 
-  it('município com circuito oculto e quadra', async () => {
+  it('o estado ganha o código e o nome da lista dos estados; fora do Ceará, sem quadra', async () => {
+    const sp = await gateway.getState({ code: 'sp', name: 'São Paulo' });
+    expect(sp).toMatchObject({ kind: 'state', code: 'sp', name: 'São Paulo', municipalityCount: 1, season: null });
+    expect(sp.highlights.rainySeasonShare).toBeNull();
+  });
+
+  it('município com circuito oculto, quadra, estado e distribuidoras', async () => {
     const m = await gateway.getMunicipality('2304400');
-    expect(m).toMatchObject({ kind: 'municipality', name: 'Fortaleza', position: 1 });
+    expect(m).toMatchObject({ kind: 'municipality', name: 'Fortaleza', position: 1, state: 'ce' });
+    expect(m.distributors).toEqual([{ code: 'enel_ce', name: 'Enel CE' }]);
     expect(m.circuits[0]).toMatchObject({ hidden: true, hours: null });
     expect(m.season?.scenarios?.tipico?.central).toBe(5.1);
   });
 
-  it('lista de cidades', async () => {
-    expect(await gateway.listMunicipalities()).toHaveLength(1);
+  it('lista do estado: cidades com ficha e, à parte, as sem ficha com o motivo', async () => {
+    const cities = await gateway.listMunicipalities('ce');
+    expect(cities.withSheet).toEqual([{ code: '2304400', name: 'Fortaleza', customers: 500, hours: 10, position: 1, chances }]);
+    expect(cities.withoutSheet).toEqual([
+      { code: '2301406', name: 'Aratuba', state: 'ce', distributors: ['enel_ce'], reason: 'served_by_neighbors' },
+    ]);
   });
 
-  it('mecanismos viram dicionário', async () => {
-    const meta = await gateway.getMeta();
+  it('cidade com ficha sem números é erro de contrato, não zero', async () => {
+    await expect(gateway.listMunicipalities('sp')).rejects.toBeInstanceOf(UnexpectedResponseError);
+  });
+
+  it('meta do estado: estado, meses de fora, notas e mecanismos em dicionário', async () => {
+    const meta = await gateway.getMeta('sp');
+    expect(meta.state).toEqual({ code: 'sp', abbreviation: 'SP', name: 'São Paulo' });
+    expect(meta.sheet).toMatchObject({ months: 9, excludedMonths: ['2026-09-01'], excludedLabel: 'setembro de 2026' });
+    expect(meta.distributors[0]?.notes.month).toEqual([{ criterion: 'ece', value: 0.052, limit: 0.05 }]);
     expect(meta.season?.scenarios[0]?.mechanisms).toEqual({ raios: -0.1 });
   });
 

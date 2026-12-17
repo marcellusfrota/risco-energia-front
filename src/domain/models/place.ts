@@ -9,7 +9,8 @@ export const STATE_NAME = 'Ceará';
 export interface Highlights {
   /** Mês (1 a 12) com a maior parte das horas sem energia; nulo sem registros suficientes. */
   readonly peakMonth: number | null;
-  readonly rainySeasonShare: number;
+  /** Parte das horas de fevereiro a maio (a quadra chuvosa do Ceará); nula nos outros estados. */
+  readonly rainySeasonShare: number | null;
   /** Índice da causa principal em `Meta.causes`; nulo sem registros suficientes. */
   readonly mainCause: number | null;
 }

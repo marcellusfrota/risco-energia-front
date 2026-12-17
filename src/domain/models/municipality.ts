@@ -1,5 +1,7 @@
 import type { Chances } from './chances.ts';
+import type { DistributorRef } from './distributors.ts';
 import type { PlaceBase } from './place.ts';
+import type { CityWithoutSheet } from './withoutSheet.ts';
 
 /** Circuito oculto (`hidden`): poucos consumidores, só o código, sem números (LGPD). */
 export interface Circuit {
@@ -14,9 +16,12 @@ export interface Circuit {
 
 export interface Municipality extends PlaceBase {
   readonly kind: 'municipality';
-  /** Posição no estado, de 1 (mais horas) até o número de cidades com dados. */
+  /** Posição no estado, de 1 (mais horas) até o número de cidades com ficha. */
   readonly position: number;
   readonly circuits: readonly Circuit[];
+  /** Sigla do estado em minúsculas. */
+  readonly state: string;
+  readonly distributors: readonly DistributorRef[];
 }
 
 /** Linha da lista de cidades (busca, régua e tabela). */
@@ -27,4 +32,10 @@ export interface MunicipalitySummary {
   readonly hours: number | null;
   readonly position: number;
   readonly chances: Chances;
+}
+
+/** Cidades de um estado: as com ficha (busca, régua, tabela, mapa) e as sem ficha, com o motivo. */
+export interface StateCities {
+  readonly withSheet: readonly MunicipalitySummary[];
+  readonly withoutSheet: readonly CityWithoutSheet[];
 }
