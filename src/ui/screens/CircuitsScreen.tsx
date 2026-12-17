@@ -1,4 +1,4 @@
-import { formatInteger, formatNumber, formatPercent } from '../../domain/format/numbers.ts';
+import { formatChance, formatInteger, formatNumber } from '../../domain/format/numbers.ts';
 import { plural } from '../../domain/format/text.ts';
 import type { Circuit, Municipality } from '../../domain/models/municipality.ts';
 import { Screen } from '../components/Screen.tsx';
@@ -12,8 +12,8 @@ const COLUMNS: readonly Column<Circuit>[] = [
   { label: 'Circuito', numeric: false, value: (c) => c.code },
   { label: 'Consumidores', numeric: true, value: (c) => shown(c, c.customers), render: (c) => formatInteger(shown(c, c.customers)) },
   { label: 'Horas por consumidor', numeric: true, value: (c) => shown(c, c.hours), render: (c) => formatNumber(shown(c, c.hours)) },
-  { label: 'Chance na semana', numeric: true, value: (c) => shown(c, c.chances.week), render: (c) => formatPercent(shown(c, c.chances.week)) },
-  { label: 'Chance no mês', numeric: true, value: (c) => shown(c, c.chances.month), render: (c) => formatPercent(shown(c, c.chances.month)) },
+  { label: 'Chance na semana', numeric: true, value: (c) => shown(c, c.chances.week), render: (c) => formatChance(shown(c, c.chances.week)) },
+  { label: 'Chance no mês', numeric: true, value: (c) => shown(c, c.chances.month), render: (c) => formatChance(shown(c, c.chances.month)) },
 ];
 
 export function CircuitsScreen({ place, minCustomers }: { place: Municipality; minCustomers: number }) {

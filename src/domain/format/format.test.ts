@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MONTHS_LONG, MONTHS_SHORT } from './months.ts';
-import { formatInteger, formatNumber, formatPercent, formatSignedPercent } from './numbers.ts';
+import { chanceParts, formatChance, formatInteger, formatNumber, formatPercent, formatSignedPercent } from './numbers.ts';
 import { capitalize, compareNames, normalizeName, plural } from './text.ts';
 
 describe('números em pt-BR (iguais à v1)', () => {
@@ -17,6 +17,20 @@ describe('números em pt-BR (iguais à v1)', () => {
     expect(formatPercent(0.376)).toBe('38%');
     expect(formatPercent(0)).toBe('0%');
     expect(formatPercent(null)).toBe('—');
+  });
+
+  it('chance nunca aparece como 0% nem como 100%: é estimativa, não certeza', () => {
+    expect(formatChance(0.376)).toBe('38%');
+    expect(formatChance(0.994)).toBe('99%');
+    expect(formatChance(0.996)).toBe('mais de 99%');
+    expect(formatChance(1)).toBe('mais de 99%');
+    expect(formatChance(0.006)).toBe('1%');
+    expect(formatChance(0.004)).toBe('menos de 1%');
+    expect(formatChance(0)).toBe('menos de 1%');
+    expect(formatChance(null)).toBe('—');
+    expect(chanceParts(0.998)).toEqual({ qualifier: 'mais de', value: '99%' });
+    expect(chanceParts(0.001)).toEqual({ qualifier: 'menos de', value: '1%' });
+    expect(chanceParts(0.38)).toEqual({ qualifier: null, value: '38%' });
   });
 
   it('põe sinal só fora da zona morta, com o menos tipográfico', () => {

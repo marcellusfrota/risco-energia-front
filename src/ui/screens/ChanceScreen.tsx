@@ -1,4 +1,4 @@
-import { formatPercent } from '../../domain/format/numbers.ts';
+import { chanceParts, formatChance } from '../../domain/format/numbers.ts';
 import { capitalize } from '../../domain/format/text.ts';
 import { type ChanceKind, chanceTexts } from '../../domain/rules/chance.ts';
 import { chanceNotes } from '../../domain/rules/chanceNotes.ts';
@@ -20,9 +20,10 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
   // Notas do teste final (D-053): só no município, pelas distribuidoras que atendem a cidade.
   const notes =
     place.kind === 'state' ? [] : chanceNotes(kind, meta.distributors, place.distributors.map((d) => d.code));
+  const shown = chanceParts(value);
   return (
     <Screen id={kind} label={texts.label} icon={week ? 'semana' : 'mes'} title={texts.title}>
-      <BigNumber value={formatPercent(value)} />
+      <BigNumber qualifier={shown.qualifier} value={shown.value} />
       <Paragraph>
         de chance de pelo menos uma interrupção que atinja <strong>100 ou mais consumidores</strong> do mesmo
         circuito.
@@ -31,7 +32,7 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
       {stateValue !== null && (
         <p className="flex items-center justify-center gap-[0.6rem] text-rot">
           <span aria-hidden="true" className="h-[1.3rem] w-[3px] rounded-[2px] bg-ink" />
-          {`${capitalize(phrases.in)}:`} <strong>{formatPercent(stateValue)}</strong>
+          {`${capitalize(phrases.in)}:`} <strong>{formatChance(stateValue)}</strong>
         </p>
       )}
       <Note>{texts.note}</Note>

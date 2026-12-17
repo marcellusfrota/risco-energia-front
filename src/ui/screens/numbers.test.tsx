@@ -76,6 +76,15 @@ describe('chance', () => {
     expect(screen.getByText(/No Ceará:/)).toHaveTextContent('No Ceará: 30%');
   });
 
+  it('chance que arredondaria para 100% aparece como "mais de 99%", também na comparação', () => {
+    const near = { ...fortaleza, chances: { week: 0.4, month: 0.998 } };
+    const nearState = { ...state, chances: { week: 0.3, month: 0.997 } };
+    renderWithProviders(<ChanceScreen kind="mes" data={sequenceData(near, { state: nearState })} />);
+    expect(screen.getByText('mais de').parentElement).toHaveTextContent(/^mais de 99%$/);
+    expect(screen.getByText(/No Ceará:/)).toHaveTextContent('No Ceará: mais de 99%');
+    expect(screen.queryByText(/100%/)).toBeNull();
+  });
+
   it('estado não se compara consigo mesmo', () => {
     renderWithProviders(<ChanceScreen kind="mes" data={sequenceData(state)} />);
     expect(heading()).toHaveTextContent('No próximo mês, janeiro de 2027');

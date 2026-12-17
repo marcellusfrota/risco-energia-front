@@ -1,4 +1,4 @@
-import { formatInteger, formatNumber, formatPercent } from '../../domain/format/numbers.ts';
+import { formatChance, formatInteger, formatNumber } from '../../domain/format/numbers.ts';
 import { plural } from '../../domain/format/text.ts';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
 import type { StateRef } from '../../domain/models/states.ts';
@@ -14,8 +14,8 @@ const COLUMNS: readonly Column<MunicipalitySummary>[] = [
   { label: 'Cidade', numeric: false, value: (m) => m.name, render: (m) => <a href={placeHash(m.code)}>{m.name}</a> },
   { label: 'Consumidores', numeric: true, value: (m) => m.customers, render: (m) => formatInteger(m.customers) },
   { label: 'Horas por consumidor', numeric: true, value: (m) => m.hours, render: (m) => formatNumber(m.hours) },
-  { label: 'Chance na semana', numeric: true, value: (m) => m.chances.week, render: (m) => formatPercent(m.chances.week) },
-  { label: 'Chance no mês', numeric: true, value: (m) => m.chances.month, render: (m) => formatPercent(m.chances.month) },
+  { label: 'Chance na semana', numeric: true, value: (m) => m.chances.week, render: (m) => formatChance(m.chances.week) },
+  { label: 'Chance no mês', numeric: true, value: (m) => m.chances.month, render: (m) => formatChance(m.chances.month) },
 ];
 
 interface Props {

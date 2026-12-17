@@ -17,6 +17,28 @@ export function formatPercent(x: Maybe): string {
   return x == null ? UNKNOWN : `${Math.round(x * 100).toLocaleString('pt-BR')}%`;
 }
 
+export interface ChanceParts {
+  readonly qualifier: 'mais de' | 'menos de' | null;
+  readonly value: string;
+}
+
+/**
+ * Chance (0 a 1) em percentual inteiro, sem chegar a 0% nem a 100%: é estimativa, nunca certeza.
+ * O que arredondaria para 100% vira "mais de 99%"; para 0%, "menos de 1%".
+ */
+export function chanceParts(x: Maybe): ChanceParts {
+  if (x == null) return { qualifier: null, value: UNKNOWN };
+  const rounded = Math.round(x * 100);
+  if (rounded >= 100) return { qualifier: 'mais de', value: '99%' };
+  if (rounded <= 0) return { qualifier: 'menos de', value: '1%' };
+  return { qualifier: null, value: formatPercent(x) };
+}
+
+export function formatChance(x: Maybe): string {
+  const { qualifier, value } = chanceParts(x);
+  return qualifier ? `${qualifier} ${value}` : value;
+}
+
 /** Variação com sinal; abaixo de meio ponto percentual, sem sinal. O menos é o tipográfico. */
 export function formatSignedPercent(x: Maybe): string {
   if (x == null) return UNKNOWN;

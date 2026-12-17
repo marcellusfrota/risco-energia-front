@@ -79,6 +79,12 @@ describe('circuitos', () => {
     expect(screen.getByRole('columnheader', { name: /Circuito/ })).toHaveAttribute('aria-sort', 'ascending');
   });
 
+  it('chance que arredondaria para 100% aparece como "mais de 99%"', () => {
+    const circuits = fortaleza.circuits.map((c) => (c.code === 'ABC01' ? { ...c, chances: { week: 0.5, month: 0.999 } } : c));
+    renderWithProviders(<CircuitsScreen place={{ ...fortaleza, circuits }} minCustomers={50} />);
+    expect(screen.getByRole('row', { name: /ABC01/ })).toHaveTextContent('mais de 99%');
+  });
+
   it('a tabela rolável recebe foco pelo teclado', () => {
     renderWithProviders(<CircuitsScreen place={fortaleza} minCustomers={50} />);
     expect(screen.getByRole('region', { name: 'Circuitos que atendem Fortaleza' })).toHaveAttribute('tabindex', '0');
@@ -92,6 +98,12 @@ describe('tabela das cidades (estado)', () => {
     expect(firstColumn()).toEqual(['Fortaleza', 'Itapajé', 'Abaiara']);
     expect(screen.getByRole('link', { name: 'Itapajé' })).toHaveAttribute('href', '#m=2306306');
     expect(screen.queryByRole('button', { name: 'Mostrar todas as cidades' })).toBeNull();
+  });
+
+  it('chance que arredondaria para 100% aparece como "mais de 99%"', () => {
+    const near = municipalities.map((m) => (m.name === 'Itapajé' ? { ...m, chances: { week: m.chances.week, month: 0.996 } } : m));
+    renderWithProviders(<CitiesScreen state={meta.state} municipalities={near} withoutSheet={[]} />);
+    expect(screen.getByRole('row', { name: /Itapajé/ })).toHaveTextContent('mais de 99%');
   });
 
   it('mostra 10 cidades e um botão para ver todas; a ordenação vale para todas', async () => {

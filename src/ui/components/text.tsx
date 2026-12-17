@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 
 /** Número grande da tela, com a unidade menor ao lado. */
-export function BigNumber({ value, unit }: { value: string; unit?: string }) {
+/** Número grande da tela; `qualifier` ("mais de") vem antes, em letra menor. */
+export function BigNumber({ value, unit, qualifier }: { value: string; unit?: string; qualifier?: string | null }) {
   return (
     <p className="font-title text-num font-bold [font-variant-numeric:lining-nums]">
+      {qualifier && <span className="mr-[0.08em] text-[0.36em] tracking-normal">{qualifier}</span>}
+      {qualifier && ' '}
       {value}
       {unit && <span className="ml-[0.08em] text-[0.36em] tracking-normal">{unit}</span>}
     </p>
