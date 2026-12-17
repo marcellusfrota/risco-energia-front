@@ -7,17 +7,18 @@ import { placeHash } from '../../domain/rules/addresses.ts';
 import { mapSummary } from '../../domain/rules/mapSummary.ts';
 import { periodLabel } from '../../domain/rules/period.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
+import { mapAspect } from '../charts/maps/geometry.ts';
 import { Screen } from '../components/Screen.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 
-/** O mapa e a malha vêm em pedaços separados: só a página do estado baixa. */
+/** O mapa vem num pedaço do build e a malha de cada estado em outro: a página do Ceará não baixa a de São Paulo. */
 const StateMap = lazy(() => import('../charts/StateMap.tsx'));
 
 const names = (list: readonly string[]) => new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(list);
 
-function Loading() {
+function Loading({ state }: { state: string }) {
   return (
-    <p className="grid aspect-[4/5] max-h-[65svh] w-full place-items-center rounded-card bg-track text-note text-ink-2">
+    <p className={`grid ${mapAspect(state)} max-h-[65svh] w-full place-items-center rounded-card bg-track text-note text-ink-2`}>
       Carregando o mapa…
     </p>
   );
@@ -40,7 +41,7 @@ export function MapScreen({ meta, municipalities, withoutSheet }: Props) {
       icon="pino"
       title={`Onde a energia mais falta ${phrases.in}`}
       visual={
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={<Loading state={meta.state.code} />}>
           <StateMap state={meta.state} months={meta.sheet.months} municipalities={municipalities} withoutSheet={withoutSheet} />
         </Suspense>
       }

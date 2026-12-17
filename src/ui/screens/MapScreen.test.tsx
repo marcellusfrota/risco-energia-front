@@ -1,6 +1,7 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ceCities, meta, municipalities } from '../../test/fixtures.ts';
+import { spCities, spMeta } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { MapScreen } from './MapScreen.tsx';
 
@@ -66,5 +67,19 @@ describe('tela do mapa do estado', () => {
     fireEvent.pointerMove(shape('2300150'), { clientX: 10, clientY: 10 });
     expect(screen.getByText('Acarape')).toBeInTheDocument();
     expect(screen.getByText('sem ficha própria')).toBeInTheDocument();
+  });
+
+  it('São Paulo: a malha de SP, os meses da ficha e as cidades sem ficha', async () => {
+    // Com o mapa já carregado pelos testes do Ceará, quem suspende é o `use()` da malha de SP; no React 19,
+    // o `act` síncrono do `render` descarta a retomada. Aguardar o `act` mantém a fila até a malha chegar.
+    await act(() =>
+      renderWithProviders(<MapScreen meta={spMeta} municipalities={spCities.withSheet} withoutSheet={spCities.withoutSheet} />),
+    );
+    const map = await screen.findByRole('img', { name: /Mapa das cidades do estado de São Paulo/ });
+    expect(map).toHaveAccessibleName(/em 9 meses/);
+    expect(map).toHaveAccessibleName(/643 cidades sem ficha própria/);
+    expect(document.querySelectorAll('path[data-code]')).toHaveLength(645);
+    fireEvent.click(shape('3509502'));
+    expect(window.location.hash).toBe('#m=3509502');
   });
 });

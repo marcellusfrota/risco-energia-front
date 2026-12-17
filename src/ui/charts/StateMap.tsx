@@ -1,4 +1,4 @@
-import { type PointerEvent, useMemo, useState } from 'react';
+import { type PointerEvent, use, useMemo, useState } from 'react';
 import { formatNumber } from '../../domain/format/numbers.ts';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
 import type { StateRef } from '../../domain/models/states.ts';
@@ -8,18 +8,20 @@ import { classLabels, classOf, mapBreaks } from '../../domain/rules/mapClasses.t
 import { rankFromEnd } from '../../domain/rules/position.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { REASON_LABELS } from '../../domain/rules/withoutSheet.ts';
+import { Note } from '../components/text.tsx';
 import { useTooltip } from '../components/Tooltip.tsx';
 import { MapLegend } from './MapLegend.tsx';
-import geometry from './maps/ceara.json';
+import { type Geometry, hatchSize, loadGeometry } from './maps/geometry.ts';
 
 /** Cores das faixas, da menor para a maior. Classes inteiras, para o Tailwind achá-las. */
 const FILLS = ['fill-map-1', 'fill-map-2', 'fill-map-3', 'fill-map-4', 'fill-map-5'] as const;
 const BORDER = 'stroke-paper [stroke-width:1] [vector-effect:non-scaling-stroke]';
 const HATCH_ID = 'mapa-sem-ficha';
-/** Período da hachura em unidades da malha (escala 0,0001): cerca de 3 a 6 px na tela. */
-const HATCH_SIZE = 450;
 
 type WithHours = MunicipalitySummary & { hours: number };
+
+const codeAt = (target: EventTarget) =>
+  target instanceof Element ? (target.closest('[data-code]')?.getAttribute('data-code') ?? null) : null;
 
 interface Props {
   readonly state: StateRef;
@@ -30,15 +32,21 @@ interface Props {
   readonly withoutSheet: readonly CityWithoutSheet[];
 }
 
-const codeAt = (target: EventTarget) =>
-  target instanceof Element ? (target.closest('[data-code]')?.getAttribute('data-code') ?? null) : null;
+/** Lê a malha do estado (o `Suspense` da tela espera) e desenha o mapa; sem malha, avisa. */
+export default function StateMap(props: Props) {
+  const geometry = use(loadGeometry(props.state.code));
+  if (geometry === null) {
+    return <Note>O mapa deste estado ainda não está disponível. A tabela de cidades traz os mesmos números.</Note>;
+  }
+  return <MapFigure {...props} geometry={geometry} />;
+}
 
 /**
  * Mapa do estado (D-044): cada cidade pintada pela faixa de horas sem energia; as sem ficha,
  * hachuradas. O ponteiro mostra a dica e o clique abre a cidade; pelo teclado, as mesmas cidades
  * estão nas tabelas da tela "Tabela".
  */
-export default function StateMap({ state, months, municipalities, withoutSheet }: Props) {
+function MapFigure({ state, months, municipalities, withoutSheet, geometry }: Props & { readonly geometry: Geometry }) {
   const tooltip = useTooltip();
   const [active, setActive] = useState<string | null>(null);
   const cities = useMemo(
@@ -49,6 +57,7 @@ export default function StateMap({ state, months, municipalities, withoutSheet }
   const breaks = useMemo(() => mapBreaks([...cities.values()].map((m) => m.hours)), [cities]);
   const labels = classLabels(breaks);
   const missing = geometry.municipalities.filter((g) => !cities.has(g.code)).length;
+  const hatch = hatchSize(geometry.viewBox);
   const label =
     `Mapa das cidades ${statePhrases(state).of} pelas horas sem energia por consumidor em ${months} meses, ` +
     `em ${labels.length} faixas: ${labels.join('; ')}. ${missing} cidades sem ficha própria. ` +
@@ -66,8 +75,7 @@ export default function StateMap({ state, months, municipalities, withoutSheet }
     const city = cities.get(shape.code);
     if (!city) {
       const reason = reasons.get(shape.code);
-      const label = reason ? `${shape.name} · ${REASON_LABELS[reason]}` : shape.name;
-      tooltip.show('sem ficha própria', label, e.clientX, e.clientY);
+      tooltip.show('sem ficha própria', reason ? `${shape.name} · ${REASON_LABELS[reason]}` : shape.name, e.clientX, e.clientY);
       return;
     }
     const { rank, side } = rankFromEnd(city.position, municipalities.length);
@@ -90,9 +98,9 @@ export default function StateMap({ state, months, municipalities, withoutSheet }
         }}
       >
         <defs>
-          <pattern id={HATCH_ID} width={HATCH_SIZE} height={HATCH_SIZE} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width={HATCH_SIZE} height={HATCH_SIZE} className="fill-paper" />
-            <rect width={HATCH_SIZE / 2} height={HATCH_SIZE} className="fill-map-none" />
+          <pattern id={HATCH_ID} width={hatch} height={hatch} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width={hatch} height={hatch} className="fill-paper" />
+            <rect width={hatch / 2} height={hatch} className="fill-map-none" />
           </pattern>
         </defs>
         <g transform={geometry.transform}>
