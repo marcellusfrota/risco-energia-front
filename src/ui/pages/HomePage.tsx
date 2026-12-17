@@ -1,9 +1,10 @@
-import { useMunicipalities, useShowcase } from '../../application/queries/queries.ts';
+import { useCitiesOf, useShowcase, useStates } from '../../application/queries/queries.ts';
 import type { StateCities } from '../../domain/models/municipality.ts';
-import { STATE_CODE } from '../../domain/models/place.ts';
+import type { StateSummary } from '../../domain/models/states.ts';
+import { searchCities } from '../../domain/rules/citySearch.ts';
 import { HOME_TITLE, useDocumentTitle } from '../hooks/useDocumentTitle.ts';
-import { combine, optionalShowcase } from './combineQueries.ts';
 import { Main } from '../layout/Main.tsx';
+import { combine, optionalShowcase } from './combineQueries.ts';
 import { ErrorState } from './ErrorState.tsx';
 import { HomeContent } from './HomeContent.tsx';
 import { LoadingState } from './LoadingState.tsx';
@@ -15,10 +16,15 @@ export interface HomePageProps {
   readonly navigationId: number;
 }
 
-/** Tela inicial: escolha do estado e busca da cidade. Os números do estado ficam na página dele (#m=ce). */
+/**
+ * Tela inicial: escolha do estado e busca da cidade em todos os estados com dados. Os números de
+ * cada estado ficam na página dele (#m=sp).
+ */
 export function HomePage(props: HomePageProps) {
   useDocumentTitle(HOME_TITLE);
-  const loaded = combine<[StateCities]>(useMunicipalities(STATE_CODE));
+  const states = useStates();
+  const cities = useCitiesOf(states.data?.map((s) => s.code) ?? []);
+  const loaded = combine<[StateSummary[], ...StateCities[]]>(states, ...cities);
   const showcase = optionalShowcase(useShowcase());
 
   if (loaded.status === 'error') {
@@ -35,14 +41,16 @@ export function HomePage(props: HomePageProps) {
       </Main>
     );
   }
-  const [cities] = loaded.data;
+  const [stateList, ...cityLists] = loaded.data;
+  const search = searchCities(
+    stateList.flatMap((state, i) => {
+      const list = cityLists[i];
+      return list ? [{ state, cities: list }] : [];
+    }),
+  );
   return (
     <Main>
-      <HomeContent
-        {...props}
-        municipalities={cities.withSheet}
-        showcase={showcase}
-      />
+      <HomeContent {...props} states={stateList} cities={search} showcase={showcase} />
     </Main>
   );
 }

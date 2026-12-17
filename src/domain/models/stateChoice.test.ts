@@ -1,17 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { STATE_CODE } from './place.ts';
-import { findStateChoice, STATE_CHOICES } from './stateChoice.ts';
+import { chosenState, stateChoices } from './stateChoice.ts';
+
+const CE = { code: 'ce', name: 'Ceará' };
+const SP = { code: 'sp', name: 'São Paulo' };
 
 describe('estados do seletor', () => {
-  it('só o Ceará tem dados por enquanto', () => {
-    expect(STATE_CHOICES.filter((c) => c.available).map((c) => c.code)).toEqual([STATE_CODE]);
+  it('Ceará, São Paulo e Rio de Janeiro, nessa ordem; disponível quem tem dados', () => {
+    expect(stateChoices([CE, SP])).toEqual([
+      { code: 'ce', name: 'Ceará', available: true },
+      { code: 'sp', name: 'São Paulo', available: true },
+      { code: 'rj', name: 'Rio de Janeiro', available: false },
+    ]);
   });
 
-  it('acha o estado pelo código', () => {
-    expect(findStateChoice('sp').name).toBe('São Paulo');
+  it('estado com dados fora da lista entra no fim', () => {
+    expect(stateChoices([{ code: 'pe', name: 'Pernambuco' }]).map((c) => [c.code, c.available])).toEqual([
+      ['ce', false],
+      ['sp', false],
+      ['rj', false],
+      ['pe', true],
+    ]);
   });
 
-  it('código desconhecido cai no Ceará', () => {
-    expect(findStateChoice('xx').code).toBe(STATE_CODE);
+  it('marcado: o escolhido, se tiver dados; senão o primeiro com dados', () => {
+    expect(chosenState(stateChoices([CE, SP]), null).code).toBe('ce');
+    expect(chosenState(stateChoices([CE, SP]), 'sp').code).toBe('sp');
+    expect(chosenState(stateChoices([SP]), 'rj').code).toBe('sp');
+    expect(chosenState(stateChoices([]), null).code).toBe('ce');
   });
 });

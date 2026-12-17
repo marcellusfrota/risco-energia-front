@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
-import { STATE_CODE } from '../../domain/models/place.ts';
 import type { Showcase } from '../../domain/models/showcase.ts';
-import { findStateChoice, STATE_CHOICES } from '../../domain/models/stateChoice.ts';
+import { chosenState, stateChoices } from '../../domain/models/stateChoice.ts';
+import type { StateSummary } from '../../domain/models/states.ts';
+import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { privacyText } from '../../domain/rules/privacy.ts';
 import { Icon } from '../components/Icon.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
@@ -12,13 +12,16 @@ import { StateHistoryLink } from '../home/StateHistoryLink.tsx';
 import type { HomePageProps } from './HomePage.tsx';
 
 interface Props extends HomePageProps {
-  readonly municipalities: readonly MunicipalitySummary[];
+  readonly states: readonly StateSummary[];
+  /** Cidades de todos os estados com dados, em ordem alfabética. */
+  readonly cities: readonly SearchCity[];
   readonly showcase: Showcase;
 }
 
 export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId, ...data }: Props) {
-  const [stateCode, setStateCode] = useState<string>(STATE_CODE);
-  const chosen = findStateChoice(stateCode);
+  const [picked, setPicked] = useState<string | null>(null);
+  const choices = stateChoices(data.states);
+  const chosen = chosenState(choices, picked);
   const searchRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -54,10 +57,11 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         >
           Como é a energia na sua cidade?
         </h1>
-        <StateChooser choices={STATE_CHOICES} value={chosen.code} onChange={setStateCode} />
+        <StateChooser choices={choices} value={chosen.code} onChange={setPicked} />
         <CitySearch
           key={navigationId}
-          municipalities={data.municipalities}
+          cities={data.cities}
+          preferredState={chosen.code}
           initialError={errorMessage}
           inputRef={searchRef}
         />

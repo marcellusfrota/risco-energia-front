@@ -3,9 +3,6 @@ import type { Municipality } from './municipality.ts';
 import type { SeasonEntry } from './season.ts';
 import type { StateOverview } from './state.ts';
 
-export const STATE_CODE = 'ce';
-export const STATE_NAME = 'Ceará';
-
 export interface Highlights {
   /** Mês (1 a 12) com a maior parte das horas sem energia; nulo sem registros suficientes. */
   readonly peakMonth: number | null;

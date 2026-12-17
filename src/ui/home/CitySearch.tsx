@@ -1,34 +1,28 @@
-import { type RefObject, type SubmitEvent, useMemo, useState } from 'react';
-import { compareNames, normalizeName } from '../../domain/format/text.ts';
-import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
+import { type RefObject, type SubmitEvent, useState } from 'react';
 import { placeHash } from '../../domain/rules/addresses.ts';
+import { findCity, type SearchCity, searchLabel } from '../../domain/rules/citySearch.ts';
 import { Icon } from '../components/Icon.tsx';
 
 const EMPTY = 'Digite o nome de uma cidade.';
 const NOT_FOUND = 'Não achamos essa cidade. Escolha um nome da lista.';
 
 interface Props {
-  readonly municipalities: readonly MunicipalitySummary[];
+  /** Cidades de todos os estados com dados, já em ordem alfabética. */
+  readonly cities: readonly SearchCity[];
+  /** Estado marcado no seletor: decide entre cidades de mesmo nome. */
+  readonly preferredState: string;
   readonly initialError: string | null;
   readonly inputRef: RefObject<HTMLInputElement | null>;
 }
 
-/** Busca da cidade pelo nome, com ou sem acento, escolhendo na lista (datalist). */
-export function CitySearch({ municipalities, initialError, inputRef }: Props) {
+/** Busca da cidade pelo nome, com ou sem acento, escolhendo na lista ("Campinas (SP)"). */
+export function CitySearch({ cities, preferredState, initialError, inputRef }: Props) {
   const [error, setError] = useState(initialError);
-  const byName = useMemo(
-    () => new Map(municipalities.map((m) => [normalizeName(m.name), m])),
-    [municipalities],
-  );
-  const sorted = useMemo(
-    () => [...municipalities].sort((a, b) => compareNames(a.name, b.name)),
-    [municipalities],
-  );
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = inputRef.current?.value ?? '';
-    const found = byName.get(normalizeName(value));
+    const found = findCity(cities, value, preferredState);
     if (!found) {
       setError(value.trim() ? NOT_FOUND : EMPTY);
       inputRef.current?.focus();
@@ -72,8 +66,8 @@ export function CitySearch({ municipalities, initialError, inputRef }: Props) {
         {error}
       </p>
       <datalist id="lista-cidades">
-        {sorted.map((m) => (
-          <option key={m.code} value={m.name} />
+        {cities.map((c) => (
+          <option key={c.code} value={searchLabel(c)} />
         ))}
       </datalist>
     </form>

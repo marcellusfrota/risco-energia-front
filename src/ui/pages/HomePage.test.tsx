@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DataUnavailableError } from '../../application/errors.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
+import { states } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { Footer } from '../layout/Footer.tsx';
 import { HomePage } from './HomePage.tsx';
@@ -24,16 +25,24 @@ describe('tela inicial', () => {
     expect(gateway.getState).not.toHaveBeenCalled();
   });
 
-  it('seletor de estado: Ceará marcado; São Paulo e Rio de Janeiro desativados', async () => {
+  it('seletor de estado: Ceará marcado; São Paulo disponível; Rio de Janeiro desativado', async () => {
     renderWithProviders(<HomePage {...props} />);
     const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
     expect(within(group).getAllByRole('radio')).toHaveLength(3);
     expect(within(group).getByRole('radio', { name: 'Ceará' })).toBeChecked();
-    for (const name of ['São Paulo', 'Rio de Janeiro']) {
-      const off = within(group).getByRole('radio', { name });
-      expect(off).toBeDisabled();
-      expect(off).not.toBeChecked();
-    }
+    expect(within(group).getByRole('radio', { name: 'São Paulo' })).toBeEnabled();
+    const rj = within(group).getByRole('radio', { name: 'Rio de Janeiro' });
+    expect(rj).toBeDisabled();
+    expect(rj).not.toBeChecked();
+  });
+
+  it('escolher São Paulo leva o botão do histórico ao estado de São Paulo', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomePage {...props} />);
+    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
+    await user.click(within(group).getByRole('radio', { name: 'São Paulo' }));
+    expect(within(group).getByRole('radio', { name: 'São Paulo' })).toBeChecked();
+    expect(screen.getByRole('link', { name: 'Ver histórico do estado: São Paulo' })).toHaveAttribute('href', '#m=sp');
   });
 
   it('ordem: seletor, busca e o botão do histórico do estado escolhido', async () => {
@@ -53,6 +62,18 @@ describe('tela inicial', () => {
     await user.type(await screen.findByLabelText(SEARCH), 'itapaje');
     await user.click(screen.getByRole('button', { name: 'Ver' }));
     expect(window.location.hash).toBe('#m=2306306');
+  });
+
+  it('a lista traz as cidades dos dois estados com a sigla; cidade sem ficha também abre', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomePage {...props} />);
+    await user.type(await screen.findByLabelText(SEARCH), 'campinas');
+    await user.click(screen.getByRole('button', { name: 'Ver' }));
+    expect(window.location.hash).toBe('#m=3509502');
+    const options = Array.from(document.querySelectorAll('#lista-cidades option'), (o) => o.getAttribute('value'));
+    expect(options).toHaveLength(8);
+    expect(options).toContain('Caçapava (SP)');
+    expect(options).toContain('Aratuba (CE)');
   });
 
   it('erros da busca: vazio e cidade fora da lista', async () => {
@@ -77,15 +98,12 @@ describe('tela inicial', () => {
 
   it('API fora do ar: mensagem e botão de tentar de novo', async () => {
     const user = userEvent.setup();
-    const listMunicipalities = vi
-      .fn()
-      .mockRejectedValueOnce(new DataUnavailableError('x'))
-      .mockResolvedValue(await fakeGateway().listMunicipalities('ce'));
-    renderWithProviders(<HomePage {...props} />, fakeGateway({ listMunicipalities }));
+    const listStates = vi.fn().mockRejectedValueOnce(new DataUnavailableError('x')).mockResolvedValue(states);
+    renderWithProviders(<HomePage {...props} />, fakeGateway({ listStates }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Não conseguimos carregar os dados agora.');
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await waitFor(() => { expect(screen.getByLabelText(SEARCH)).toBeInTheDocument(); });
-    expect(listMunicipalities).toHaveBeenCalledTimes(2);
+    expect(listStates).toHaveBeenCalledTimes(2);
   });
 
   it('vitrine com erro não impede a tela', async () => {
