@@ -64,14 +64,47 @@ describe('tela inicial', () => {
     expect(window.location.hash).toBe('#m=2306306');
   });
 
-  it('a lista traz só as cidades do estado marcado e muda com o seletor', async () => {
+  it('a lista sugere só as cidades do estado marcado, sem acento nem maiúscula', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
-    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
-    const options = () => Array.from(document.querySelectorAll('#lista-cidades option'), (o) => o.getAttribute('value'));
-    expect(options()).toEqual(['Abaiara', 'Aratuba', 'Fortaleza', 'Itapajé']);
-    await user.click(within(group).getByRole('radio', { name: 'São Paulo' }));
-    expect(options()).toEqual(['Caçapava', 'Campinas', 'Holambra', 'São Paulo']);
+    const input = await screen.findByRole('combobox', { name: SEARCH });
+    const options = () => screen.queryAllByRole('option').map((o) => o.textContent);
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    await user.type(input, 'a');
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(options()).toEqual(['Abaiara', 'Aratuba']);
+    await user.click(screen.getByRole('radio', { name: 'São Paulo' }));
+    await user.clear(input);
+    await user.type(input, 'SAO');
+    expect(options()).toEqual(['São Paulo']);
+    await user.clear(input);
+    await user.type(input, 'ca');
+    expect(options()).toEqual(['Caçapava', 'Campinas']);
+  });
+
+  it('teclado: as setas escolhem a sugestão, Enter abre a cidade e Esc fecha a lista', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomePage {...props} />);
+    await user.click(await screen.findByRole('radio', { name: 'São Paulo' }));
+    const input = screen.getByRole('combobox', { name: SEARCH });
+    await user.type(input, 'ca');
+    await user.keyboard('{Escape}');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    const active = screen.getByRole('option', { name: 'Campinas' });
+    expect(active).toHaveAttribute('aria-selected', 'true');
+    expect(input).toHaveAttribute('aria-activedescendant', active.id);
+    await user.keyboard('{Enter}');
+    expect(window.location.hash).toBe('#m=3509502');
+  });
+
+  it('toque numa sugestão abre a cidade, e a lista diz quantas há', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomePage {...props} />);
+    await user.type(await screen.findByRole('combobox', { name: SEARCH }), 'forta');
+    expect(screen.getByRole('status')).toHaveTextContent('1 cidade na lista; use as setas para escolher.');
+    await user.click(screen.getByRole('option', { name: 'Fortaleza' }));
+    expect(window.location.hash).toBe('#m=2304400');
   });
 
   it('cidade do outro estado, digitada inteira, ainda abre; cidade sem ficha também', async () => {

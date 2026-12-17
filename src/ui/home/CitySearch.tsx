@@ -1,34 +1,42 @@
-import { type RefObject, type SubmitEvent, useState } from 'react';
+import { type RefObject, type SubmitEvent, useMemo, useState } from 'react';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { citiesIn, findCity, type SearchCity } from '../../domain/rules/citySearch.ts';
 import { Icon } from '../components/Icon.tsx';
+import { CitySuggestions, optionId } from './CitySuggestions.tsx';
+import { useCityCombobox } from './useCityCombobox.ts';
 
 const EMPTY = 'Digite o nome de uma cidade.';
 const NOT_FOUND = 'Não achamos essa cidade. Escolha um nome da lista.';
+const LIST_ID = 'lista-cidades';
 
 interface Props {
   /** Cidades de todos os estados com dados, já em ordem alfabética. */
   readonly cities: readonly SearchCity[];
-  /** Estado marcado no seletor: a lista mostra só as cidades dele, e ele decide entre cidades de mesmo nome. */
+  /** Estado marcado no seletor: a lista sugere só as cidades dele, e ele decide entre cidades de mesmo nome. */
   readonly preferredState: string;
   readonly initialError: string | null;
   readonly inputRef: RefObject<HTMLInputElement | null>;
 }
 
-/** Busca da cidade pelo nome, com ou sem acento, escolhendo na lista das cidades do estado marcado. */
+const openCity = (city: SearchCity) => {
+  window.location.hash = placeHash(city.code);
+};
+
+/** Busca da cidade pelo nome, com ou sem acento, com sugestões das cidades do estado marcado. */
 export function CitySearch({ cities, preferredState, initialError, inputRef }: Props) {
   const [error, setError] = useState(initialError);
+  const options = useMemo(() => citiesIn(cities, preferredState), [cities, preferredState]);
+  const combo = useCityCombobox(options, openCity);
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const value = inputRef.current?.value ?? '';
-    const found = findCity(cities, value, preferredState);
+    const found = findCity(cities, combo.query, preferredState);
     if (!found) {
-      setError(value.trim() ? NOT_FOUND : EMPTY);
+      setError(combo.query.trim() ? NOT_FOUND : EMPTY);
       inputRef.current?.focus();
       return;
     }
-    window.location.hash = placeHash(found.code);
+    openCity(found);
   };
 
   return (
@@ -36,28 +44,39 @@ export function CitySearch({ cities, preferredState, initialError, inputRef }: P
       <label htmlFor="campo-cidade" className="mb-2 block text-rot font-bold">
         Escolha sua cidade ou veja o histórico do estado
       </label>
-      <div className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-white py-[0.35rem] pr-[0.35rem] pl-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-data">
-        <Icon name="buscar" className="size-[1.4rem] text-ink-2" />
-        <input
-          ref={inputRef}
-          id="campo-cidade"
-          name="cidade"
-          type="search"
-          list="lista-cidades"
-          autoComplete="off"
-          enterKeyHint="go"
-          spellCheck={false}
-          placeholder="Digite o nome da cidade"
-          aria-describedby="busca-ajuda busca-erro"
-          aria-invalid={error ? true : undefined}
-          className="min-h-12 min-w-0 flex-1 border-0 bg-transparent text-txt text-ink placeholder:text-ink-2 focus:outline-none"
-        />
-        <button
-          type="submit"
-          className="min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-[1.4rem] font-bold text-white hover:bg-data-dark"
-        >
-          Ver
-        </button>
+      <div className="relative">
+        <div className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-white py-[0.35rem] pr-[0.35rem] pl-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-data">
+          <Icon name="buscar" className="size-[1.4rem] text-ink-2" />
+          <input
+            ref={inputRef}
+            id="campo-cidade"
+            name="cidade"
+            type="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={combo.suggestions.length > 0}
+            aria-controls={LIST_ID}
+            aria-activedescendant={combo.active >= 0 ? optionId(LIST_ID, combo.active) : undefined}
+            value={combo.query}
+            onChange={(event) => { combo.type(event.target.value); }}
+            onKeyDown={combo.onKeyDown}
+            onBlur={combo.close}
+            autoComplete="off"
+            enterKeyHint="go"
+            spellCheck={false}
+            placeholder="Digite o nome da cidade"
+            aria-describedby="busca-ajuda busca-erro"
+            aria-invalid={error ? true : undefined}
+            className="min-h-12 min-w-0 flex-1 border-0 bg-transparent text-txt text-ink placeholder:text-ink-2 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-[1.4rem] font-bold text-white hover:bg-data-dark"
+          >
+            Ver
+          </button>
+        </div>
+        <CitySuggestions id={LIST_ID} suggestions={combo.suggestions} active={combo.active} onPick={combo.pick} />
       </div>
       <p id="busca-ajuda" className="mt-2 text-note text-ink-2">
         Digite o nome e escolha na lista.
@@ -65,11 +84,6 @@ export function CitySearch({ cities, preferredState, initialError, inputRef }: P
       <p id="busca-erro" hidden={!error} className="mt-2 border-l-4 border-sun pl-3 text-note font-bold">
         {error}
       </p>
-      <datalist id="lista-cidades">
-        {citiesIn(cities, preferredState).map((c) => (
-          <option key={c.code} value={c.name} />
-        ))}
-      </datalist>
     </form>
   );
 }
