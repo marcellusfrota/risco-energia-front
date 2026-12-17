@@ -22,7 +22,7 @@ export function SequenceScreen({ id, data }: { id: ScreenId; data: SequenceData 
     case 'posicao':
       return <PositionScreen data={data} />;
     case 'mapa':
-      return <MapScreen municipalities={data.municipalities} />;
+      return <MapScreen meta={meta} municipalities={data.municipalities} />;
     case 'semana':
     case 'mes':
       return <ChanceScreen kind={id} data={data} />;
@@ -34,7 +34,7 @@ export function SequenceScreen({ id, data }: { id: ScreenId; data: SequenceData 
       return <CausesScreen data={data} />;
     case 'circuitos':
       return place.kind === 'state' ? (
-        <CitiesScreen municipalities={data.municipalities} count={place.municipalityCount} />
+        <CitiesScreen state={meta.state} municipalities={data.municipalities} />
       ) : (
         <CircuitsScreen place={place} minCustomers={meta.coverage.minCustomersPerCircuit} />
       );

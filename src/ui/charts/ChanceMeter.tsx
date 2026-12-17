@@ -1,7 +1,7 @@
 const toPercent = (x: number) => `${Math.max(0, Math.min(1, x)) * 100}%`;
 
 /**
- * Barra da chance; a marca escura é o Ceará (só no município). Decorativa: o número e a
+ * Barra da chance; a marca escura é o estado (só no município). Decorativa: o número e a
  * comparação estão em texto logo acima e abaixo.
  */
 export function ChanceMeter({ value, stateValue }: { value: number | null; stateValue: number | null }) {

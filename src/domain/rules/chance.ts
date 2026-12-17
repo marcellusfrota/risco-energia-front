@@ -14,11 +14,12 @@ export function chanceTexts(
   forecast: ForecastCalendar,
   placeName: string,
   isState: boolean,
+  stateOf: string,
 ): ChanceTexts {
   const week = kind === 'semana';
   const currentMonth = forecast.monthStart === forecast.today;
   const average = isState
-    ? 'Média dos circuitos do Ceará, ponderada pelos consumidores.'
+    ? `Média dos circuitos ${stateOf}, ponderada pelos consumidores.`
     : `Média dos circuitos de ${placeName}, ponderada pelos consumidores.`;
   return {
     label: week ? 'Próxima semana' : currentMonth ? 'Este mês' : 'Próximo mês',

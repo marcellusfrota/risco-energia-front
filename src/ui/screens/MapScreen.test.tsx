@@ -1,6 +1,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { municipalities } from '../../test/fixtures.ts';
+import { meta, municipalities } from '../../test/fixtures.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { MapScreen } from './MapScreen.tsx';
 
@@ -16,7 +16,7 @@ describe('tela do mapa do estado', () => {
   });
 
   it('mapa com descrição, legenda em faixas e as cidades sem ficha', async () => {
-    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    renderWithProviders(<MapScreen meta={meta} municipalities={municipalities} />);
     const map = await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
     expect(map).toHaveAccessibleName(/181 cidades sem ficha própria/);
     expect(document.querySelectorAll('path[data-code]')).toHaveLength(184);
@@ -27,16 +27,19 @@ describe('tela do mapa do estado', () => {
   });
 
   it('texto: título, resumo calculado e o caminho para a tabela', async () => {
-    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    renderWithProviders(<MapScreen meta={meta} municipalities={municipalities} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Onde a energia mais falta no Ceará' })).toBeInTheDocument();
     expect(screen.getByText(/Mais horas: Fortaleza, Itapajé e Abaiara\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'tabela' })).toHaveAttribute('href', '#m=ce&tela=circuitos');
     expect(screen.getByText(/Fontes: ANEEL/)).toHaveTextContent('IBGE');
+    expect(screen.getByText(/^Horas sem energia por consumidor/)).toHaveTextContent(
+      'Horas sem energia por consumidor de outubro de 2025 a setembro de 2026, cidade por cidade.',
+    );
     await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
   });
 
   it('clique numa cidade com ficha abre a cidade; sem ficha, nada acontece', async () => {
-    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    renderWithProviders(<MapScreen meta={meta} municipalities={municipalities} />);
     await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
     fireEvent.click(shape('2300150'));
     expect(window.location.hash).toBe('');
@@ -45,7 +48,7 @@ describe('tela do mapa do estado', () => {
   });
 
   it('o ponteiro mostra a dica com as horas e a posição', async () => {
-    renderWithProviders(<MapScreen municipalities={municipalities} />);
+    renderWithProviders(<MapScreen meta={meta} municipalities={municipalities} />);
     await screen.findByRole('img', { name: /Mapa das cidades do Ceará/ });
     fireEvent.pointerMove(shape('2304400'), { clientX: 10, clientY: 10 });
     expect(screen.getByText('20,0 h')).toBeInTheDocument();

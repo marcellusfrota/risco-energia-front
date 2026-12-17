@@ -47,22 +47,24 @@ describe('ordem das telas', () => {
 
 describe('comparação das horas com a cidade típica', () => {
   it('no estado, fala da mediana', () => {
-    expect(plainText(hoursComparison(null, 12.34, true))).toBe(
+    expect(plainText(hoursComparison(null, 12.34, true, 'do Ceará'))).toBe(
       'sem energia. Metade das cidades ficou abaixo de 12,3 horas, e metade acima.',
     );
   });
 
   it('diz "praticamente igual" abaixo de meia hora de diferença', () => {
-    const parts = hoursComparison(12.6, 12.3, false);
+    const parts = hoursComparison(12.6, 12.3, false, 'do Ceará');
     expect(parts.find((s) => s.strong)?.text).toBe('praticamente igual');
     expect(plainText(parts)).toBe('sem energia, praticamente igual à cidade típica do Ceará (12,3 h).');
   });
 
-  it('diz quantas horas a mais ou a menos', () => {
-    expect(plainText(hoursComparison(20, 12.3, false))).toBe(
+  it('diz quantas horas a mais ou a menos, com o estado da cidade', () => {
+    expect(plainText(hoursComparison(20, 12.3, false, 'do Ceará'))).toBe(
       'sem energia. São 7,7 horas a mais que a cidade típica do Ceará (12,3 h).',
     );
-    expect(plainText(hoursComparison(10, 12.3, false))).toContain('2,3 horas a menos');
+    expect(plainText(hoursComparison(6.2, 7.9, false, 'do estado de São Paulo'))).toBe(
+      'sem energia. São 1,7 horas a menos que a cidade típica do estado de São Paulo (7,9 h).',
+    );
   });
 });
 
@@ -76,17 +78,23 @@ describe('posição no estado', () => {
 
 describe('textos da chance', () => {
   it('semana e próximo mês', () => {
-    expect(chanceTexts('semana', forecast, 'Fortaleza', false)).toEqual({
+    expect(chanceTexts('semana', forecast, 'Fortaleza', false, 'do Ceará')).toEqual({
       label: 'Próxima semana',
       title: 'Na próxima semana, de 7 a 13 de dezembro de 2026',
       note: 'Média dos circuitos de Fortaleza, ponderada pelos consumidores. Estimativa de 5 de dezembro de 2026.',
     });
-    expect(chanceTexts('mes', forecast, 'Ceará', true).title).toBe('No próximo mês, janeiro de 2027');
+    expect(chanceTexts('mes', forecast, 'Ceará', true, 'do Ceará').title).toBe('No próximo mês, janeiro de 2027');
+  });
+
+  it('no estado, a média dos circuitos do estado', () => {
+    expect(chanceTexts('semana', forecast, 'São Paulo', true, 'do estado de São Paulo').note).toBe(
+      'Média dos circuitos do estado de São Paulo, ponderada pelos consumidores. Estimativa de 5 de dezembro de 2026.',
+    );
   });
 
   it('diz "Este mês" quando o mês começa hoje', () => {
     const today = { ...forecast, monthStart: forecast.today };
-    expect(chanceTexts('mes', today, 'Ceará', true)).toMatchObject({ label: 'Este mês', title: 'Neste mês, janeiro de 2027' });
+    expect(chanceTexts('mes', today, 'Ceará', true, 'do Ceará')).toMatchObject({ label: 'Este mês', title: 'Neste mês, janeiro de 2027' });
   });
 });
 

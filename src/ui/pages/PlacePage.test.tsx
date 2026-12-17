@@ -123,4 +123,23 @@ describe('página de um lugar', () => {
     expect(await screen.findByText('Não achamos essa cidade nesta base. Escolha um nome da lista.')).toBeVisible();
     expect(gateway.getMeta).not.toHaveBeenCalledWith('rj', expect.anything());
   });
+
+  it('estado de São Paulo: sem quadra, "Estado de São Paulo" na barra e no título', async () => {
+    const gateway = fakeGateway();
+    renderPlace('sp', gateway);
+    await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
+    expect(shownScreens()).toEqual(['horas', 'mapa', 'posicao', 'semana', 'mes', 'meses', 'causas', 'circuitos', 'produtos', 'sobre']);
+    expect(within(screen.getByRole('banner')).getByText('Estado de São Paulo')).toBeInTheDocument();
+    expect(document.title).toBe('Estado de São Paulo · Luzômetro');
+    expect(gateway.getMeta).toHaveBeenCalledWith('sp', expect.anything());
+    expect(gateway.getMunicipality).not.toHaveBeenCalled();
+  });
+
+  it('cidade de São Paulo: o estado sai do código do IBGE', async () => {
+    renderPlace('3550308');
+    await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
+    expect(within(screen.getByRole('banner')).getByText('São Paulo')).toBeInTheDocument();
+    expect(shownScreens()).not.toContain('quadra');
+    expect(screen.getByText('Distribuidora: Enel SP')).toBeInTheDocument();
+  });
 });

@@ -1,9 +1,11 @@
 import { type PointerEvent, useMemo, useState } from 'react';
 import { formatNumber } from '../../domain/format/numbers.ts';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
+import type { StateRef } from '../../domain/models/states.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { classLabels, classOf, mapBreaks } from '../../domain/rules/mapClasses.ts';
 import { rankFromEnd } from '../../domain/rules/position.ts';
+import { statePhrases } from '../../domain/rules/states.ts';
 import { useTooltip } from '../components/Tooltip.tsx';
 import { MapLegend } from './MapLegend.tsx';
 import geometry from './maps/ceara.json';
@@ -17,6 +19,13 @@ const HATCH_SIZE = 450;
 
 type WithHours = MunicipalitySummary & { hours: number };
 
+interface Props {
+  readonly state: StateRef;
+  /** Meses da ficha, para a descrição do mapa. */
+  readonly months: number;
+  readonly municipalities: readonly MunicipalitySummary[];
+}
+
 const codeAt = (target: EventTarget) =>
   target instanceof Element ? (target.closest('[data-code]')?.getAttribute('data-code') ?? null) : null;
 
@@ -24,7 +33,7 @@ const codeAt = (target: EventTarget) =>
  * Mapa do estado (D-044): cada cidade pintada pela faixa de horas sem energia. O ponteiro mostra a
  * dica e o clique abre a cidade; pelo teclado, as mesmas cidades estão na tabela da tela "Tabela".
  */
-export default function StateMap({ municipalities }: { municipalities: readonly MunicipalitySummary[] }) {
+export default function StateMap({ state, months, municipalities }: Props) {
   const tooltip = useTooltip();
   const [active, setActive] = useState<string | null>(null);
   const cities = useMemo(
@@ -35,8 +44,9 @@ export default function StateMap({ municipalities }: { municipalities: readonly 
   const labels = classLabels(breaks);
   const missing = geometry.municipalities.filter((g) => !cities.has(g.code)).length;
   const label =
-    `Mapa das cidades do Ceará pelas horas sem energia por consumidor em 12 meses, em ${labels.length} faixas: ` +
-    `${labels.join('; ')}. ${missing} cidades sem ficha própria. A tabela de cidades traz os mesmos números.`;
+    `Mapa das cidades ${statePhrases(state).of} pelas horas sem energia por consumidor em ${months} meses, ` +
+    `em ${labels.length} faixas: ${labels.join('; ')}. ${missing} cidades sem ficha própria. ` +
+    'A tabela de cidades traz os mesmos números.';
 
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
     const code = codeAt(e.target);

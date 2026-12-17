@@ -1,9 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { fortaleza, municipalities, state } from '../../test/fixtures.ts';
+import { fortaleza, meta, municipalities, state } from '../../test/fixtures.ts';
+import { spState } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
-import { sequenceData } from '../../test/sequence.ts';
+import { sequenceData, spSequenceData } from '../../test/sequence.ts';
 import { CausesScreen } from './CausesScreen.tsx';
 import { CircuitsScreen } from './CircuitsScreen.tsx';
 import { CitiesScreen } from './CitiesScreen.tsx';
@@ -27,6 +28,12 @@ describe('meses', () => {
     renderWithProviders(<MonthsScreen data={sequenceData(place)} />);
     expect(heading()).toHaveTextContent('Ainda não há registros suficientes para mostrar os meses');
   });
+
+  it('São Paulo: título com o estado e sem a frase da quadra chuvosa', () => {
+    renderWithProviders(<MonthsScreen data={spSequenceData(spState)} />);
+    expect(heading()).toHaveTextContent('Outubro é o mês em que a energia mais falta no estado de São Paulo');
+    expect(screen.queryByText(/quadra chuvosa/)).toBeNull();
+  });
 });
 
 describe('causas', () => {
@@ -42,6 +49,11 @@ describe('causas', () => {
     const place = { ...fortaleza, highlights: { ...fortaleza.highlights, mainCause: null } };
     renderWithProviders(<CausesScreen data={sequenceData(place)} />);
     expect(heading()).toHaveTextContent('Ainda não há registros suficientes para mostrar as causas');
+  });
+
+  it('com várias distribuidoras, a nota fala no plural', () => {
+    renderWithProviders(<CausesScreen data={spSequenceData(spState)} />);
+    expect(screen.getByText(/^Grupos de causa/)).toHaveTextContent('Grupos de causa que as distribuidoras informam à ANEEL');
   });
 });
 
@@ -75,7 +87,7 @@ describe('circuitos', () => {
 
 describe('tabela das cidades (estado)', () => {
   it('links para cada cidade, por horas decrescentes', () => {
-    renderWithProviders(<CitiesScreen municipalities={municipalities} count={3} />);
+    renderWithProviders(<CitiesScreen state={meta.state} municipalities={municipalities} />);
     expect(heading()).toHaveTextContent('As 3 cidades do Ceará');
     expect(firstColumn()).toEqual(['Fortaleza', 'Itapajé', 'Abaiara']);
     expect(screen.getByRole('link', { name: 'Itapajé' })).toHaveAttribute('href', '#m=2306306');
@@ -92,7 +104,7 @@ describe('tabela das cidades (estado)', () => {
       position: 12 - i,
       chances: { week: 0.1, month: 0.2 },
     }));
-    renderWithProviders(<CitiesScreen municipalities={many} count={12} />);
+    renderWithProviders(<CitiesScreen state={meta.state} municipalities={many} />);
     expect(firstColumn()).toHaveLength(10);
     expect(firstColumn()[0]).toBe('Cidade A');
     await user.click(screen.getByRole('button', { name: /^Cidade/ }));

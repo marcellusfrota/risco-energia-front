@@ -1,16 +1,19 @@
 import { formatPercent } from '../../domain/format/numbers.ts';
+import { capitalize } from '../../domain/format/text.ts';
 import { type ChanceKind, chanceTexts } from '../../domain/rules/chance.ts';
+import { statePhrases } from '../../domain/rules/states.ts';
 import { ChanceMeter } from '../charts/ChanceMeter.tsx';
 import { Screen } from '../components/Screen.tsx';
 import { BigNumber, Note, Paragraph } from '../components/text.tsx';
 import type { SequenceData } from './sequenceData.ts';
 
-/** Chance na próxima semana ou no mês; no município, com a marca do Ceará para comparar. */
+/** Chance na próxima semana ou no mês; no município, com a marca do estado para comparar. */
 export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceData }) {
   const { place, state, meta } = data;
   const isState = place.kind === 'state';
   const week = kind === 'semana';
-  const texts = chanceTexts(kind, meta.forecast, place.name, isState);
+  const phrases = statePhrases(meta.state);
+  const texts = chanceTexts(kind, meta.forecast, place.name, isState, phrases.of);
   const value = week ? place.chances.week : place.chances.month;
   const stateValue = isState ? null : week ? state.chances.week : state.chances.month;
   return (
@@ -24,7 +27,7 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
       {stateValue !== null && (
         <p className="flex items-center justify-center gap-[0.6rem] text-rot">
           <span aria-hidden="true" className="h-[1.3rem] w-[3px] rounded-[2px] bg-ink" />
-          No Ceará: <strong>{formatPercent(stateValue)}</strong>
+          {`${capitalize(phrases.in)}:`} <strong>{formatPercent(stateValue)}</strong>
         </p>
       )}
       <Note>{texts.note}</Note>

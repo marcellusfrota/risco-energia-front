@@ -25,7 +25,10 @@ export function CausesScreen({ data }: { data: SequenceData }) {
       visual={<CauseList causes={orderedCauses(meta.causes, place.causeShares)} />}
     >
       <BigNumber value={formatPercent(share)} />
-      <Note>Grupos de causa que a distribuidora informa à ANEEL, pesados pelas horas sem energia de cada consumidor.</Note>
+      <Note>
+        {`Grupos de causa que ${meta.distributors.length > 1 ? 'as distribuidoras informam' : 'a distribuidora informa'} ` +
+          'à ANEEL, pesados pelas horas sem energia de cada consumidor.'}
+      </Note>
     </Screen>
   );
 }

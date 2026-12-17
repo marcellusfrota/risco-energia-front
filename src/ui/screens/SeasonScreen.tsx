@@ -1,6 +1,7 @@
 import { formatNumber } from '../../domain/format/numbers.ts';
 import type { SeasonOutlook } from '../../domain/models/season.ts';
 import { mechanismParagraphs, seasonSource, seasonWarnings } from '../../domain/rules/season.ts';
+import { statePhrases } from '../../domain/rules/states.ts';
 import { MechanismTable } from '../charts/MechanismTable.tsx';
 import { ScenarioBars } from '../charts/ScenarioBars.tsx';
 import { RichText } from '../components/RichText.tsx';
@@ -15,7 +16,7 @@ const CAVEAT = 'Cenários, não previsão. O efeito do El Niño sobre a rede é 
 export function SeasonScreen({ data, outlook }: { data: SequenceData; outlook: SeasonOutlook }) {
   const { place } = data;
   const entry = place.season;
-  const who = place.kind === 'state' ? 'do Ceará' : `de ${place.name}`;
+  const who = place.kind === 'state' ? statePhrases(data.meta.state).of : `de ${place.name}`;
   const [r0, r1] = outlook.referenceYears;
   if (!entry) {
     return <Screen id="quadra" label={LABEL} icon="nuvem" title={`Ainda não há perspectiva da quadra chuvosa para ${place.name}`} />;

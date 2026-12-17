@@ -9,6 +9,7 @@ export function hoursComparison(
   hours: number | null,
   median: number | null,
   isState: boolean,
+  stateOf: string,
 ): readonly Segment[] {
   const typical = `${formatNumber(median)} h`;
   if (isState) {
@@ -24,12 +25,12 @@ export function hoursComparison(
     return [
       plain('sem energia, '),
       strong('praticamente igual'),
-      plain(` à cidade típica do Ceará (${typical}).`),
+      plain(` à cidade típica ${stateOf} (${typical}).`),
     ];
   }
   return [
     plain('sem energia. São '),
     strong(`${formatNumber(Math.abs(difference))} horas a ${difference > 0 ? 'mais' : 'menos'}`),
-    plain(` que a cidade típica do Ceará (${typical}).`),
+    plain(` que a cidade típica ${stateOf} (${typical}).`),
   ];
 }

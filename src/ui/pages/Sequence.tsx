@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { screenNames, screenOrder, type ScreenId } from '../../domain/rules/screens.ts';
+import { placeLabel } from '../../domain/rules/states.ts';
 import { useAnnounce } from '../components/LiveAnnouncer.tsx';
 import { useCurrentScreen } from '../hooks/useCurrentScreen.ts';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
@@ -30,7 +31,8 @@ export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProp
   const current = useCurrentScreen(containerRef, place.code, target ?? first);
   const announce = useAnnounce();
   const handled = useRef<number | null>(null);
-  useDocumentTitle(`${place.name} · Luzômetro`);
+  const label = placeLabel(place);
+  useDocumentTitle(`${label} · Luzômetro`);
 
   useEffect(() => {
     // Uma vez por navegação (o modo estrito do React roda o efeito duas vezes na montagem).
@@ -46,15 +48,15 @@ export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProp
       window.scrollTo(0, 0);
       if (moveFocus) document.getElementById(`titulo-${first}`)?.focus({ preventScroll: true });
     }
-    announce(`${place.name}: ${order.length} telas. Role para avançar.`);
-  }, [navigationId, target, moveFocus, first, announce, place.name, order.length]);
+    announce(`${label}: ${order.length} telas. Role para avançar.`);
+  }, [navigationId, target, moveFocus, first, announce, label, order.length]);
 
   return (
     <>
-      <TopBar placeName={place.name} progress={(order.indexOf(current) + 1) / order.length} />
+      <TopBar placeName={label} progress={(order.indexOf(current) + 1) / order.length} />
       <ProgressNav
         code={place.code}
-        placeName={place.name}
+        placeName={label}
         order={order}
         names={screenNames(place.kind === 'state')}
         current={current}

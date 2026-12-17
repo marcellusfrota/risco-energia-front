@@ -15,6 +15,8 @@ interface Selected {
 interface Props {
   readonly municipalities: readonly MunicipalitySummary[];
   readonly selected: Selected | null;
+  /** "do Ceará", "do estado de São Paulo". */
+  readonly stateOf: string;
 }
 
 const HEIGHT = 150;
@@ -24,7 +26,7 @@ const BASE = 112;
 type WithHours = MunicipalitySummary & { hours: number };
 
 /** Régua das cidades: cada traço é uma cidade, pelas horas sem energia (`reguaCidades` da v1). */
-export function PositionStrip({ municipalities, selected }: Props) {
+export function PositionStrip({ municipalities, selected, stateOf }: Props) {
   const width = chartWidth(useViewportWidth());
   const tooltip = useTooltip();
   const [active, setActive] = useState<WithHours | null>(null);
@@ -42,7 +44,7 @@ export function PositionStrip({ municipalities, selected }: Props) {
   const range = `de ${formatNumber(low)} a ${formatNumber(high)} horas por consumidor`;
   const label = selected
     ? `${selected.name}: ${formatNumber(selected.hours)} horas por consumidor. As ${cities.length} cidades vão ${range}.`
-    : `Horas sem energia nas ${cities.length} cidades do Ceará, ${range}.`;
+    : `Horas sem energia nas ${cities.length} cidades ${stateOf}, ${range}.`;
 
   // O ponteiro acha a cidade mais próxima: os traços são finos demais para mirar.
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {

@@ -1,13 +1,15 @@
 import { lazy, Suspense } from 'react';
 import { formatNumber } from '../../domain/format/numbers.ts';
+import type { Meta } from '../../domain/models/meta.ts';
 import type { MunicipalitySummary } from '../../domain/models/municipality.ts';
-import { STATE_CODE } from '../../domain/models/place.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { mapSummary } from '../../domain/rules/mapSummary.ts';
+import { periodLabel } from '../../domain/rules/period.ts';
+import { statePhrases } from '../../domain/rules/states.ts';
 import { Screen } from '../components/Screen.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 
-/** A geometria (cerca de 20 KB comprimidos) vem num pedaço separado: só a página do estado baixa. */
+/** O mapa e a malha vêm em pedaços separados: só a página do estado baixa. */
 const StateMap = lazy(() => import('../charts/StateMap.tsx'));
 
 const names = (list: readonly string[]) => new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(list);
@@ -20,26 +22,32 @@ function Loading() {
   );
 }
 
-/** Tela "Mapa" do estado (D-044): as cidades pintadas pelas horas sem energia nos últimos 12 meses. */
-export function MapScreen({ municipalities }: { municipalities: readonly MunicipalitySummary[] }) {
+interface Props {
+  readonly meta: Meta;
+  readonly municipalities: readonly MunicipalitySummary[];
+}
+
+/** Tela "Mapa" do estado (D-044): as cidades pintadas pelas horas sem energia no período da ficha. */
+export function MapScreen({ meta, municipalities }: Props) {
   const summary = mapSummary(municipalities);
+  const phrases = statePhrases(meta.state);
   return (
     <Screen
       id="mapa"
       label="Mapa"
       icon="pino"
-      title="Onde a energia mais falta no Ceará"
+      title={`Onde a energia mais falta ${phrases.in}`}
       visual={
         <Suspense fallback={<Loading />}>
-          <StateMap municipalities={municipalities} />
+          <StateMap state={meta.state} months={meta.sheet.months} municipalities={municipalities} />
         </Suspense>
       }
       footnote={
         <div className="grid gap-2">
           <Note wide>
-            As cores comparam as cidades do Ceará entre si, em cinco faixas com o mesmo número de cidades; não são
-            selo de qualidade nem aviso oficial. É uma média por consumidor: dentro da mesma cidade há circuitos
-            melhores e piores.
+            {`As cores comparam as cidades ${phrases.of} entre si, em cinco faixas com o mesmo número de cidades; não são ` +
+              'selo de qualidade nem aviso oficial. É uma média por consumidor: dentro da mesma cidade há circuitos ' +
+              'melhores e piores.'}
           </Note>
           <Note wide>
             Hachuradas: cidades pequenas atendidas por circuitos de cidades vizinhas, sem ficha própria. Os contornos
@@ -50,7 +58,7 @@ export function MapScreen({ municipalities }: { municipalities: readonly Municip
       }
     >
       <Paragraph>
-        Horas sem energia por consumidor nos últimos 12 meses, cidade por cidade. Quanto mais escuro, mais horas.
+        {`Horas sem energia por consumidor de ${periodLabel(meta.sheet)}, cidade por cidade. Quanto mais escuro, mais horas.`}
       </Paragraph>
       {summary.median !== null && (
         <Paragraph>
@@ -64,7 +72,7 @@ export function MapScreen({ municipalities }: { municipalities: readonly Municip
       </Paragraph>
       <Paragraph>
         Toque numa cidade para abrir a página dela, ou veja todas na{' '}
-        <a href={placeHash(STATE_CODE, 'circuitos')}>tabela</a>.
+        <a href={placeHash(meta.state.code, 'circuitos')}>tabela</a>.
       </Paragraph>
     </Screen>
   );

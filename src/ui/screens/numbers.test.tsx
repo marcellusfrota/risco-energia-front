@@ -1,8 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { fortaleza, meta, seasonOutlook, state } from '../../test/fixtures.ts';
+import { spState } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
-import { sequenceData } from '../../test/sequence.ts';
+import { sequenceData, spSequenceData } from '../../test/sequence.ts';
 import { ChanceScreen } from './ChanceScreen.tsx';
 import { HoursScreen } from './HoursScreen.tsx';
 import { PositionScreen } from './PositionScreen.tsx';
@@ -18,12 +19,29 @@ describe('horas', () => {
     expect(screen.getByText(/São/).textContent).toBe('sem energia. São 7,7 horas a mais que a cidade típica do Ceará (12,3 h).');
     expect(screen.getByText(/interrupções por consumidor/)).toHaveTextContent('Em média, 8,4 interrupções por consumidor no período.');
     expect(screen.getByText(`De ${meta.sheet.label}.`)).toBeInTheDocument();
+    expect(screen.getByText('Distribuidora: Enel CE')).toBeInTheDocument();
   });
 
   it('estado: fala da mediana', () => {
     renderWithProviders(<HoursScreen data={sequenceData(state)} />);
     expect(heading()).toHaveTextContent('cada consumidor do Ceará ficou em média');
     expect(screen.getByText(/Metade das cidades/)).toHaveTextContent('Metade das cidades ficou abaixo de 12,3 horas, e metade acima.');
+  });
+
+  it('estado de São Paulo: meses e período da API, distribuidoras do estado', () => {
+    renderWithProviders(<HoursScreen data={spSequenceData(spState)} />);
+    expect(heading()).toHaveTextContent('Em 9 meses, cada consumidor do estado de São Paulo ficou em média');
+    expect(screen.getByText('De janeiro a outubro de 2026, sem setembro de 2026.')).toBeInTheDocument();
+    expect(screen.getByText('Distribuidoras: Enel SP, CPFL Paulista, EDP SP e Neoenergia Elektro')).toBeInTheDocument();
+  });
+
+  it('cidade de São Paulo: a distribuidora dela e a cidade típica do estado', () => {
+    renderWithProviders(<HoursScreen data={spSequenceData()} />);
+    expect(heading()).toHaveTextContent('Em 9 meses, cada consumidor ficou em média');
+    expect(screen.getByText('Distribuidora: Enel SP')).toBeInTheDocument();
+    expect(screen.getByText(/cidade típica/).textContent).toBe(
+      'sem energia. São 1,7 horas a menos que a cidade típica do estado de São Paulo (7,9 h).',
+    );
   });
 });
 
@@ -40,6 +58,14 @@ describe('posição', () => {
     const fewest = screen.getByRole('heading', { name: 'Menos horas' }).parentElement;
     expect(within(fewest ?? document.body).getByRole('link', { name: 'Abaiara' })).toHaveAttribute('href', '#m=2300101');
   });
+
+  it('cidade de São Paulo: posição no estado, entre as cidades com ficha própria', () => {
+    renderWithProviders(<PositionScreen data={spSequenceData()} />);
+    expect(screen.getByText('Posição no estado de São Paulo')).toBeInTheDocument();
+    expect(
+      screen.getByText('Entre as 2 cidades do estado de São Paulo com ficha própria. A régua mostra onde São Paulo fica.'),
+    ).toBeInTheDocument();
+  });
 });
 
 describe('chance', () => {
@@ -54,6 +80,11 @@ describe('chance', () => {
     renderWithProviders(<ChanceScreen kind="mes" data={sequenceData(state)} />);
     expect(heading()).toHaveTextContent('No próximo mês, janeiro de 2027');
     expect(screen.queryByText(/No Ceará:/)).toBeNull();
+  });
+
+  it('cidade de São Paulo compara com o estado de São Paulo', () => {
+    renderWithProviders(<ChanceScreen kind="semana" data={spSequenceData()} />);
+    expect(screen.getByText(/No estado de São Paulo:/)).toHaveTextContent('No estado de São Paulo: 43%');
   });
 });
 
