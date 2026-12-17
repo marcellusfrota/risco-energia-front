@@ -34,35 +34,36 @@ describe('quadra chuvosa', () => {
 });
 
 describe('perguntas do Sobre', () => {
+  const CE = ['Enel CE'];
+
   it('segue a ordem da v1, com a quadra depois da chance e os produtos antes da privacidade', () => {
-    const questions = aboutQuestions(meta, true, 'texto da privacidade').map((x) => x.question);
+    const questions = aboutQuestions(meta, true, 'texto da privacidade', CE).map((x) => x.question);
     expect(questions.indexOf('O que é a perspectiva da quadra chuvosa?')).toBe(5);
     expect(questions.at(-2)).toBe('Por que há produtos nesta página?');
     expect(questions.at(-1)).toBe('A página coleta meus dados?');
   });
 
   it('orienta sobre aparelhos queimados antes dos produtos, citando a ANEEL e a lei', () => {
-    const list = aboutQuestions(meta, true, 'p');
+    const list = aboutQuestions(meta, true, 'p', CE);
     const i = list.findIndex((x) => x.question === 'O que fazer quando queimar aparelhos eletrônicos?');
     expect(i).toBe(list.length - 3);
     expect(list[i]?.answer).toContain('até 5 anos');
     expect(list[i]?.answer).toContain('167');
     expect(list[i]?.sources?.map((x) => x.url)).toEqual([
       'https://www2.aneel.gov.br/cedoc/ren20211000.html',
-      'https://www.enel.com.br/content/dam/enel-br/one-hub-brasil---2018/tarifas-taxas-impostos/cear%C3%A1/Anexo-IV-Ren20211000.pdf',
       'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm',
     ]);
   });
 
   it('sem quadra nem produtos, tira as duas perguntas', () => {
-    const questions = aboutQuestions({ ...meta, season: null }, false, 'p').map((x) => x.question);
+    const questions = aboutQuestions({ ...meta, season: null }, false, 'p', CE).map((x) => x.question);
     expect(questions).toHaveLength(10);
     expect(questions).not.toContain('Por que há produtos nesta página?');
   });
 
   it('responde a chance com o teste final', () => {
-    const answer = aboutQuestions(meta, false, 'p').find((x) => x.question === 'Como a chance é calculada?');
+    const answer = aboutQuestions(meta, false, 'p', CE).find((x) => x.question === 'Como a chance é calculada?');
     expect(answer?.answer).toContain('previu em média 36% para a semana, e aconteceu em 38% das semanas');
-    expect(aboutQuestions(meta, false, 'p')[0]?.answer).toBe(`Não. ${meta.notice}`);
+    expect(aboutQuestions(meta, false, 'p', CE)[0]?.answer).toBe(`Não. ${meta.notice}`);
   });
 });

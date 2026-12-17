@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { fortaleza, meta, seasonOutlook, state } from '../../test/fixtures.ts';
-import { spState } from '../../test/fixtures-sp.ts';
+import { cacapava, spState } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { sequenceData, spSequenceData } from '../../test/sequence.ts';
 import { ChanceScreen } from './ChanceScreen.tsx';
@@ -85,6 +85,22 @@ describe('chance', () => {
   it('cidade de São Paulo compara com o estado de São Paulo', () => {
     renderWithProviders(<ChanceScreen kind="semana" data={spSequenceData()} />);
     expect(screen.getByText(/No estado de São Paulo:/)).toHaveTextContent('No estado de São Paulo: 43%');
+  });
+
+  it('município com nota da distribuidora no horizonte: a nota e a cautela', () => {
+    renderWithProviders(<ChanceScreen kind="mes" data={spSequenceData(cacapava)} />);
+    expect(screen.getByText(/^No teste final/)).toHaveTextContent(
+      'No teste final, nos circuitos da EDP SP, a chance do mês se afastou do que aconteceu mais do que o limite ' +
+        'que usamos (0,056, para um limite de 0,05). Leia este número com mais cautela.',
+    );
+  });
+
+  it('sem nota no horizonte (Enel SP) e na página do estado, nada de nota', () => {
+    const { unmount } = renderWithProviders(<ChanceScreen kind="mes" data={spSequenceData()} />);
+    expect(screen.queryByText(/^No teste final/)).toBeNull();
+    unmount();
+    renderWithProviders(<ChanceScreen kind="mes" data={spSequenceData(spState)} />);
+    expect(screen.queryByText(/^No teste final/)).toBeNull();
   });
 });
 

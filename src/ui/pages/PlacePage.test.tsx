@@ -169,4 +169,11 @@ describe('página de um lugar', () => {
     expect(shownScreens()).not.toContain('quadra');
     expect(screen.getByText('Distribuidora: Enel SP')).toBeInTheDocument();
   });
+
+  it('Caçapava: as notas da EDP SP nas duas chances e o ressarcimento pedido à EDP SP', async () => {
+    renderPlace('3508504');
+    await screen.findByRole('heading', { level: 2, name: 'Perguntas e respostas' });
+    expect(screen.getAllByText(/Leia este número com mais cautela\.$/)).toHaveLength(2);
+    expect(screen.getByText(/peça o ressarcimento à EDP SP, pelo telefone/)).toBeInTheDocument();
+  });
 });

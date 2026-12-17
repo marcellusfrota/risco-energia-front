@@ -43,7 +43,15 @@ export function SequenceScreen({ id, data }: { id: ScreenId; data: SequenceData 
     case 'sobre': {
       const hasProducts = showcase.products.length > 0;
       const privacy = privacyText(hasProducts, showcase.advertiserFormUrl !== null);
-      return <AboutScreen meta={meta} hasProducts={hasProducts} privacy={privacy} />;
+      const distributors = place.kind === 'state' ? meta.distributors : place.distributors;
+      return (
+        <AboutScreen
+          meta={meta}
+          hasProducts={hasProducts}
+          privacy={privacy}
+          distributorNames={distributors.map((d) => d.name)}
+        />
+      );
     }
   }
 }

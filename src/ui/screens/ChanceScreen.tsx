@@ -1,13 +1,14 @@
 import { formatPercent } from '../../domain/format/numbers.ts';
 import { capitalize } from '../../domain/format/text.ts';
 import { type ChanceKind, chanceTexts } from '../../domain/rules/chance.ts';
+import { chanceNotes } from '../../domain/rules/chanceNotes.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { ChanceMeter } from '../charts/ChanceMeter.tsx';
 import { Screen } from '../components/Screen.tsx';
 import { BigNumber, Note, Paragraph } from '../components/text.tsx';
 import type { SequenceData } from './sequenceData.ts';
 
-/** Chance na próxima semana ou no mês; no município, com a marca do estado para comparar. */
+/** Chance na próxima semana ou no mês; no município, com a marca do estado e as notas da distribuidora. */
 export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceData }) {
   const { place, state, meta } = data;
   const isState = place.kind === 'state';
@@ -16,6 +17,9 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
   const texts = chanceTexts(kind, meta.forecast, place.name, isState, phrases.of);
   const value = week ? place.chances.week : place.chances.month;
   const stateValue = isState ? null : week ? state.chances.week : state.chances.month;
+  // Notas do teste final (D-053): só no município, pelas distribuidoras que atendem a cidade.
+  const notes =
+    place.kind === 'state' ? [] : chanceNotes(kind, meta.distributors, place.distributors.map((d) => d.code));
   return (
     <Screen id={kind} label={texts.label} icon={week ? 'semana' : 'mes'} title={texts.title}>
       <BigNumber value={formatPercent(value)} />
@@ -31,6 +35,7 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
         </p>
       )}
       <Note>{texts.note}</Note>
+      {notes.length > 0 && <Note>{notes.join(' ')}</Note>}
     </Screen>
   );
 }
