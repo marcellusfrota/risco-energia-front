@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ceCities } from '../../test/fixtures.ts';
 import { spCities } from '../../test/fixtures-sp.ts';
-import { findCity, type SearchCity, searchCities, searchLabel } from './citySearch.ts';
+import { citiesIn, findCity, type SearchCity, searchCities, searchLabel } from './citySearch.ts';
 
 const CE = { code: 'ce', abbreviation: 'CE', name: 'Ceará' };
 const SP = { code: 'sp', abbreviation: 'SP', name: 'São Paulo' };
@@ -22,6 +22,12 @@ describe('busca da tela inicial', () => {
       'Itapajé (CE)',
       'São Paulo (SP)',
     ]);
+  });
+
+  it('a lista de sugestões traz só as cidades do estado marcado, em ordem alfabética', () => {
+    expect(citiesIn(cities, 'sp').map((c) => c.name)).toEqual(['Caçapava', 'Campinas', 'Holambra', 'São Paulo']);
+    expect(citiesIn(cities, 'ce').map((c) => c.name)).toEqual(['Abaiara', 'Aratuba', 'Fortaleza', 'Itapajé']);
+    expect(citiesIn(cities, 'rj')).toEqual([]);
   });
 
   it('acha pela opção inteira ou só pelo nome, sem acento nem maiúscula', () => {

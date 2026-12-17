@@ -64,16 +64,22 @@ describe('tela inicial', () => {
     expect(window.location.hash).toBe('#m=2306306');
   });
 
-  it('a lista traz as cidades dos dois estados com a sigla; cidade sem ficha também abre', async () => {
+  it('a lista traz só as cidades do estado marcado e muda com o seletor', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomePage {...props} />);
+    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
+    const options = () => Array.from(document.querySelectorAll('#lista-cidades option'), (o) => o.getAttribute('value'));
+    expect(options()).toEqual(['Abaiara', 'Aratuba', 'Fortaleza', 'Itapajé']);
+    await user.click(within(group).getByRole('radio', { name: 'São Paulo' }));
+    expect(options()).toEqual(['Caçapava', 'Campinas', 'Holambra', 'São Paulo']);
+  });
+
+  it('cidade do outro estado, digitada inteira, ainda abre; cidade sem ficha também', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
     await user.type(await screen.findByLabelText(SEARCH), 'campinas');
     await user.click(screen.getByRole('button', { name: 'Ver' }));
     expect(window.location.hash).toBe('#m=3509502');
-    const options = Array.from(document.querySelectorAll('#lista-cidades option'), (o) => o.getAttribute('value'));
-    expect(options).toHaveLength(8);
-    expect(options).toContain('Caçapava (SP)');
-    expect(options).toContain('Aratuba (CE)');
   });
 
   it('erros da busca: vazio e cidade fora da lista', async () => {

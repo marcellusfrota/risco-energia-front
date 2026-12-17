@@ -36,9 +36,15 @@ export function searchCities(
     .sort(byNameThenState);
 }
 
+/** Sugestões da lista: só as cidades do estado marcado no seletor, na mesma ordem. */
+export function citiesIn(cities: readonly SearchCity[], state: string): SearchCity[] {
+  return cities.filter((c) => c.state === state);
+}
+
 /**
- * A cidade digitada, sem acento nem diferença de maiúscula: vale a opção inteira ("Campinas (SP)")
- * ou só o nome. Se o nome existir em mais de um estado, vale o estado marcado no seletor.
+ * A cidade digitada, sem acento nem diferença de maiúscula: vale o nome ou o nome com a sigla
+ * ("Campinas (SP)"). Procura primeiro no estado marcado no seletor; se o nome não estiver nele,
+ * acha a cidade nos outros estados, para quem digitou o nome inteiro não ficar sem resposta.
  */
 export function findCity(cities: readonly SearchCity[], typed: string, preferredState: string): SearchCity | null {
   const key = slugify(typed);

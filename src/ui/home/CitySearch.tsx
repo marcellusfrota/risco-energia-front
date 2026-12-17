@@ -1,6 +1,6 @@
 import { type RefObject, type SubmitEvent, useState } from 'react';
 import { placeHash } from '../../domain/rules/addresses.ts';
-import { findCity, type SearchCity, searchLabel } from '../../domain/rules/citySearch.ts';
+import { citiesIn, findCity, type SearchCity } from '../../domain/rules/citySearch.ts';
 import { Icon } from '../components/Icon.tsx';
 
 const EMPTY = 'Digite o nome de uma cidade.';
@@ -9,13 +9,13 @@ const NOT_FOUND = 'Não achamos essa cidade. Escolha um nome da lista.';
 interface Props {
   /** Cidades de todos os estados com dados, já em ordem alfabética. */
   readonly cities: readonly SearchCity[];
-  /** Estado marcado no seletor: decide entre cidades de mesmo nome. */
+  /** Estado marcado no seletor: a lista mostra só as cidades dele, e ele decide entre cidades de mesmo nome. */
   readonly preferredState: string;
   readonly initialError: string | null;
   readonly inputRef: RefObject<HTMLInputElement | null>;
 }
 
-/** Busca da cidade pelo nome, com ou sem acento, escolhendo na lista ("Campinas (SP)"). */
+/** Busca da cidade pelo nome, com ou sem acento, escolhendo na lista das cidades do estado marcado. */
 export function CitySearch({ cities, preferredState, initialError, inputRef }: Props) {
   const [error, setError] = useState(initialError);
 
@@ -66,8 +66,8 @@ export function CitySearch({ cities, preferredState, initialError, inputRef }: P
         {error}
       </p>
       <datalist id="lista-cidades">
-        {cities.map((c) => (
-          <option key={c.code} value={searchLabel(c)} />
+        {citiesIn(cities, preferredState).map((c) => (
+          <option key={c.code} value={c.name} />
         ))}
       </datalist>
     </form>
