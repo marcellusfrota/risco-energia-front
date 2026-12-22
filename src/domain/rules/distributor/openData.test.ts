@@ -31,6 +31,13 @@ describe('dados abertos da distribuidora', () => {
     expect(accuracySentence(null)).toBeNull();
   });
 
+  it('as frases também não arredondam registros para zero nem para cem (Enel CE, 2026)', () => {
+    expect(qualitySentence({ year: 2026, read: 326207, nearDuplicates: 12, withoutSingleCircuit: 373, kept: 325822, causesWithoutGroup: 0, repeatedCodes: 0 }))
+      .toBe('Em 2026, de cada 100 registros lidos, menos de 1 eram quase repetidos e menos de 1 não chegavam a um único circuito; ficaram mais de 99.');
+    expect(accuracySentence({ year: 2026, hits: 996, total: 1000 }))
+      .toBe('Em 2026, o município informado no registro bate com o do circuito em mais de 99 de cada 100 registros.');
+  });
+
   it('frescor, atraso e meses sem dado', () => {
     expect(freshnessSentences(quality, 2018)).toEqual([
       'Os dados vão até 31/10/2026.',

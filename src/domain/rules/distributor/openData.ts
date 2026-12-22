@@ -43,16 +43,16 @@ export function freshnessSentences(quality: DataQuality, firstYear: number): str
   ];
 }
 
-/** O que sobrou dos registros lidos num ano, de cada 100. */
+/** O que sobrou dos registros lidos num ano, de cada 100, escrito como na tabela (`formatPer100`). */
 export function qualitySentence(year: YearQuality): string {
-  const near = per100(year.nearDuplicates, year.read);
-  const noCircuit = per100(year.withoutSingleCircuit, year.read);
-  const kept = per100(year.kept, year.read);
+  const near = formatPer100(year.nearDuplicates, year.read);
+  const noCircuit = formatPer100(year.withoutSingleCircuit, year.read);
+  const kept = formatPer100(year.kept, year.read);
   return `Em ${year.year}, de cada 100 registros lidos, ${near} eram quase repetidos e ${noCircuit} não chegavam a um único circuito; ficaram ${kept}.`;
 }
 
 /** Quantos registros trazem o município certo; nula sem a conferência. */
 export function accuracySentence(accuracy: MunicipalityAccuracy | null): string | null {
   if (accuracy === null || accuracy.total === 0) return null;
-  return `Em ${accuracy.year}, o município informado no registro bate com o do circuito em ${per100(accuracy.hits, accuracy.total)} de cada 100 registros.`;
+  return `Em ${accuracy.year}, o município informado no registro bate com o do circuito em ${formatPer100(accuracy.hits, accuracy.total)} de cada 100 registros.`;
 }
