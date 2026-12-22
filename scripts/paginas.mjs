@@ -1,14 +1,20 @@
-// Gera em dist/, depois do build, as páginas estáticas dos estados (estado/<slug>/index.html) e das
-// cidades, com e sem ficha (cidade/<slug>/index.html), o sitemap.xml e a lista dos lugares no fim do
-// llms.txt. Lê a API com o cliente e as regras de texto do próprio front (o Node 22 roda os .ts direto).
+// Gera em dist/, depois do build, as páginas estáticas dos estados (estado/<slug>/index.html), das
+// cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
+// (distribuidora/<slug>/index.html) e das listagens por estado (distribuidoras/<slug>/index.html), o
+// sitemap.xml e a lista das páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
+// do próprio front (o Node 22 roda os .ts direto).
 //
 // Uso, na pasta front/, depois do build:  node scripts/paginas.mjs [--api http://127.0.0.1:8000]
 // Sem --api, lê a API de produção. O npm run publicar chama generatePages sozinho.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
 import { placePath, statePath } from '../src/domain/rules/addresses.ts';
+import { distributorPath, distributorSlug, distributorsPath } from '../src/domain/rules/distributor/addresses.ts';
+import { distributorsTitle } from '../src/domain/rules/distributor/list.ts';
+import { distributorSummary, distributorsSummary } from '../src/domain/rules/distributor/staticSummary.ts';
 import { statePhrases } from '../src/domain/rules/states.ts';
 import { staticSummary } from '../src/domain/rules/staticSummary.ts';
 import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutSheet.ts';
@@ -40,7 +46,7 @@ async function mapLimited(items, limit, fn) {
 function writeLlms(dist, places) {
   const path = join(dist, 'llms.txt');
   const text = readFileSync(path, 'utf8');
-  const starts = ['\n## Estados', '\n## Municípios'].map((heading) => text.indexOf(heading)).filter((i) => i >= 0);
+  const starts = ['\n## Estados', '\n## Municípios', '\n## Distribuidoras'].map((heading) => text.indexOf(heading)).filter((i) => i >= 0);
   const base = (starts.length > 0 ? text.slice(0, Math.min(...starts)) : text).replace(/\s+$/, '\n');
   writeFileSync(path, base + llmsPlaces(places));
 }
@@ -68,11 +74,43 @@ async function statePages(gateway, ref) {
   ];
 }
 
+/** A listagem das distribuidoras de um estado e a página de cada uma. */
+async function distributorPages(gateway, ref) {
+  let list;
+  try {
+    list = await gateway.listDistributors(ref.code);
+  } catch (error) {
+    if (!(error instanceof NotFoundError)) throw error;
+    throw new Error(
+      `A API não tem as páginas das distribuidoras de ${ref.name}: publique a API e os arquivos novos antes do front. Nada foi gerado.`,
+    );
+  }
+  const pages = await mapLimited(list.items, PARALLEL, (item) => gateway.getDistributor(ref.code, item.code));
+  return [
+    {
+      kind: 'distributors', attribute: 'data-distribuidoras', code: ref.code,
+      name: distributorsTitle(ref, list.items.length), path: distributorsPath(ref.name), summary: distributorsSummary(list, ref),
+    },
+    ...pages.map((page) => ({
+      kind: 'distributor', attribute: 'data-distribuidora', code: distributorSlug(page.code),
+      name: page.name, path: distributorPath(page.code), summary: distributorSummary(page, ref),
+    })),
+  ];
+}
+
+/** Todas as páginas estáticas, sem gravar nada: as dos estados e cidades e as das distribuidoras. */
+export async function collectPages(gateway) {
+  const pages = [];
+  for (const ref of await gateway.listStates()) {
+    pages.push(...(await statePages(gateway, ref)), ...(await distributorPages(gateway, ref)));
+  }
+  return pages;
+}
+
 export async function generatePages({ api = API_URL, dist = 'dist', today = new Date() } = {}) {
   const gateway = new ApiLuzometroGateway(createHttpClient({ baseUrl: api, timeoutMs: 20_000 }), api);
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
-  const pages = [];
-  for (const ref of await gateway.listStates()) pages.push(...(await statePages(gateway, ref)));
+  const pages = await collectPages(gateway);
   assertUniquePaths(pages);
   for (const page of pages) {
     const dir = join(dist, ...page.path.slice(1).split('/'));
@@ -92,6 +130,7 @@ export async function generatePages({ api = API_URL, dist = 'dist', today = new 
       .filter((p) => p.kind === 'city')
       .sort((a, b) => compareNames(a.name, b.name))
       .map(entry),
+    distributors: canonical.filter((p) => p.kind === 'distributor' || p.kind === 'distributors').map(entry),
   });
   return pages.length;
 }
@@ -101,5 +140,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const index = args.indexOf('--api');
   const api = index >= 0 ? args[index + 1] : API_URL;
   const count = await generatePages({ api });
-  console.log(`${count} páginas de lugares, sitemap.xml e llms.txt gerados em dist/ a partir de ${api}.`);
+  console.log(`${count} páginas, sitemap.xml e llms.txt gerados em dist/ a partir de ${api}.`);
 }

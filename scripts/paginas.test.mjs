@@ -1,0 +1,41 @@
+import { describe, expect, it, vi } from 'vitest';
+import { NotFoundError } from '../src/application/errors.ts';
+import { fakeGateway } from '../src/test/fakeGateway.ts';
+import { ceCities, fortaleza } from '../src/test/fixtures.ts';
+import { spCities } from '../src/test/fixtures-sp.ts';
+import { collectPages } from './paginas.mjs';
+
+// A porta falsa só tem a ficha de três cidades; aqui, toda cidade das listas ganha uma ficha
+// SINTÉTICA com o próprio nome, para as páginas dos estados não pararem a coleta.
+const NAMES = new Map([...ceCities.withSheet, ...spCities.withSheet].map((c) => [c.code, c.name]));
+const getMunicipality = vi.fn((code) => Promise.resolve({ ...fortaleza, code, name: NAMES.get(code) ?? code }));
+
+describe('páginas estáticas: coleta na API', () => {
+  it('junta as páginas das distribuidoras e das listagens', async () => {
+    const pages = await collectPages(fakeGateway({ getMunicipality }));
+    const paths = pages.map((p) => p.path);
+    expect(paths).toEqual(expect.arrayContaining([
+      '/distribuidora/enel-ce',
+      '/distribuidora/cpfl-piratininga',
+      '/distribuidora/enel-sp',
+      '/distribuidoras/ceara',
+      '/distribuidoras/sao-paulo',
+      '/estado/ceara',
+      '/cidade/fortaleza',
+    ]));
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it('a página da distribuidora leva o slug no atributo', async () => {
+    const pages = await collectPages(fakeGateway({ getMunicipality }));
+    const enel = pages.find((p) => p.path === '/distribuidora/enel-ce');
+    expect(enel).toMatchObject({ kind: 'distributor', attribute: 'data-distribuidora', code: 'enel-ce', name: 'Enel CE' });
+    expect(pages.find((p) => p.path === '/distribuidoras/sao-paulo')).toMatchObject({ kind: 'distributors', attribute: 'data-distribuidoras', code: 'sp' });
+    expect(pages.find((p) => p.path === '/estado/ceara')?.attribute).toBeUndefined();
+  });
+
+  it('para sem gravar nada se um estado não tiver as páginas', async () => {
+    const listDistributors = vi.fn((uf) => (uf === 'sp' ? Promise.reject(new NotFoundError('sem páginas')) : fakeGateway().listDistributors(uf)));
+    await expect(collectPages(fakeGateway({ getMunicipality, listDistributors }))).rejects.toThrow(/A API não tem as páginas das distribuidoras de São Paulo/);
+  });
+});

@@ -80,6 +80,12 @@ describe('página estática de um lugar', () => {
     expect(html).toContain('src="/assets/index-Ab12.js"');
   });
 
+  it('renderPage usa o atributo da página', () => {
+    const page = renderPage(TEMPLATE, { ...PAGE, attribute: 'data-distribuidora', code: 'enel-ce', path: '/distribuidora/enel-ce' });
+    expect(page).toContain('<html lang="pt-BR" data-distribuidora="enel-ce">');
+    expect(page).not.toContain('data-lugar');
+  });
+
   it('para se o modelo mudou e algum trecho não existe', () => {
     expect(() => renderPage(TEMPLATE.replace('<!-- resumo:inicio -->', ''), PAGE)).toThrow(/resumo/);
   });
@@ -103,6 +109,21 @@ describe('sitemap e llms.txt', () => {
       '\n## Estados\n\n- [Estado de São Paulo](https://luzometro.com.br/estado/sao-paulo)\n' +
         '\n## Municípios\n\n- [Campinas (SP)](https://luzometro.com.br/cidade/campinas)\n',
     );
+  });
+
+  it('llmsPlaces com as distribuidoras', () => {
+    const text = llmsPlaces({
+      states: [{ name: 'Ceará', url: 'https://luzometro.com.br/estado/ceara' }],
+      cities: [{ name: 'Fortaleza (CE)', url: 'https://luzometro.com.br/cidade/fortaleza' }],
+      distributors: [
+        { name: 'Enel CE', url: 'https://luzometro.com.br/distribuidora/enel-ce' },
+        { name: 'A distribuidora do Ceará', url: 'https://luzometro.com.br/distribuidoras/ceara' },
+      ],
+    });
+    expect(text.endsWith(
+      '\n## Distribuidoras\n\n- [A distribuidora do Ceará](https://luzometro.com.br/distribuidoras/ceara)\n' +
+        '- [Enel CE](https://luzometro.com.br/distribuidora/enel-ce)\n',
+    )).toBe(true);
   });
 
   it('para se dois lugares teriam o mesmo endereço, citando os dois', () => {

@@ -89,7 +89,7 @@ const args = process.argv.slice(2);
 const bucket = readBucket(args);
 build();
 checkBuild();
-console.log(`${await generatePages({ api: API_URL, dist: DIST })} páginas de lugares geradas.`);
+console.log(`${await generatePages({ api: API_URL, dist: DIST })} páginas estáticas geradas.`);
 const uploads = planUploads(listFiles());
 for (const item of uploads) upload(bucket, item);
 console.log(`${uploads.length} arquivos enviados para s3://${bucket}.`);

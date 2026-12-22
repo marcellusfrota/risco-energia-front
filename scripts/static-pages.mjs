@@ -47,14 +47,17 @@ function summaryHtml(summary) {
 }
 
 /**
- * HTML da página de um lugar: `page` = { code, path, canonical?, summary } (summary vem de
- * staticSummary ou withoutSheetSummary). Sem `canonical`, a canônica é o próprio endereço.
+ * HTML da página de um lugar ou de uma distribuidora: `page` = { code, path, canonical?, attribute?,
+ * summary } (summary vem de staticSummary, withoutSheetSummary ou dos resumos das distribuidoras).
+ * Sem `canonical`, a canônica é o próprio endereço. `attribute` marca o `<html>` (padrão
+ * `data-lugar`; nas distribuidoras, `data-distribuidora` ou `data-distribuidoras`).
  */
 export function renderPage(template, page) {
   const url = `${SITE}${page.canonical ?? page.path}`;
   const { title, description } = page.summary;
   let html = template;
-  html = replaceOnce(html, /<html lang="pt-BR">/, () => `<html lang="pt-BR" data-lugar="${escapeHtml(page.code)}">`, 'html');
+  const attribute = page.attribute ?? 'data-lugar';
+  html = replaceOnce(html, /<html lang="pt-BR">/, () => `<html lang="pt-BR" ${attribute}="${escapeHtml(page.code)}">`, 'html');
   html = replaceOnce(html, /<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`, 'title');
   html = replaceOnce(html, /(<meta\s+name="description"\s+content=")[^"]*(")/, (_, a, b) => `${a}${escapeHtml(description)}${b}`, 'description');
   html = replaceOnce(html, /(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => `${a}${url}${b}`, 'canonical');
@@ -92,8 +95,14 @@ export function assertUniquePaths(pages) {
   }
 }
 
-/** Seções dos lugares para o fim do llms.txt: `places` = { states: [{ name, url }], cities: [{ name, url }] }. */
-export function llmsPlaces({ states, cities }) {
+/**
+ * Seções dos lugares para o fim do llms.txt: `places` = { states, cities, distributors? }, cada uma
+ * uma lista de { name, url }. As distribuidoras e as listagens entram em ordem de nome.
+ */
+export function llmsPlaces({ states, cities, distributors = [] }) {
   const list = (entries) => entries.map(({ name, url }) => `- [${name}](${url})`).join('\n');
-  return `\n## Estados\n\n${list(states)}\n\n## Municípios\n\n${list(cities)}\n`;
+  const places = `\n## Estados\n\n${list(states)}\n\n## Municípios\n\n${list(cities)}\n`;
+  if (distributors.length === 0) return places;
+  const sorted = [...distributors].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  return `${places}\n## Distribuidoras\n\n${list(sorted)}\n`;
 }

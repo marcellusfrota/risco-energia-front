@@ -57,6 +57,14 @@ describe('envio do front ao S3', () => {
     });
   });
 
+  it('sobe as páginas das distribuidoras e das listagens sem extensão', () => {
+    const uploads = planUploads(['distribuidora/enel-ce/index.html', 'distribuidoras/sao-paulo/index.html']);
+    expect(uploads.map((u) => [u.key, u.contentType, u.cacheControl])).toEqual([
+      ['distribuidora/enel-ce', 'text/html; charset=utf-8', 'public, max-age=60'],
+      ['distribuidoras/sao-paulo', 'text/html; charset=utf-8', 'public, max-age=60'],
+    ]);
+  });
+
   it('recusa arquivo de tipo desconhecido', () => {
     expect(() => planUploads(['assets/mapa.bin'])).toThrow('assets/mapa.bin');
   });

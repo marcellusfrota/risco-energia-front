@@ -47,9 +47,9 @@ function byKey(a, b) {
   return a.key < b.key ? -1 : 1;
 }
 
-// Páginas dos lugares: dist/cidade/<slug>/index.html e dist/estado/<slug>/index.html sobem como
-// cidade/<slug> e estado/<slug>, sem extensão.
-const PLACE_PAGE = /^(cidade|estado)\/([^/]+)\/index\.html$/;
+// Páginas estáticas: dist/<pasta>/<slug>/index.html sobe como <pasta>/<slug>, sem extensão. As
+// pastas são as dos lugares (cidade, estado) e as das distribuidoras (distribuidora, distribuidoras).
+const PLACE_PAGE = /^(cidade|estado|distribuidora|distribuidoras)\/([^/]+)\/index\.html$/;
 
 /**
  * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios ({ file, key, ... }):
