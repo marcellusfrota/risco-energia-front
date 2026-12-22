@@ -1,26 +1,60 @@
 import { slugify } from '../format/text.ts';
+import { isDistributorScreenId, type DistributorScreenId } from './distributor/screens.ts';
 import { isScreenId, type ScreenId } from './screens.ts';
 
 /**
  * Endereços por hash, iguais aos da v1: `#busca`, `#m=<código>` e `#m=<código>&tela=<id>`.
  * Assim os links já compartilhados continuam valendo, em qualquer hospedagem estática.
+ * As distribuidoras: `#d=<slug>&tela=<id>` e a listagem de um estado, `#distribuidoras=<sigla>`.
  */
 export type Route =
   | { readonly kind: 'home'; readonly focusSearch: boolean }
-  | { readonly kind: 'place'; readonly code: string; readonly screen: ScreenId | null };
+  | { readonly kind: 'place'; readonly code: string; readonly screen: ScreenId | null }
+  | { readonly kind: 'distributor'; readonly slug: string; readonly screen: DistributorScreenId | null }
+  | { readonly kind: 'distributors'; readonly state: string };
+
+/** A página estática em que o site abriu (`data-lugar`, `data-distribuidora` ou `data-distribuidoras`). */
+export type PageAnchor =
+  | { readonly kind: 'place'; readonly code: string }
+  | { readonly kind: 'distributor'; readonly slug: string }
+  | { readonly kind: 'distributors'; readonly state: string };
+
+/** Abre a página da âncora, com a tela validada pelo tipo dela. */
+function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
+  switch (anchor.kind) {
+    case 'place':
+      return { kind: 'place', code: anchor.code, screen: isScreenId(screen) ? screen : null };
+    case 'distributor':
+      return { kind: 'distributor', slug: anchor.slug, screen: isDistributorScreenId(screen) ? screen : null };
+    case 'distributors':
+      return { kind: 'distributors', state: anchor.state };
+  }
+}
 
 /**
- * Lê o hash. Na página estática de um lugar (`pageCode`, do `data-lugar`), um hash vazio ou só
- * com a tela abre esse lugar; `#busca`, `#inicio` e `#m=` valem como em qualquer página.
+ * Lê o hash. Na página estática (`anchor`), um hash vazio ou só com a tela abre essa página;
+ * `#busca`, `#inicio`, `#m=`, `#d=` e `#distribuidoras=` valem como em qualquer página.
  */
-export function parseHash(hash: string, pageCode: string | null = null): Route {
+export function parseHash(hash: string, anchor: PageAnchor | null = null): Route {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
-  const screenParam = params.get('tela');
-  const screen = isScreenId(screenParam) ? screenParam : null;
+  const screen = params.get('tela');
   const code = params.get('m');
-  if (code) return { kind: 'place', code, screen };
-  if (pageCode && [...params.keys()].every((key) => key === 'tela')) return { kind: 'place', code: pageCode, screen };
+  if (code) return { kind: 'place', code, screen: isScreenId(screen) ? screen : null };
+  const slug = params.get('d');
+  if (slug) return { kind: 'distributor', slug, screen: isDistributorScreenId(screen) ? screen : null };
+  const state = params.get('distribuidoras');
+  if (state) return { kind: 'distributors', state };
+  if (anchor && [...params.keys()].every((key) => key === 'tela')) return anchorRoute(anchor, screen);
   return { kind: 'home', focusSearch: params.has('busca') };
+}
+
+/** A rota mostra a página da âncora? (Trocar só de tela não sai dela.) */
+export function isSamePage(route: Route, anchor: PageAnchor | null): boolean {
+  if (anchor === null) return false;
+  if (route.kind === 'place' && anchor.kind === 'place') return route.code === anchor.code;
+  if (route.kind === 'distributor' && anchor.kind === 'distributor') return route.slug === anchor.slug;
+  if (route.kind === 'distributors' && anchor.kind === 'distributors') return route.state === anchor.state;
+  return false;
 }
 
 /** Endereço da página estática de uma cidade (`/cidade/juazeiro-do-norte`). */

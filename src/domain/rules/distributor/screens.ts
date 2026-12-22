@@ -1,0 +1,33 @@
+import { CENTERED_SCREENS, type ScreenId } from '../screens.ts';
+
+/** Telas da página de uma distribuidora, na ordem do desenho. Os ids aparecem nos endereços (`&tela=`). */
+export const DISTRIBUTOR_SCREEN_IDS = [
+  'abertura', 'anos', 'duracao', 'extremos', 'hora', 'cidades', 'dados', 'modelo', 'sobre',
+] as const;
+
+export type DistributorScreenId = (typeof DISTRIBUTOR_SCREEN_IDS)[number];
+
+/** Qualquer tela, de lugar ou de distribuidora: as peças comuns da sequência aceitam as duas. */
+export type AnyScreenId = ScreenId | DistributorScreenId;
+
+export function isDistributorScreenId(value: string | null): value is DistributorScreenId {
+  return value !== null && (DISTRIBUTOR_SCREEN_IDS as readonly string[]).includes(value);
+}
+
+/** Nomes curtos do progresso. */
+export const DISTRIBUTOR_SCREEN_NAMES: Readonly<Record<DistributorScreenId, string>> = {
+  abertura: 'Abertura',
+  anos: 'Anos',
+  duracao: 'Duração',
+  extremos: 'Dias extremos',
+  hora: 'Hora do dia',
+  cidades: 'Cidades',
+  dados: 'Dados abertos',
+  modelo: 'Modelo',
+  sobre: 'F.A.Q.',
+};
+
+/** Telas com texto centralizado: as de lugar (D-027) e a abertura da distribuidora. */
+export function isCenteredScreen(id: AnyScreenId): boolean {
+  return id === 'abertura' || (CENTERED_SCREENS as ReadonlySet<string>).has(id);
+}

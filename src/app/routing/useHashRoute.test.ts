@@ -17,11 +17,29 @@ describe('endereços da v1', () => {
   });
 
   it('na página estática, sem # (ou só com a tela), abre o lugar da página', () => {
-    expect(parseHash('', '2304400')).toEqual({ kind: 'place', code: '2304400', screen: null });
-    expect(parseHash('#tela=meses', '2304400')).toEqual({ kind: 'place', code: '2304400', screen: 'meses' });
-    expect(parseHash('#m=ce', '2304400')).toEqual({ kind: 'place', code: 'ce', screen: null });
-    expect(parseHash('#busca', '2304400')).toEqual({ kind: 'home', focusSearch: true });
-    expect(parseHash('#inicio', '2304400')).toEqual({ kind: 'home', focusSearch: false });
+    expect(parseHash('', { kind: 'place', code: '2304400' })).toEqual({ kind: 'place', code: '2304400', screen: null });
+    expect(parseHash('#tela=meses', { kind: 'place', code: '2304400' })).toEqual({ kind: 'place', code: '2304400', screen: 'meses' });
+    expect(parseHash('#m=ce', { kind: 'place', code: '2304400' })).toEqual({ kind: 'place', code: 'ce', screen: null });
+    expect(parseHash('#busca', { kind: 'place', code: '2304400' })).toEqual({ kind: 'home', focusSearch: true });
+    expect(parseHash('#inicio', { kind: 'place', code: '2304400' })).toEqual({ kind: 'home', focusSearch: false });
+  });
+
+  it.each([
+    ['#d=enel-sp', { kind: 'distributor', slug: 'enel-sp', screen: null }],
+    ['#d=enel-sp&tela=anos', { kind: 'distributor', slug: 'enel-sp', screen: 'anos' }],
+    ['#d=enel-sp&tela=horas', { kind: 'distributor', slug: 'enel-sp', screen: null }],
+    ['#distribuidoras=sp', { kind: 'distributors', state: 'sp' }],
+  ])('rotas das distribuidoras: %s', (hash, route) => {
+    expect(parseHash(hash)).toEqual(route);
+  });
+
+  it('na página estática da distribuidora ou da listagem, o endereço sem # abre a página', () => {
+    const anchor = { kind: 'distributor', slug: 'enel-ce' } as const;
+    expect(parseHash('', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: null });
+    expect(parseHash('#tela=cidades', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: 'cidades' });
+    expect(parseHash('#tela=horas', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: null });
+    expect(parseHash('', { kind: 'distributors', state: 'sp' })).toEqual({ kind: 'distributors', state: 'sp' });
+    expect(parseHash('#m=ce', anchor)).toEqual({ kind: 'place', code: 'ce', screen: null });
   });
 
   it('endereço limpo de cada lugar: nome sem acento, minúsculo, com hífens', () => {
@@ -59,6 +77,29 @@ describe('useHashRoute', () => {
       expect(result.current.route).toEqual({ kind: 'place', code: 'ce', screen: null });
     } finally {
       delete document.documentElement.dataset.lugar;
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('na página estática da distribuidora, sair dela volta o caminho para /', () => {
+    document.documentElement.dataset.distribuidora = 'enel-ce';
+    window.history.replaceState(null, '', '/distribuidora/enel-ce');
+    try {
+      const { result } = renderHook(() => useHashRoute());
+      expect(result.current.route).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: null });
+      act(() => {
+        window.location.hash = '#d=enel-ce&tela=anos';
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(window.location.pathname).toBe('/distribuidora/enel-ce');
+      act(() => {
+        window.location.hash = '#m=2304400';
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(window.location.pathname).toBe('/');
+      expect(result.current.route).toEqual({ kind: 'place', code: '2304400', screen: null });
+    } finally {
+      delete document.documentElement.dataset.distribuidora;
       window.history.replaceState(null, '', '/');
     }
   });
