@@ -8,12 +8,13 @@ import { ExtremesScreen } from './ExtremesScreen.tsx';
 const NO_YEARS_NOTE = 'Os motivos de 2018 a 2025 ficam de fora até os códigos serem confirmados no dicionário oficial da ANEEL.';
 
 describe('tela dos dias extremos', () => {
-  it('os 10 piores dias com a data e a parte', () => {
+  it('dos 10 piores dias, os 5 primeiros com a data e a parte (QA de 2026-12-22)', () => {
     renderWithProviders(<ExtremesScreen data={{ state: SP, page: piratiningaPage }} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Os dias extremos' })).toBeInTheDocument();
     expect(screen.getByText('23%')).toBeInTheDocument();
     const items = within(screen.getByRole('list', { name: 'Os 10 piores dias' })).getAllByRole('listitem');
-    expect(items).toHaveLength(10);
+    expect(items).toHaveLength(5);
+    expect(screen.getByRole('button', { name: 'Mostrar os 10 dias' })).toBeInTheDocument();
     expect(items[0]).toHaveTextContent('10/01/2026');
     expect(items[0]).toHaveTextContent('4%');
   });
