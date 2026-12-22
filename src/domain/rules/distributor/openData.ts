@@ -1,0 +1,46 @@
+import type { DataQuality, MunicipalityAccuracy, YearQuality } from '../../models/distributorData.ts';
+import { formatDate, monthYearLabel } from '../../format/dates.ts';
+import { capitalize, formatList, plural } from '../../format/text.ts';
+
+/** Quantos de cada 100 (inteiro); com total 0, zero. */
+export function per100(part: number, total: number): number {
+  return total === 0 ? 0 : Math.round((part / total) * 100);
+}
+
+function delaySentence({ snapshot, dataUntil, delayDays }: DataQuality): string | null {
+  if (snapshot === null) return null;
+  const delay = delayDays === null ? '' : `: ${delayDays} ${plural(delayDays, 'dia', 'dias')} de atraso`;
+  return `O arquivo da ANEEL baixado em ${formatDate(snapshot)} trazia dados até ${formatDate(dataUntil)}${delay}.`;
+}
+
+function missingSentence(months: readonly string[], firstYear: number): string {
+  if (months.length === 0) return `Nenhum mês ficou sem dado desde ${firstYear}.`;
+  const list = capitalize(formatList(months.map(monthYearLabel)));
+  return months.length === 1
+    ? `${list} ficou sem dado: a distribuidora quase não publicou registros nesse mês, e nada é estimado no lugar.`
+    : `${list} ficaram sem dado: a distribuidora quase não publicou registros nesses meses, e nada é estimado no lugar.`;
+}
+
+/** Até quando vão os dados, o atraso no retrato mais recente e os meses sem dado. */
+export function freshnessSentences(quality: DataQuality, firstYear: number): string[] {
+  const delay = delaySentence(quality);
+  return [
+    `Os dados vão até ${formatDate(quality.dataUntil)}.`,
+    ...(delay === null ? [] : [delay]),
+    missingSentence(quality.missingMonths, firstYear),
+  ];
+}
+
+/** O que sobrou dos registros lidos num ano, de cada 100. */
+export function qualitySentence(year: YearQuality): string {
+  const near = per100(year.nearDuplicates, year.read);
+  const noCircuit = per100(year.withoutSingleCircuit, year.read);
+  const kept = per100(year.kept, year.read);
+  return `Em ${year.year}, de cada 100 registros lidos, ${near} eram quase repetidos e ${noCircuit} não chegavam a um único circuito; ficaram ${kept}.`;
+}
+
+/** Quantos registros trazem o município certo; nula sem a conferência. */
+export function accuracySentence(accuracy: MunicipalityAccuracy | null): string | null {
+  if (accuracy === null || accuracy.total === 0) return null;
+  return `Em ${accuracy.year}, o município informado no registro bate com o do circuito em ${per100(accuracy.hits, accuracy.total)} de cada 100 registros.`;
+}

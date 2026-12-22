@@ -1,9 +1,12 @@
 import type { DistributorScreenId } from '../../../domain/rules/distributor/screens.ts';
 import { DistributorAboutScreen } from './DistributorAboutScreen.tsx';
+import { DistributorCitiesScreen } from './DistributorCitiesScreen.tsx';
 import type { DistributorData } from './distributorData.ts';
 import { DurationScreen } from './DurationScreen.tsx';
 import { ExtremesScreen } from './ExtremesScreen.tsx';
 import { HourScreen } from './HourScreen.tsx';
+import { ModelScreen } from './ModelScreen.tsx';
+import { OpenDataScreen } from './OpenDataScreen.tsx';
 import { OpeningScreen } from './OpeningScreen.tsx';
 import { YearsScreen } from './YearsScreen.tsx';
 
@@ -20,9 +23,13 @@ export function DistributorScreen({ id, data }: { id: DistributorScreenId; data:
       return <ExtremesScreen data={data} />;
     case 'hora':
       return <HourScreen data={data} />;
+    case 'cidades':
+      return <DistributorCitiesScreen data={data} />;
+    case 'dados':
+      return <OpenDataScreen data={data} />;
+    case 'modelo':
+      return <ModelScreen data={data} />;
     case 'sobre':
       return <DistributorAboutScreen name={data.page.name} />;
-    default:
-      return null;
   }
 }

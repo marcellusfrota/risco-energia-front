@@ -1,4 +1,5 @@
 import type { CityWithoutSheet } from '../../domain/models/withoutSheet.ts';
+import { plural } from '../../domain/format/text.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { REASON_LABELS } from '../../domain/rules/withoutSheet.ts';
 import { type Column, SortableTable } from '../components/SortableTable.tsx';
@@ -13,7 +14,7 @@ export function WithoutSheetTable({ cities }: { cities: readonly CityWithoutShee
   if (cities.length === 0) return null;
   return (
     <SortableTable
-      caption={`As ${cities.length} cidades sem ficha própria`}
+      caption={plural(cities.length, 'A cidade sem ficha própria', `As ${cities.length} cidades sem ficha própria`)}
       columns={COLUMNS}
       rows={cities}
       rowKey={(c) => c.code}
