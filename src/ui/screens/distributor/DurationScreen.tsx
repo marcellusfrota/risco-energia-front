@@ -14,7 +14,7 @@ export function DurationScreen({ data }: { data: DistributorData }) {
       {durationSentences(duration).map((line) => (
         <Paragraph key={line}>{line}</Paragraph>
       ))}
-      {planned !== null && <Chip>{planned}</Chip>}
+      {planned !== null && <Chip centered>{planned}</Chip>}
       <Note>Os outros números desta página contam só as interrupções não programadas.</Note>
       <Note>{`De ${periodLabel}.`}</Note>
     </Screen>

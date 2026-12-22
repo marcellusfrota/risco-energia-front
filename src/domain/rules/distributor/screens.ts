@@ -29,7 +29,10 @@ export const DISTRIBUTOR_SCREEN_NAMES: Readonly<Record<DistributorScreenId, stri
   sobre: 'F.A.Q.',
 };
 
-/** Telas com texto centralizado: as de lugar (D-027) e a abertura da distribuidora. */
+/** Telas da distribuidora com texto centralizado: a abertura e, desde o QA de 2026-12-22, a duração. */
+const DISTRIBUTOR_CENTERED: ReadonlySet<AnyScreenId> = new Set(['abertura', 'duracao']);
+
+/** Telas com texto centralizado: as de lugar (D-027) e as da distribuidora acima. */
 export function isCenteredScreen(id: AnyScreenId): boolean {
-  return id === 'abertura' || (CENTERED_SCREENS as ReadonlySet<string>).has(id);
+  return DISTRIBUTOR_CENTERED.has(id) || (CENTERED_SCREENS as ReadonlySet<string>).has(id);
 }

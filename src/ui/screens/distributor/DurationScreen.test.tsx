@@ -16,6 +16,12 @@ describe('tela da duração', () => {
     expect(screen.getByText('De janeiro a outubro de 2026.')).toBeInTheDocument();
   });
 
+  it('a parcela das programadas fica no centro, com o resto da tela (2ª rodada do QA)', () => {
+    renderWithProviders(<DurationScreen data={{ state: SP, page: piratiningaPage }} />);
+    const chip = screen.getByText('25% das horas sem energia vieram de desligamentos programados, com aviso prévio.');
+    expect(chip.className.split(/\s+/)).toContain('justify-self-center');
+  });
+
   it('sem duração, a frase de falta de dado', () => {
     renderWithProviders(<DurationScreen data={{ state: SP, page: nullPage }} />);
     expect(screen.getByText('Não há registros suficientes para medir a duração.')).toBeInTheDocument();

@@ -28,8 +28,12 @@ const BACKGROUNDS: Readonly<Record<AnyScreenId, string>> = {
 /** Telas com o visual embaixo do texto, na largura toda (o modelo da distribuidora desde o QA de 2026-12-22). */
 const SINGLE_COLUMN: ReadonlySet<AnyScreenId> = new Set(['circuitos', 'produtos', 'dados', 'modelo']);
 
-/** Largura máxima do texto; as demais telas usam 40rem. */
-const TEXT_WIDTH: Partial<Readonly<Record<AnyScreenId, string>>> = { sobre: 'max-w-[60rem]', produtos: 'max-w-[48rem]' };
+/**
+ * Cabeçalho largo, como o F.A.Q. (60rem): no F.A.Q. e nas telas com o visual embaixo (2ª rodada do QA
+ * de 2026-12-22). Nas telas com o visual embaixo, os parágrafos perdem o limite próprio de 38rem e
+ * acompanham o cabeçalho; as demais telas usam 40rem.
+ */
+const WIDE_TEXT = 'max-w-[60rem]';
 
 /** Telas com texto e visual em metades iguais, alinhados pelo topo (a quadra, desde 2026-12-13). */
 const HALVES: ReadonlySet<AnyScreenId> = new Set(['quadra']);
@@ -62,6 +66,8 @@ export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout 
           ? 'wide:grid-cols-2 wide:items-start wide:gap-16'
           : 'wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] wide:items-center wide:gap-16';
   const oneColumn = !centered && (!hasVisual || SINGLE_COLUMN.has(id));
+  const visualBelow = !centered && hasVisual && SINGLE_COLUMN.has(id);
+  const width = visualBelow ? `${WIDE_TEXT} [&_p]:max-w-none` : id === 'sobre' ? WIDE_TEXT : 'max-w-[40rem]';
   return {
     section: [
       'relative grid min-h-svh snap-start items-center px-page pt-[calc(var(--bar-height)+2rem)] pb-12',
@@ -74,7 +80,7 @@ export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout 
       columns,
       centered ? 'justify-items-center text-center' : '',
     ].join(' '),
-    text: ['grid min-w-0 gap-5', TEXT_WIDTH[id] ?? 'max-w-[40rem]', oneColumn ? 'mx-auto w-full' : '', centered ? 'justify-items-center' : ''].join(' '),
+    text: ['grid min-w-0 gap-5', width, oneColumn ? 'mx-auto w-full' : '', centered ? 'justify-items-center' : ''].join(' '),
     visual: ['min-w-0', centered ? 'w-full max-w-[48rem]' : ''].join(' '),
     footnote: 'min-w-0 wide:col-span-full',
   };
