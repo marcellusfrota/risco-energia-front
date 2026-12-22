@@ -3,6 +3,7 @@ import { useTooltip } from '../ui/components/Tooltip.tsx';
 import { Footer } from '../ui/layout/Footer.tsx';
 import { SkipLink } from '../ui/layout/SkipLink.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
+import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
 import { HomePage } from '../ui/pages/HomePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
 import { useHashRoute, type HashRouteState } from './routing/useHashRoute.ts';
@@ -16,12 +17,13 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return (
         <DistributorPage slug={route.slug} screen={route.screen} moveFocus={fromHashChange} navigationId={navigationId} />
       );
-    case 'home':
     case 'distributors':
+      return <DistributorsPage state={route.state} moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'home':
       return (
         <HomePage
           errorMessage={null}
-          focusSearch={route.kind === 'home' && route.focusSearch}
+          focusSearch={route.focusSearch}
           moveFocus={fromHashChange}
           navigationId={navigationId}
         />
@@ -31,7 +33,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

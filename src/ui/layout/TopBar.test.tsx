@@ -10,4 +10,14 @@ describe('barra do topo', () => {
     expect(icon).toHaveAttribute('aria-hidden', 'true');
     expect(brand.firstElementChild).toBe(icon);
   });
+
+  it('com progresso, a linha fina do celular', () => {
+    const { container } = render(<TopBar placeName="Fortaleza" progress={0.5} />);
+    expect(container.querySelector('header > div[aria-hidden="true"]')).toBeInTheDocument();
+  });
+
+  it('sem progresso, sem a linha fina', () => {
+    const { container } = render(<TopBar placeName="As distribuidoras do Ceará" />);
+    expect(container.querySelector('header > div[aria-hidden="true"]')).not.toBeInTheDocument();
+  });
 });
