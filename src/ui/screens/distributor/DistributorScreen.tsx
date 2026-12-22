@@ -1,13 +1,19 @@
 import type { DistributorScreenId } from '../../../domain/rules/distributor/screens.ts';
 import { DistributorAboutScreen } from './DistributorAboutScreen.tsx';
 import type { DistributorData } from './distributorData.ts';
+import { DurationScreen } from './DurationScreen.tsx';
 import { OpeningScreen } from './OpeningScreen.tsx';
+import { YearsScreen } from './YearsScreen.tsx';
 
 /** A tela da distribuidora para cada id da sequência. */
 export function DistributorScreen({ id, data }: { id: DistributorScreenId; data: DistributorData }) {
   switch (id) {
     case 'abertura':
       return <OpeningScreen data={data} />;
+    case 'anos':
+      return <YearsScreen data={data} />;
+    case 'duracao':
+      return <DurationScreen data={data} />;
     case 'sobre':
       return <DistributorAboutScreen name={data.page.name} />;
     default:

@@ -6,6 +6,13 @@ export function plural(n: number, one: string, many: string): string {
   return n === 1 ? one : many;
 }
 
+const listFormat = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' });
+
+/** Lista em português: "a, b e c". */
+export function formatList(items: readonly string[]): string {
+  return listFormat.format(items);
+}
+
 /** Nome para comparar na busca: sem acentos, minúsculo e sem espaços nas pontas. */
 export function normalizeName(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();

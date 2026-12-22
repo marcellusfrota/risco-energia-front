@@ -3,6 +3,11 @@
 import type { DistributorList } from '../domain/models/distributorList.ts';
 import type { DistributorPage } from '../domain/models/distributorPage.ts';
 import type { ExclusionShares, RecentComparison, YearPoint } from '../domain/models/distributorSeries.ts';
+import type { StateSummary } from '../domain/models/states.ts';
+
+/** Os estados como a lista de `/v1/states` os traz, para as telas da distribuidora. */
+export const ceSummary: StateSummary = { code: 'ce', abbreviation: 'CE', name: 'Ceará', municipalityCount: 3, dataUntil: '2026-09-30' };
+export const spSummary: StateSummary = { code: 'sp', abbreviation: 'SP', name: 'São Paulo', municipalityCount: 2, dataUntil: '2026-10-31' };
 
 export const ceDistributors: DistributorList = {
   dataUntil: '2026-09-30',
@@ -49,7 +54,7 @@ const weekCriteria = [
   { criterion: 'roc_auc', value: 0.78, limit: 0.7, within: true },
 ];
 
-const recent: RecentComparison = {
+export const piratiningaRecent: RecentComparison = {
   year: 2026,
   label: 'janeiro a outubro',
   monthsOut: [9],
@@ -65,7 +70,7 @@ export const piratiningaPage: DistributorPage = {
   header: { circuits: 500, customers: 2_000_000, municipalitiesWithSheet: 3, municipalitiesWithoutSheet: 1, dividedMunicipalities: 1 },
   series: {
     years: years({ 2022: ['2022-06-01'], 2024: ['2024-10-01'] }),
-    recent,
+    recent: piratiningaRecent,
   },
   character: {
     periodLabel: 'janeiro a outubro de 2026',
@@ -116,7 +121,7 @@ export const enelCePage: DistributorPage = {
   header: { circuits: 700, customers: 4_000_000, municipalitiesWithSheet: 168, municipalitiesWithoutSheet: 16, dividedMunicipalities: 0 },
   series: {
     years: years({ 2022: ['2022-09-01'] }),
-    recent: { ...recent, label: 'janeiro a setembro', monthsOut: [] },
+    recent: { ...piratiningaRecent, label: 'janeiro a setembro', monthsOut: [] },
   },
   character: { ...piratiningaPage.character, periodLabel: 'outubro de 2025 a setembro de 2026' },
   cities: {

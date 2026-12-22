@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MONTHS_LONG, MONTHS_SHORT } from './months.ts';
-import { chanceParts, formatChance, formatInteger, formatNumber, formatPercent, formatSignedPercent } from './numbers.ts';
-import { capitalize, compareNames, normalizeName, plural } from './text.ts';
+import { chanceParts, formatChance, formatInteger, formatNumber, formatPercent, formatShare, formatSignedPercent } from './numbers.ts';
+import { capitalize, compareNames, formatList, normalizeName, plural } from './text.ts';
 
 describe('números em pt-BR (iguais à v1)', () => {
   it('formata com casas fixas e traço para nulo', () => {
@@ -33,6 +33,13 @@ describe('números em pt-BR (iguais à v1)', () => {
     expect(chanceParts(0.38)).toEqual({ qualifier: null, value: '38%' });
   });
 
+  it('parcela pequena ganha uma casa, para não sumir como 0%', () => {
+    expect(formatShare(0.003)).toBe('0,3%');
+    expect(formatShare(0)).toBe('0%');
+    expect(formatShare(0.125)).toBe('13%');
+    expect(formatShare(null)).toBe('—');
+  });
+
   it('põe sinal só fora da zona morta, com o menos tipográfico', () => {
     expect(formatSignedPercent(0.12)).toBe('+12%');
     expect(formatSignedPercent(-0.2)).toBe('−20%');
@@ -47,6 +54,11 @@ describe('textos', () => {
     expect(plural(1, 'circuito', 'circuitos')).toBe('circuito');
     expect(plural(2, 'circuito', 'circuitos')).toBe('circuitos');
     expect(normalizeName('  Itapajé ')).toBe('itapaje');
+  });
+
+  it('lista em português, com "e" antes do último', () => {
+    expect(formatList(['junho de 2022', 'outubro de 2024', 'setembro de 2026'])).toBe('junho de 2022, outubro de 2024 e setembro de 2026');
+    expect(formatList(['junho'])).toBe('junho');
   });
 
   it('ordena como o leitor espera', () => {
