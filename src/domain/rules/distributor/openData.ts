@@ -7,6 +7,18 @@ export function per100(part: number, total: number): number {
   return total === 0 ? 0 : Math.round((part / total) * 100);
 }
 
+/**
+ * De cada 100, escrito para a tabela: o arredondamento não pode esconder registros. Parte positiva que
+ * daria 0 vira "menos de 1"; parte menor que o total que daria 100 vira "mais de 99"; sem dado, "—".
+ */
+export function formatPer100(part: number | null, total: number): string {
+  if (part === null) return '—';
+  const value = per100(part, total);
+  if (value === 0 && part > 0 && total > 0) return 'menos de 1';
+  if (value === 100 && part < total) return 'mais de 99';
+  return String(value);
+}
+
 function delaySentence({ snapshot, dataUntil, delayDays }: DataQuality): string | null {
   if (snapshot === null) return null;
   const delay = delayDays === null ? '' : `: ${delayDays} ${plural(delayDays, 'dia', 'dias')} de atraso`;

@@ -23,4 +23,11 @@ describe('tela dos dados abertos', () => {
     const first = within(table).getByRole('rowheader', { name: '2024' }).closest('tr') as HTMLElement;
     expect(within(first).getAllByRole('cell').map((c) => c.textContent)).toEqual(['900', '10', '3', '87', '—', '—']);
   });
+
+  it('causas sem grupo e códigos repetidos também vêm de cada 100 lidos', () => {
+    renderWithProviders(<OpenDataScreen data={{ state: SP, page: piratiningaPage }} />);
+    const table = screen.getByRole('table', { name: 'Os registros de cada ano, de cada 100 lidos' });
+    const row = within(table).getByRole('rowheader', { name: '2025' }).closest('tr') as HTMLElement;
+    expect(within(row).getAllByRole('cell').map((c) => c.textContent)).toEqual(['950', '11', '4', '86', 'menos de 1', '0']);
+  });
 });

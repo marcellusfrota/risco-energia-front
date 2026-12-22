@@ -17,10 +17,16 @@ export function formatPercent(x: Maybe): string {
   return x == null ? UNKNOWN : `${Math.round(x * 100).toLocaleString('pt-BR')}%`;
 }
 
-/** Parcela (0 a 1): abaixo de 1%, com uma casa, para não sumir como "0%" (0,003 → "0,3%"). */
+/**
+ * Parcela (0 a 1): abaixo de 1%, com uma casa, para não sumir como "0%" (0,003 → "0,3%"). A parcela
+ * positiva que nem com uma casa aparece (0,0003) vira "menos de 0,1%": houve casos, não foi zero.
+ */
 export function formatShare(x: Maybe): string {
   if (x == null) return UNKNOWN;
-  if (x > 0 && x < 0.01) return `${formatNumber(x * 100, 1)}%`;
+  if (x > 0 && x < 0.01) {
+    const text = formatNumber(x * 100, 1);
+    return text === '0,0' ? 'menos de 0,1%' : `${text}%`;
+  }
   return formatPercent(x);
 }
 

@@ -40,6 +40,11 @@ describe('números em pt-BR (iguais à v1)', () => {
     expect(formatShare(null)).toBe('—');
   });
 
+  it('parcela positiva que arredondaria para 0,0% vira "menos de 0,1%", sem parecer zero', () => {
+    expect(formatShare(0.0003)).toBe('menos de 0,1%');
+    expect(formatShare(0.0005)).toBe('0,1%');
+  });
+
   it('põe sinal só fora da zona morta, com o menos tipográfico', () => {
     expect(formatSignedPercent(0.12)).toBe('+12%');
     expect(formatSignedPercent(-0.2)).toBe('−20%');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { piratiningaPage } from '../../../test/fixtures-distributors.ts';
-import { accuracySentence, freshnessSentences, per100, qualitySentence } from './openData.ts';
+import { accuracySentence, formatPer100, freshnessSentences, per100, qualitySentence } from './openData.ts';
 
 const quality = piratiningaPage.dataQuality;
 
@@ -8,6 +8,16 @@ describe('dados abertos da distribuidora', () => {
   it('de cada 100', () => {
     expect(per100(140, 1000)).toBe(14);
     expect(per100(1, 0)).toBe(0);
+  });
+
+  it('de cada 100, escrito: nem zero nem cem quando o arredondamento esconderia registros', () => {
+    expect(formatPer100(140, 1000)).toBe('14');
+    expect(formatPer100(0, 950)).toBe('0');
+    expect(formatPer100(2, 950)).toBe('menos de 1');
+    expect(formatPer100(99_990, 100_000)).toBe('mais de 99');
+    expect(formatPer100(1000, 1000)).toBe('100');
+    expect(formatPer100(null, 1000)).toBe('—');
+    expect(formatPer100(1, 0)).toBe('0');
   });
 
   it('qualidade dos registros de um ano', () => {

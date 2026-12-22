@@ -1,6 +1,6 @@
 import { formatInteger } from '../../../domain/format/numbers.ts';
 import type { YearQuality } from '../../../domain/models/distributorData.ts';
-import { accuracySentence, freshnessSentences, per100, qualitySentence } from '../../../domain/rules/distributor/openData.ts';
+import { accuracySentence, formatPer100, freshnessSentences, qualitySentence } from '../../../domain/rules/distributor/openData.ts';
 import { Screen } from '../../components/Screen.tsx';
 import { type Column, SortableTable } from '../../components/SortableTable.tsx';
 import { Paragraph } from '../../components/text.tsx';
@@ -9,16 +9,27 @@ import type { DistributorData } from './distributorData.ts';
 /** Primeiro ano da série; vale quando a distribuidora ainda não tem anos publicados. */
 const SERIES_START = 2018;
 
-const share = (pick: (y: YearQuality) => number) => (y: YearQuality) => per100(pick(y), y.read);
+/** Coluna "de cada 100 lidos": ordena pela fração exata e mostra o inteiro escrito por `formatPer100`. */
+function shareColumn(label: string, pick: (y: YearQuality) => number | null): Column<YearQuality> {
+  return {
+    label,
+    numeric: true,
+    value: (y) => {
+      const part = pick(y);
+      return part === null || y.read === 0 ? null : part / y.read;
+    },
+    render: (y) => formatPer100(pick(y), y.read),
+  };
+}
 
 const COLUMNS: readonly Column<YearQuality>[] = [
   { label: 'Ano', numeric: true, value: (y) => y.year },
   { label: 'Lidos', numeric: true, value: (y) => y.read, render: (y) => formatInteger(y.read) },
-  { label: 'Quase repetidos', numeric: true, value: share((y) => y.nearDuplicates) },
-  { label: 'Sem circuito único', numeric: true, value: share((y) => y.withoutSingleCircuit) },
-  { label: 'Mantidos', numeric: true, value: share((y) => y.kept) },
-  { label: 'Causas sem grupo', numeric: true, value: (y) => y.causesWithoutGroup, render: (y) => formatInteger(y.causesWithoutGroup) },
-  { label: 'Códigos repetidos', numeric: true, value: (y) => y.repeatedCodes, render: (y) => formatInteger(y.repeatedCodes) },
+  shareColumn('Quase repetidos', (y) => y.nearDuplicates),
+  shareColumn('Sem circuito único', (y) => y.withoutSingleCircuit),
+  shareColumn('Mantidos', (y) => y.kept),
+  shareColumn('Causas sem grupo', (y) => y.causesWithoutGroup),
+  shareColumn('Códigos repetidos', (y) => y.repeatedCodes),
 ];
 
 /** Até quando vão os dados, o que sobra dos registros e quanto o município informado acerta. */
