@@ -10,6 +10,8 @@ export const queryKeys = {
   municipalities: (state: string) => ['municipalities', state],
   municipality: (code: string) => ['municipality', code],
   showcase: ['showcase'],
+  distributors: (state: string) => ['distributors', state],
+  distributor: (state: string, code: string) => ['distributor', state, code],
 } as const;
 
 export function useStates() {
@@ -65,4 +67,33 @@ export function useCitiesOf(states: readonly string[]) {
 export function useShowcase() {
   const gateway = useGateway();
   return useQuery({ queryKey: queryKeys.showcase, queryFn: ({ signal }) => gateway.getShowcase(signal) });
+}
+
+/** As distribuidoras de um estado; `null`: nada a buscar. */
+export function useDistributorList(state: string | null) {
+  const gateway = useGateway();
+  return useQuery({
+    queryKey: queryKeys.distributors(state ?? ''),
+    queryFn: state === null ? skipToken : ({ signal }) => gateway.listDistributors(state, signal),
+  });
+}
+
+/** As listagens de vários estados (para achar o estado de uma distribuidora), com o mesmo cache. */
+export function useDistributorLists(states: readonly string[]) {
+  const gateway = useGateway();
+  return useQueries({
+    queries: states.map((state) => ({
+      queryKey: queryKeys.distributors(state),
+      queryFn: ({ signal }: { signal: AbortSignal }) => gateway.listDistributors(state, signal),
+    })),
+  });
+}
+
+/** A página de uma distribuidora; `null` em qualquer um dos dois: nada a buscar ainda. */
+export function useDistributorPage(state: string | null, code: string | null) {
+  const gateway = useGateway();
+  return useQuery({
+    queryKey: queryKeys.distributor(state ?? '', code ?? ''),
+    queryFn: state === null || code === null ? skipToken : ({ signal }) => gateway.getDistributor(state, code, signal),
+  });
 }
