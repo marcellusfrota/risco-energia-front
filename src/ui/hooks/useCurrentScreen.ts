@@ -1,21 +1,23 @@
 import { type RefObject, useEffect, useState } from 'react';
-import { placeHash } from '../../domain/rules/addresses.ts';
-import { isScreenId, type ScreenId } from '../../domain/rules/screens.ts';
+import type { AnyScreenId } from '../../domain/rules/distributor/screens.ts';
 
 /**
  * Tela atual: a que cruza a faixa do meio da janela. O endereço acompanha (`&tela=`) com
- * `replaceState`, que não cria histórico nem dispara `hashchange`.
+ * `replaceState`, que não cria histórico nem dispara `hashchange`. `isId` diz quais ids são desta
+ * sequência; `hashOf`, o endereço de cada tela.
  */
-export function useCurrentScreen(
+export function useCurrentScreen<T extends AnyScreenId>(
   containerRef: RefObject<HTMLElement | null>,
-  code: string,
-  initial: ScreenId,
-): ScreenId {
+  initial: T,
+  isId: (value: string | null) => value is T,
+  hashOf: (id: T) => string,
+): T {
   const [current, setCurrent] = useState(initial);
+  const hash = hashOf(current);
 
   useEffect(() => {
-    window.history.replaceState(null, '', placeHash(code, current));
-  }, [code, current]);
+    window.history.replaceState(null, '', hash);
+  }, [hash]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -24,7 +26,7 @@ export function useCurrentScreen(
       (entries) => {
         for (const entry of entries) {
           const id = entry.target instanceof HTMLElement ? (entry.target.dataset.screen ?? null) : null;
-          if (entry.isIntersecting && isScreenId(id)) setCurrent(id);
+          if (entry.isIntersecting && isId(id)) setCurrent(id);
         }
       },
       { rootMargin: '-45% 0px -50% 0px' },
@@ -33,7 +35,7 @@ export function useCurrentScreen(
     return () => {
       observer.disconnect();
     };
-  }, [containerRef]);
+  }, [containerRef, isId]);
 
   return current;
 }

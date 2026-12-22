@@ -1,4 +1,4 @@
-import type { ScreenId } from '../../domain/rules/screens.ts';
+import type { AnyScreenId } from '../../domain/rules/distributor/screens.ts';
 
 interface Options {
   /** Rolagem suave, se a pessoa não pediu movimento reduzido. */
@@ -8,7 +8,7 @@ interface Options {
 }
 
 /** Leva a uma tela da sequência (`irPara` da v1). */
-export function goToScreen(id: ScreenId, { smooth = true, focus = true }: Options = {}): void {
+export function goToScreen(id: AnyScreenId, { smooth = true, focus = true }: Options = {}): void {
   const section = document.getElementById(`tela-${id}`);
   if (!section) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

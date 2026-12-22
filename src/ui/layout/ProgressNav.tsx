@@ -1,13 +1,13 @@
-import { placeHash } from '../../domain/rules/addresses.ts';
-import type { ScreenId } from '../../domain/rules/screens.ts';
+import type { AnyScreenId } from '../../domain/rules/distributor/screens.ts';
 
-interface Props {
-  readonly code: string;
+interface Props<T extends AnyScreenId> {
+  /** Endereço de cada tela (`#m=ce&tela=horas`, `#d=enel-ce&tela=anos`). */
+  readonly hrefOf: (id: T) => string;
   readonly placeName: string;
-  readonly order: readonly ScreenId[];
-  readonly names: Readonly<Record<ScreenId, string>>;
-  readonly current: ScreenId;
-  readonly onSelect: (id: ScreenId) => void;
+  readonly order: readonly T[];
+  readonly names: Readonly<Record<T, string>>;
+  readonly current: T;
+  readonly onSelect: (id: T) => void;
 }
 
 const DOT =
@@ -23,14 +23,14 @@ const NAME =
  * Progresso lateral (só no computador): um link por tela, com o endereço próprio. O clique
  * rola até a tela em vez de navegar, como na v1.
  */
-export function ProgressNav({ code, placeName, order, names, current, onSelect }: Props) {
+export function ProgressNav<T extends AnyScreenId>({ hrefOf, placeName, order, names, current, onSelect }: Props<T>) {
   return (
     <nav aria-label={`Telas de ${placeName}`} className="group/nav fixed top-1/2 right-5 z-9 hidden -translate-y-1/2 wide:block">
       <ol className="grid gap-[0.2rem]">
         {order.map((id) => (
           <li key={id}>
             <a
-              href={placeHash(code, id)}
+              href={hrefOf(id)}
               aria-current={id === current ? 'step' : undefined}
               onClick={(event) => {
                 event.preventDefault();

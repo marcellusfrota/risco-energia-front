@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { CENTERED_SCREENS, type ScreenId } from '../../domain/rules/screens.ts';
+import { isCenteredScreen, type AnyScreenId } from '../../domain/rules/distributor/screens.ts';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './iconShapes.tsx';
 import { screenLayout } from './screenLayout.ts';
 
 interface Props {
-  readonly id: ScreenId;
+  readonly id: AnyScreenId;
   readonly label: string;
   readonly icon: IconName;
   readonly title: string;
@@ -20,7 +20,7 @@ interface Props {
 /** Uma tela da sequência: rótulo com ícone, título focável e o conteúdo (`tela()` da v1). */
 export function Screen({ id, label, icon, title, children, visual, footnote }: Props) {
   const layout = screenLayout(id, visual !== undefined);
-  const centered = CENTERED_SCREENS.has(id);
+  const centered = isCenteredScreen(id);
   return (
     <section id={`tela-${id}`} data-screen={id} aria-labelledby={`titulo-${id}`} className={layout.section}>
       <div className={layout.content}>

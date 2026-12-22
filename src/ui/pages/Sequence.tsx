@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { screenNames, screenOrder, type ScreenId } from '../../domain/rules/screens.ts';
+import { useRef } from 'react';
+import { placeHash } from '../../domain/rules/addresses.ts';
+import { isScreenId, screenNames, screenOrder, type ScreenId } from '../../domain/rules/screens.ts';
 import { placeLabel } from '../../domain/rules/states.ts';
-import { useAnnounce } from '../components/LiveAnnouncer.tsx';
 import { useCurrentScreen } from '../hooks/useCurrentScreen.ts';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
+import { useSequenceArrival } from '../hooks/useSequenceArrival.ts';
 import { Main } from '../layout/Main.tsx';
 import { ProgressNav } from '../layout/ProgressNav.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
@@ -28,34 +29,18 @@ export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProp
   const target = screen && order.includes(screen) ? screen : null;
   const first = order[0] ?? 'horas';
   const containerRef = useRef<HTMLDivElement>(null);
-  const current = useCurrentScreen(containerRef, place.code, target ?? first);
-  const announce = useAnnounce();
-  const handled = useRef<number | null>(null);
+  const current = useCurrentScreen(containerRef, target ?? first, isScreenId, (id) => placeHash(place.code, id));
   const label = placeLabel(place);
   useDocumentTitle(`${label} · Luzômetro`);
-
-  useEffect(() => {
-    // Uma vez por navegação (o modo estrito do React roda o efeito duas vezes na montagem).
-    if (handled.current === navigationId) return;
-    const arriving = handled.current === null;
-    handled.current = navigationId;
-    if (!arriving) {
-      if (target) goToScreen(target);
-      return;
-    }
-    if (target) goToScreen(target, { smooth: false, focus: moveFocus });
-    else {
-      window.scrollTo(0, 0);
-      if (moveFocus) document.getElementById(`titulo-${first}`)?.focus({ preventScroll: true });
-    }
-    announce(`${label}: ${order.length} telas. Role para avançar.`);
-  }, [navigationId, target, moveFocus, first, announce, label, order.length]);
+  useSequenceArrival({
+    navigationId, target, first, moveFocus, announcement: `${label}: ${order.length} telas. Role para avançar.`,
+  });
 
   return (
     <>
       <TopBar placeName={label} progress={(order.indexOf(current) + 1) / order.length} />
       <ProgressNav
-        code={place.code}
+        hrefOf={(id) => placeHash(place.code, id)}
         placeName={label}
         order={order}
         names={screenNames(place.kind === 'state')}

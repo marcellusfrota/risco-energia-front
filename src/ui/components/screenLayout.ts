@@ -1,7 +1,10 @@
-import { CENTERED_SCREENS, type ScreenId } from '../../domain/rules/screens.ts';
+import { isCenteredScreen, type AnyScreenId } from '../../domain/rules/distributor/screens.ts';
 
-/** Fundo de cada tela ("Papel e tinta"). Classes inteiras, para o Tailwind encontrá-las. */
-const BACKGROUNDS: Readonly<Record<ScreenId, string>> = {
+/**
+ * Fundo de cada tela ("Papel e tinta"). Classes inteiras, para o Tailwind encontrá-las. As telas da
+ * distribuidora reaproveitam os fundos das de lugar, sem cor nova.
+ */
+const BACKGROUNDS: Readonly<Record<AnyScreenId, string>> = {
   horas: 'bg-bg-hours',
   posicao: 'bg-bg-position',
   mapa: 'bg-bg-map',
@@ -13,12 +16,20 @@ const BACKGROUNDS: Readonly<Record<ScreenId, string>> = {
   circuitos: 'bg-bg-circuits',
   produtos: 'bg-bg-products',
   sobre: 'bg-bg-about border-t border-line',
+  abertura: 'bg-bg-hours',
+  anos: 'bg-bg-months',
+  duracao: 'bg-bg-week',
+  extremos: 'bg-bg-season',
+  hora: 'bg-bg-month',
+  cidades: 'bg-bg-circuits',
+  dados: 'bg-bg-causes',
+  modelo: 'bg-bg-position',
 };
 
-const SINGLE_COLUMN: ReadonlySet<ScreenId> = new Set(['circuitos', 'produtos']);
+const SINGLE_COLUMN: ReadonlySet<AnyScreenId> = new Set(['circuitos', 'produtos', 'cidades', 'dados']);
 
 /** Telas com texto e visual em metades iguais, alinhados pelo topo (a quadra, desde 2026-12-13). */
-const HALVES: ReadonlySet<ScreenId> = new Set(['quadra']);
+const HALVES: ReadonlySet<AnyScreenId> = new Set(['quadra']);
 
 export interface ScreenLayout {
   readonly section: string;
@@ -32,10 +43,10 @@ export interface ScreenLayout {
 /**
  * Classes das partes de uma tela, iguais às regras do CSS da v1: telas centralizadas com margem
  * igual dos dois lados no computador; texto e visual lado a lado nas demais (em metades iguais na
- * quadra), exceto circuitos e produtos, que ficam numa coluna.
+ * quadra), exceto circuitos e produtos (e as cidades e os dados da distribuidora), que ficam numa coluna.
  */
-export function screenLayout(id: ScreenId, hasVisual: boolean): ScreenLayout {
-  const centered = CENTERED_SCREENS.has(id);
+export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout {
+  const centered = isCenteredScreen(id);
   const columns = !hasVisual
     ? ''
     : centered

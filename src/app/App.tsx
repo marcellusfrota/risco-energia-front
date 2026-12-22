@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTooltip } from '../ui/components/Tooltip.tsx';
 import { Footer } from '../ui/layout/Footer.tsx';
 import { SkipLink } from '../ui/layout/SkipLink.tsx';
+import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { HomePage } from '../ui/pages/HomePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
 import { useHashRoute, type HashRouteState } from './routing/useHashRoute.ts';
@@ -11,8 +12,11 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   switch (route.kind) {
     case 'place':
       return <PlacePage code={route.code} screen={route.screen} moveFocus={fromHashChange} navigationId={navigationId} />;
-    case 'home':
     case 'distributor':
+      return (
+        <DistributorPage slug={route.slug} screen={route.screen} moveFocus={fromHashChange} navigationId={navigationId} />
+      );
+    case 'home':
     case 'distributors':
       return (
         <HomePage
