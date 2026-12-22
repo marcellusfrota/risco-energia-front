@@ -2,6 +2,8 @@ import type { DistributorScreenId } from '../../../domain/rules/distributor/scre
 import { DistributorAboutScreen } from './DistributorAboutScreen.tsx';
 import type { DistributorData } from './distributorData.ts';
 import { DurationScreen } from './DurationScreen.tsx';
+import { ExtremesScreen } from './ExtremesScreen.tsx';
+import { HourScreen } from './HourScreen.tsx';
 import { OpeningScreen } from './OpeningScreen.tsx';
 import { YearsScreen } from './YearsScreen.tsx';
 
@@ -14,6 +16,10 @@ export function DistributorScreen({ id, data }: { id: DistributorScreenId; data:
       return <YearsScreen data={data} />;
     case 'duracao':
       return <DurationScreen data={data} />;
+    case 'extremos':
+      return <ExtremesScreen data={data} />;
+    case 'hora':
+      return <HourScreen data={data} />;
     case 'sobre':
       return <DistributorAboutScreen name={data.page.name} />;
     default:
