@@ -14,4 +14,21 @@ describe('tela do modelo', () => {
     expect(within(ece).getAllByRole('cell').map((c) => c.textContent)).toEqual(['0,059', 'até 0,05', 'fora do critério']);
     expect(screen.getByText('Onde um critério ficou fora, leia a chance desta distribuidora com mais cautela.')).toBeInTheDocument();
   });
+
+  it('no computador, as duas tabelas ficam lado a lado, alinhadas pelo topo (QA de 2026-12-22)', () => {
+    renderWithProviders(<ModelScreen data={{ state: SP, page: piratiningaPage }} />);
+    const week = screen.getByRole('region', { name: 'Próxima semana' });
+    const month = screen.getByRole('region', { name: 'Próximo mês' });
+    const grid = week.parentElement;
+    expect(grid).not.toBeNull();
+    expect(month.parentElement).toBe(grid);
+    expect(grid?.className.split(/\s+/)).toEqual(expect.arrayContaining(['xl:grid-cols-2', 'xl:items-start']));
+  });
+
+  it('com um horizonte só, a tabela não fica presa em meia largura', () => {
+    renderWithProviders(<ModelScreen data={{ state: SP, page: { ...piratiningaPage, model: { ...piratiningaPage.model, month: [] } } }} />);
+    const grid = screen.getByRole('region', { name: 'Próxima semana' }).parentElement;
+    expect(grid?.className).toContain('grid');
+    expect(grid?.className).not.toContain('grid-cols-2');
+  });
 });

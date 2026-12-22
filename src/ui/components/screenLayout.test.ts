@@ -30,6 +30,25 @@ describe('disposição das telas', () => {
     expect(classes(screenLayout('anos', true).content)).toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
   });
 
+  it('tela de uma coluna só: o texto fica num bloco centralizado, alinhado à esquerda (QA de 2026-12-22)', () => {
+    for (const [id, hasVisual] of [['duracao', false], ['dados', true], ['modelo', true], ['circuitos', true], ['produtos', true], ['anos', false]] as const) {
+      const text = classes(screenLayout(id, hasVisual).text);
+      expect(text, id).toEqual(expect.arrayContaining(['mx-auto', 'w-full']));
+      expect(text, id).not.toContain('justify-items-center');
+      expect(classes(screenLayout(id, hasVisual).content), id).not.toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
+    }
+    expect(classes(screenLayout('produtos', true).text)).toContain('max-w-[48rem]');
+  });
+
+  it('com o visual ao lado, o texto continua à esquerda da coluna dele', () => {
+    expect(classes(screenLayout('anos', true).text)).not.toContain('mx-auto');
+    expect(classes(screenLayout('quadra', true).text)).not.toContain('mx-auto');
+  });
+
+  it('o modelo da distribuidora fica numa coluna: o texto em cima, as tabelas embaixo', () => {
+    expect(classes(screenLayout('modelo', true).content)).toContain('wide:gap-8');
+  });
+
   it('a nota de rodapé da tela ocupa a linha inteira, abaixo das colunas', () => {
     expect(classes(screenLayout('quadra', true).footnote)).toContain('wide:col-span-full');
   });
