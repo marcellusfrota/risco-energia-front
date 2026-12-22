@@ -31,7 +31,7 @@ export function ExclusionTable({ series }: { series: DistributorSeries }) {
   return (
     <>
       {rows.length > 0 && (
-        <ChartTable>
+        <ChartTable label="Motivo declarado em cada ano">
           <table>
             <thead>
               <tr>

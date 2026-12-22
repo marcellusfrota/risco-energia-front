@@ -33,7 +33,7 @@ export function YearBars({ years }: { years: readonly YearPoint[] }) {
         highlight={years.length > 0 ? years.length - 1 : null}
       />
       {anyMarked && <figcaption className="text-note text-ink-2">{MARKED_NOTE}</figcaption>}
-      <ChartTable>
+      <ChartTable label="Horas sem energia por consumidor em cada ano">
         <table>
           <thead>
             <tr>

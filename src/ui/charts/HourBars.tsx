@@ -20,7 +20,7 @@ export function HourBars({ shares }: { shares: readonly number[] }) {
         tickEvery={6}
         highlight={peakHour(shares)}
       />
-      <ChartTable>
+      <ChartTable label="Parte das interrupções em cada hora do dia">
         <table>
           <thead>
             <tr>

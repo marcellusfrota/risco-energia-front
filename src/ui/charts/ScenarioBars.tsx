@@ -31,12 +31,14 @@ export function ScenarioBars({ outlook, entry, placeName }: Props) {
   const minimum = entry.minimum ?? 0;
   const maximum = entry.maximum ?? 0;
 
+  const title = `Horas sem energia por consumidor de fevereiro a maio de ${outlook.year}, em ${placeName}, em cada cenário`;
+
   return (
     <figure className="grid gap-3">
       <svg
         viewBox={`0 0 ${width} ${base + 40}`}
         role="group"
-        aria-label={`Horas sem energia por consumidor de fevereiro a maio de ${outlook.year}, em ${placeName}, em cada cenário`}
+        aria-label={title}
         className="h-auto w-full overflow-visible"
       >
         <rect x={px(minimum)} y={TOP} width={Math.max(3, px(maximum) - px(minimum))} height={base - TOP} className="fill-track" />
@@ -62,7 +64,7 @@ export function ScenarioBars({ outlook, entry, placeName }: Props) {
       <figcaption className="text-note text-ink-2">
         {`Cada barra é um cenário; o traço fino mostra a faixa provável. A área sombreada mostra as quadras de ${r0} a ${r1}: de ${formatNumber(entry.minimum)} a ${formatNumber(entry.maximum)} h.`}
       </figcaption>
-      <ChartTable>
+      <ChartTable label={title}>
         <table>
           <thead>
             <tr>

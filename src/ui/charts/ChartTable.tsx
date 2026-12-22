@@ -1,13 +1,19 @@
 import type { ReactNode } from 'react';
 
-/** "Ver como tabela": os mesmos valores do gráfico, para quem não enxerga ou prefere ler. */
-export function ChartTable({ children }: { children: ReactNode }) {
+/**
+ * "Ver como tabela": os mesmos valores do gráfico, para quem não enxerga ou prefere ler. As células
+ * não quebram linha; a tabela larga rola dentro da própria área (com foco pelo teclado), sem
+ * empurrar a página para o lado no celular. `label` dá nome a essa área.
+ */
+export function ChartTable({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details>
       <summary className="flex min-h-11 cursor-pointer items-center text-note font-bold text-data">
         Ver como tabela
       </summary>
-      <div className="mt-2">{children}</div>
+      <div role="region" tabIndex={0} aria-label={label} className="mt-2 overflow-x-auto">
+        {children}
+      </div>
     </details>
   );
 }

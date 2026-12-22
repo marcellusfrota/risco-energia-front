@@ -41,7 +41,7 @@ export function MonthBars({ shares, title }: { shares: readonly number[]; title:
           <MonthBar key={i} index={i} share={share} peak={i === peak} g={g} />
         ))}
       </svg>
-      <ChartTable>
+      <ChartTable label={title}>
         <table>
           <thead>
             <tr>
