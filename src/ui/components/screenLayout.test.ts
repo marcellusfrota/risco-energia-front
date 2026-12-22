@@ -23,9 +23,9 @@ describe('disposição das telas', () => {
     expect(text).not.toContain('justify-items-center');
   });
 
-  it('a abertura da distribuidora é centralizada; as cidades e os dados ficam numa coluna', () => {
+  it('a abertura da distribuidora é centralizada; os dados ficam numa coluna', () => {
     expect(classes(screenLayout('abertura', false).content)).toContain('text-center');
-    expect(classes(screenLayout('cidades', true).content)).toContain('wide:gap-8');
+    expect(classes(screenLayout('dados', true).content)).toContain('wide:gap-8');
     expect(classes(screenLayout('dados', true).content)).not.toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
     expect(classes(screenLayout('anos', true).content)).toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
   });

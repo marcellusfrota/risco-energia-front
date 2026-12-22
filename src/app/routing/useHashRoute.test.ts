@@ -36,7 +36,8 @@ describe('endereços da v1', () => {
   it('na página estática da distribuidora ou da listagem, o endereço sem # abre a página', () => {
     const anchor = { kind: 'distributor', slug: 'enel-ce' } as const;
     expect(parseHash('', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: null });
-    expect(parseHash('#tela=cidades', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: 'cidades' });
+    expect(parseHash('#tela=dados', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: 'dados' });
+    expect(parseHash('#tela=cidades', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: null });
     expect(parseHash('#tela=horas', anchor)).toEqual({ kind: 'distributor', slug: 'enel-ce', screen: null });
     expect(parseHash('', { kind: 'distributors', state: 'sp' })).toEqual({ kind: 'distributors', state: 'sp' });
     expect(parseHash('#m=ce', anchor)).toEqual({ kind: 'place', code: 'ce', screen: null });

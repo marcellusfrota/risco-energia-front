@@ -21,12 +21,11 @@ const BACKGROUNDS: Readonly<Record<AnyScreenId, string>> = {
   duracao: 'bg-bg-week',
   extremos: 'bg-bg-season',
   hora: 'bg-bg-month',
-  cidades: 'bg-bg-circuits',
   dados: 'bg-bg-causes',
   modelo: 'bg-bg-position',
 };
 
-const SINGLE_COLUMN: ReadonlySet<AnyScreenId> = new Set(['circuitos', 'produtos', 'cidades', 'dados']);
+const SINGLE_COLUMN: ReadonlySet<AnyScreenId> = new Set(['circuitos', 'produtos', 'dados']);
 
 /** Telas com texto e visual em metades iguais, alinhados pelo topo (a quadra, desde 2026-12-13). */
 const HALVES: ReadonlySet<AnyScreenId> = new Set(['quadra']);
@@ -43,7 +42,7 @@ export interface ScreenLayout {
 /**
  * Classes das partes de uma tela, iguais às regras do CSS da v1: telas centralizadas com margem
  * igual dos dois lados no computador; texto e visual lado a lado nas demais (em metades iguais na
- * quadra), exceto circuitos e produtos (e as cidades e os dados da distribuidora), que ficam numa coluna.
+ * quadra), exceto circuitos e produtos (e os dados da distribuidora), que ficam numa coluna.
  */
 export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout {
   const centered = isCenteredScreen(id);

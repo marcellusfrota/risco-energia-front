@@ -1,8 +1,11 @@
 import { CENTERED_SCREENS, type ScreenId } from '../screens.ts';
 
-/** Telas da página de uma distribuidora, na ordem do desenho. Os ids aparecem nos endereços (`&tela=`). */
+/**
+ * Telas da página de uma distribuidora, na ordem do desenho. Os ids aparecem nos endereços (`&tela=`).
+ * A tela das cidades saiu no QA de 2026-12-22: repetia a da página do estado.
+ */
 export const DISTRIBUTOR_SCREEN_IDS = [
-  'abertura', 'anos', 'duracao', 'extremos', 'hora', 'cidades', 'dados', 'modelo', 'sobre',
+  'abertura', 'anos', 'duracao', 'extremos', 'hora', 'dados', 'modelo', 'sobre',
 ] as const;
 
 export type DistributorScreenId = (typeof DISTRIBUTOR_SCREEN_IDS)[number];
@@ -21,7 +24,6 @@ export const DISTRIBUTOR_SCREEN_NAMES: Readonly<Record<DistributorScreenId, stri
   duracao: 'Duração',
   extremos: 'Dias extremos',
   hora: 'Hora do dia',
-  cidades: 'Cidades',
   dados: 'Dados abertos',
   modelo: 'Modelo',
   sobre: 'F.A.Q.',

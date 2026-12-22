@@ -35,9 +35,9 @@ describe('página da distribuidora', () => {
     expect(document.title).toBe('Enel CE · Luzômetro');
     const nav = screen.getByRole('navigation', { name: 'Telas de Enel CE' });
     const links = within(nav).getAllByRole('link');
-    expect(links).toHaveLength(9);
+    expect(links).toHaveLength(8);
     expect(links[1]).toHaveAttribute('href', '#d=enel-ce&tela=anos');
-    expect(screen.getByRole('status')).toHaveTextContent('Enel CE: 9 telas. Role para avançar.');
+    expect(screen.getByRole('status')).toHaveTextContent('Enel CE: 8 telas. Role para avançar.');
     expect(screen.getByRole('link', { name: 'Ver a página do Ceará' })).toHaveAttribute('href', '#m=ce');
   });
 
