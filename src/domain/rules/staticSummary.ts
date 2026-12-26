@@ -20,7 +20,7 @@ export interface StaticSummary {
 }
 
 const CHANCE =
-  'A chance de uma interrupção relevante na próxima semana e no próximo mês é calculada todo dia e aparece na página interativa.';
+  'A chance de uma interrupção relevante na próxima semana e no próximo mês é recalculada toda semana e aparece na página interativa.';
 const TAIL = 'Posição no estado, meses e causas mais comuns, com dados públicos da ANEEL.';
 
 function hoursParagraph(place: Place, meta: Meta, of: string): string {
@@ -62,7 +62,7 @@ function causeParagraph(place: Place, meta: Meta): string | null {
 }
 
 /**
- * Resumo da página estática (sem a chance, que muda todo dia; o resumo só muda quando o front é
+ * Resumo da página estática (sem a chance, que muda toda semana; o resumo só muda quando o front é
  * publicado). Os números são os da publicação usada no build, com o período escrito.
  */
 export function staticSummary(place: Place, meta: Meta): StaticSummary {

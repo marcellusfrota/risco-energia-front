@@ -18,7 +18,7 @@ describe('resumo da página estática', () => {
       'Fortaleza é a 1ª cidade com mais horas sem energia entre as 3 cidades do Ceará com ficha própria.',
       'Abril é o mês em que a energia mais falta. Na quadra chuvosa, de fevereiro a maio, ficam 57% das horas sem energia do ano.',
       'A maior parte das horas sem energia (60%) veio da natureza: chuva, raios, vento e árvores.',
-      'A chance de uma interrupção relevante na próxima semana e no próximo mês é calculada todo dia e aparece na página interativa.',
+      'A chance de uma interrupção relevante na próxima semana e no próximo mês é recalculada toda semana e aparece na página interativa.',
       meta.notice,
     ]);
     expect(summary.paragraphs.join(' ')).not.toMatch(/40%|70%/);
