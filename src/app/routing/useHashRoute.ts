@@ -33,21 +33,30 @@ export function useHashRoute(): HashRouteState {
     navigationId: 0,
   }));
   useEffect(() => {
-    const onHashChange = () => {
+    let path = window.location.pathname;
+    const sync = () => {
       const anchor = window.location.pathname === '/' ? null : pageAnchor();
       const route = parseHash(window.location.hash, anchor);
       if (window.location.pathname !== '/' && !isSamePage(route, anchor)) {
         window.history.replaceState(null, '', `/${window.location.hash}`);
       }
+      path = window.location.pathname;
       setState((previous) => ({
         route,
         fromHashChange: true,
         navigationId: previous.navigationId + 1,
       }));
     };
-    window.addEventListener('hashchange', onHashChange);
+    // Voltar ou avançar entre `/` e o endereço da página estática muda o caminho, e aí o Chrome só
+    // dispara popstate, sem hashchange.
+    const onPopState = () => {
+      if (window.location.pathname !== path) sync();
+    };
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', onPopState);
     return () => {
-      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', onPopState);
     };
   }, []);
   return state;

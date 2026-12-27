@@ -8,13 +8,13 @@ import { appLine, complaintSteps, guideNotice, guideTitle, OUTAGE_NOTICE, SAFETY
 const enelCe = guideByCode('enel_ce') ?? OUTAGE_GUIDES[0];
 
 describe('textos do guia', () => {
-  it('título, segurança e reclamação', () => {
+  it('título, segurança e reclamação, com o número da ouvidoria inteiro na mesma linha', () => {
     expect(guideTitle('Enel CE')).toBe('Sem luz na área da Enel CE');
     expect(SAFETY.text).toMatch(/Não chegue perto nem toque/);
     expect(SAFETY.sources.length).toBeGreaterThan(0);
     expect(enelCe && complaintSteps(enelCe)).toEqual([
       'Guarde o número do protocolo: a ouvidoria pede esse número.',
-      'Se não resolver, fale com a ouvidoria da Enel CE: 0800 280 4100, de segunda a sexta, das 8h às 18h, menos feriados.',
+      'Se não resolver, fale com a ouvidoria da Enel CE: 0800\u00a0280\u00a04100, de segunda a sexta, das 8h às 18h, menos feriados.',
       'Se ainda assim não resolver, reclame na ANEEL: telefone 167, de segunda a sábado, das 8h às 20h.',
     ]);
   });

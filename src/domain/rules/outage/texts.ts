@@ -54,7 +54,8 @@ export function appLine(guide: OutageGuide): string | null {
 
 /** O que fazer depois de avisar: protocolo, ouvidoria e ANEEL. */
 export function complaintSteps(guide: OutageGuide): string[] {
-  const contact = guide.ombudsman === null ? '' : `: ${guide.ombudsman.phone}, ${guide.ombudsman.hours}`;
+  // Espaço que não quebra: o número fica inteiro na mesma linha.
+  const contact = guide.ombudsman === null ? '' : `: ${guide.ombudsman.phone.replaceAll(' ', '\u00a0')}, ${guide.ombudsman.hours}`;
   return [
     'Guarde o número do protocolo: a ouvidoria pede esse número.',
     `Se não resolver, fale com a ouvidoria da ${guide.name}${contact}.`,

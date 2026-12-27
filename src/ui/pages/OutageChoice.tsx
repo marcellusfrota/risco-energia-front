@@ -3,7 +3,7 @@ import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { cityGuides, type CityGuides } from '../../domain/rules/outage/cityGuides.ts';
 import { outageHash } from '../../domain/rules/outage/links.ts';
 import {
-  BILL_HINT, OUTAGE_LEAD, OUTAGE_NOTICE, OUTAGE_PAGE_TITLE, OUTAGE_TITLE, SAFETY,
+  OUTAGE_LEAD, OUTAGE_NOTICE, OUTAGE_PAGE_TITLE, OUTAGE_TITLE, SAFETY,
 } from '../../domain/rules/outage/texts.ts';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
@@ -46,7 +46,6 @@ export function OutageChoice({ moveFocus, navigationId }: Props) {
       <Paragraph>{OUTAGE_LEAD}</Paragraph>
       <CityGuideSearch search={search} onPick={pick} />
       {answer === null ? <GuidesByState /> : <CityAnswer answer={answer} />}
-      <Note>{BILL_HINT}</Note>
       <SafetyNotice />
       <Note>{OUTAGE_NOTICE}</Note>
       <SourceLinks sources={SAFETY.sources} />

@@ -140,9 +140,9 @@ describe('useHashRoute', () => {
       expect(result.current.route).toEqual({ kind: 'outage', slug: 'enel-ce' });
       expect(window.location.pathname).toBe('/');
       act(() => {
-        // Como o navegador faz ao voltar: devolve o endereço da entrada anterior.
+        // Como o Chrome faz ao voltar quando o caminho muda: só popstate, sem hashchange.
         window.history.replaceState(null, '', '/sem-luz');
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        window.dispatchEvent(new PopStateEvent('popstate'));
       });
       expect(result.current.route).toEqual({ kind: 'outage', slug: null });
       expect(window.location.pathname).toBe('/sem-luz');
@@ -150,6 +150,12 @@ describe('useHashRoute', () => {
       delete document.documentElement.dataset.semLuz;
       window.history.replaceState(null, '', '/');
     }
+  });
+
+  it('popstate no mesmo caminho não conta como navegação: o hashchange já cuida dele', () => {
+    const { result } = renderHook(() => useHashRoute());
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate')); });
+    expect(result.current.navigationId).toBe(0);
   });
 
   it('começa sem mudança de foco e acompanha o hashchange', () => {

@@ -66,6 +66,7 @@ describe('Estou sem luz: escolha da distribuidora', () => {
     await searchCity(cacapava.name);
     const answer = await screen.findByText('Duas distribuidoras atendem Caçapava. Veja na conta de luz qual é a sua.');
     expect(answer).toHaveFocus();
+    expect(screen.queryByText(BILL_HINT)).not.toBeInTheDocument();
     expect(guideLinks().map((a) => a.textContent)).toEqual(['EDP SP', 'Enel SP']);
     expect(window.location.hash).toBe('#sem-luz');
   });
