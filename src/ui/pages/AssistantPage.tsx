@@ -31,7 +31,7 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
         <h2 id="titulo-conectar" className={HEADING}>Como conectar</h2>
         {/* `select-all`: um toque seleciona o endereço inteiro, para copiar. */}
         <p className="rounded-card bg-white-soft px-5 py-4">
-          <code className="font-bold break-all select-all">{MCP_URL}</code>
+          <code className="text-note font-bold break-all select-all">{MCP_URL}</code>
         </p>
         <ol aria-labelledby="titulo-conectar" className="grid max-w-[38rem] list-decimal gap-2 pl-6">
           {ASSISTANT_STEPS.map((step) => (
