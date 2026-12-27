@@ -1,5 +1,5 @@
-// Publica o front no bucket do S3: build apontando para a API de produção e envio de cada
-// arquivo com o tipo e o Cache-Control certos. Os assets (nomes com hash) vão primeiro e o
+// Publica o front no bucket do S3: build apontando para a API de produção e envio em lotes, cada
+// um com o tipo e o Cache-Control certos. Os assets (nomes com hash) vão primeiro e o
 // index.html por último, para a página nova nunca pedir um arquivo que ainda não chegou. Depois
 // do build, gera as páginas estáticas dos lugares, o sitemap.xml e a lista do llms.txt (paginas.mjs).
 // Com --limpar, depois do envio, apaga de assets/ o que saiu do build e tem 7 dias ou mais
@@ -8,14 +8,17 @@
 // Uso, na pasta front/:  npm run publicar -- --bucket <bucket do front> [--limpar]
 // A AWS CLI usa a sessão do `aws login`. Se ela não estiver no PATH, aponte AWS_CLI para ela.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
 import { RIGHT_TOPICS } from '../src/domain/rules/rights/topics.ts';
 import { generatePages } from './paginas.mjs';
-import { API_URL, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
+import { API_URL, batchUploads, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
+import { sendBatch, stageBatch } from './send-batch.mjs';
 
 const DIST = 'dist';
+// Pasta de montagem dos lotes: fixa e fora do Git, refeita a cada publicação.
+const STAGE = join('node_modules', '.cache', 'publicar');
 const REGION = 'sa-east-1';
 const BUCKET_NAME = /^luzometro-front-[0-9a-f]+$/;
 
@@ -59,13 +62,21 @@ function listFiles() {
 
 const aws = () => process.env.AWS_CLI || 'aws';
 
-function upload(bucket, { file, key, contentType, cacheControl }) {
-  const args = [
-    's3', 'cp', join(DIST, ...file.split('/')), `s3://${bucket}/${key}`,
-    '--region', REGION, '--content-type', contentType, '--cache-control', cacheControl, '--only-show-errors',
-  ];
-  const result = spawnSync(aws(), args, { stdio: 'inherit' });
-  if (result.status !== 0) fail(`O envio de ${key} falhou. Rode de novo: os arquivos já enviados não mudam.`);
+const resetStage = () => { rmSync(STAGE, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); };
+
+function uploadAll(bucket, uploads) {
+  resetStage();
+  // Monta tudo antes do primeiro envio: se faltar disco ou permissão, nada foi enviado ainda.
+  const batches = batchUploads(uploads).map((batch, index) => ({ batch, stage: join(STAGE, String(index)) }));
+  for (const { batch, stage } of batches) stageBatch(batch, DIST, stage);
+  for (const { batch, stage } of batches) {
+    const label = `${batch.items.length} de ${batch.contentType}`;
+    if (!sendBatch(aws(), batch, { stage, bucket, region: REGION })) {
+      fail(`O envio de ${label} falhou. Rode de novo: repetir o envio não estraga o que já chegou.`);
+    }
+    console.log(`Enviados: ${label}.`);
+  }
+  resetStage();
 }
 
 function listRemoteAssets(bucket) {
@@ -95,6 +106,6 @@ build();
 checkBuild();
 console.log(`${await generatePages({ api: API_URL, dist: DIST })} páginas estáticas geradas.`);
 const uploads = planUploads(listFiles());
-for (const item of uploads) upload(bucket, item);
+uploadAll(bucket, uploads);
 console.log(`${uploads.length} arquivos enviados para s3://${bucket}.`);
 if (args.includes('--limpar')) clean(bucket, uploads.map((item) => item.key));

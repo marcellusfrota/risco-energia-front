@@ -67,7 +67,7 @@ Para ver dados de verdade, suba a API localmente (instruções no repositório d
 
 ## Publicação
 
-`npm run publicar` faz o build com o endereço da API de produção e confere que o build não traz outro endereço. Depois gera as páginas estáticas e envia os arquivos para um bucket S3 servido pelo CloudFront, nesta ordem:
+`npm run publicar` faz o build com o endereço da API de produção e confere que o build não traz outro endereço. Depois gera as páginas estáticas e envia os arquivos, em lotes por tipo e cache, para um bucket S3 servido pelo CloudFront, nesta ordem:
 1. os arquivos com hash no nome, com cache longo e imutável;
 2. o resto, com cache curto;
 3. o `index.html`, por último.

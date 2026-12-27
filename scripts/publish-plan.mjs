@@ -79,6 +79,29 @@ export function planUploads(files) {
     .sort((a, b) => uploadOrder(a.key) - uploadOrder(b.key) || byKey(a, b));
 }
 
+const isInside = (key, folder) => key.startsWith(`${folder}/`);
+
+/**
+ * Junta os envios de planUploads em lotes, na mesma ordem: um lote só mistura arquivos da mesma
+ * etapa, do mesmo tipo e do mesmo cache. Uma página que também é pasta (`sem-luz` e
+ * `sem-luz/enel-ce`) fica em outro lote, porque no disco as duas não cabem no mesmo lugar.
+ */
+export function batchUploads(uploads) {
+  const batches = [];
+  for (const upload of uploads) {
+    const { key, contentType, cacheControl } = upload;
+    const stage = uploadOrder(key);
+    const batch = batches.find((candidate) =>
+      candidate.stage === stage
+      && candidate.contentType === contentType
+      && candidate.cacheControl === cacheControl
+      && !candidate.items.some((item) => isInside(key, item.key) || isInside(item.key, key)));
+    if (batch) batch.items.push(upload);
+    else batches.push({ stage, contentType, cacheControl, items: [upload] });
+  }
+  return batches.map(({ contentType, cacheControl, items }) => ({ contentType, cacheControl, items }));
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**

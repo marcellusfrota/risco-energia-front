@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { API_URL, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
+import { API_URL, batchUploads, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
 
 describe('revisão dos contatos e das regras', () => {
   const guides = [
@@ -95,6 +95,40 @@ describe('envio do front ao S3', () => {
 
   it('aponta para a API de produção', () => {
     expect(API_URL).toBe('https://api.luzometro.com.br');
+  });
+});
+
+describe('lotes do envio', () => {
+  const files = [
+    'index.html', 'llms.txt', 'robots.txt', 'sitemap.xml', 'dados/assistentes.json',
+    'assets/index-Ab12.js', 'assets/mapa-Ef56.js', 'assets/index-Cd34.css',
+    'cidade/fortaleza/index.html', 'cidade/sobral/index.html', 'direitos/index.html',
+    'sem-luz/index.html', 'sem-luz/enel-ce/index.html',
+  ];
+  const uploads = planUploads(files);
+  const batches = batchUploads(uploads);
+  const keys = batches.map((batch) => batch.items.map((item) => item.key));
+
+  it('cada lote tem um só tipo e um só cache, e nenhum arquivo falta nem se repete', () => {
+    for (const { contentType, cacheControl, items } of batches) {
+      expect(items.every((item) => item.contentType === contentType && item.cacheControl === cacheControl)).toBe(true);
+    }
+    expect(keys.flat().sort()).toEqual(uploads.map((upload) => upload.key).sort());
+  });
+
+  it('mantém a ordem: assets, depois páginas e dados, e o index.html sozinho no fim', () => {
+    const lastAsset = keys.findLastIndex((batch) => batch.some((key) => key.startsWith('assets/')));
+    const firstOther = keys.findIndex((batch) => batch.some((key) => !key.startsWith('assets/')));
+    expect(lastAsset).toBeLessThan(firstOther);
+    expect(keys.at(-1)).toEqual(['index.html']);
+  });
+
+  it('junta as páginas num lote só', () => {
+    expect(keys).toContainEqual(['cidade/fortaleza', 'cidade/sobral', 'direitos', 'sem-luz']);
+  });
+
+  it('página que também é pasta (sem-luz) não divide o lote com as páginas de dentro dela', () => {
+    expect(keys.find((batch) => batch.includes('sem-luz'))).not.toContain('sem-luz/enel-ce');
   });
 });
 
