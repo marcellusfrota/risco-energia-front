@@ -12,12 +12,6 @@ export const OUTAGE_SEARCH_OFFLINE = 'Sem internet, a busca por cidade não func
 export const BILL_HINT = 'Não sabe qual é a sua distribuidora? O nome está na conta de luz.';
 export const HAVE_BILL = 'Deixe a conta de luz por perto: ela traz o número que identifica a sua ligação.';
 
-/** Convite para instalar o site (D-071): só nas páginas de falta de luz. */
-export const INSTALL_INVITE = {
-  text: 'Guarde o Luzômetro neste aparelho para abrir esta página sem internet.',
-  button: 'Instalar',
-} as const;
-
 export const CHANNEL_LABELS: Readonly<Record<ChannelKind, string>> = {
   whatsapp: 'WhatsApp',
   phone: 'Telefone',

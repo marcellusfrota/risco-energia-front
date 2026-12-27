@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon.tsx';
 import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { HomeNotice } from '../home/HomeNotice.tsx';
+import { InstallInvite } from '../home/InstallInvite.tsx';
 import { OutageButton } from '../home/OutageButton.tsx';
 import { StateChooser } from '../home/StateChooser.tsx';
 import { StateHistoryLink } from '../home/StateHistoryLink.tsx';
@@ -79,6 +80,7 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
           <OutageButton />
         </div>
         <AssistantNews />
+        <InstallInvite />
         <HomeNotice privacy={privacy} />
       </div>
     </section>

@@ -11,7 +11,7 @@ import { createHttpClient } from './infrastructure/http/httpClient.ts';
 import { ConfigProblem } from './ui/pages/ConfigProblem.tsx';
 import './ui/theme/index.css';
 
-// Cedo: o navegador pode oferecer a instalação antes de a pessoa chegar a "Estou sem luz".
+// Cedo: o navegador pode oferecer a instalação antes de a tela inicial aparecer.
 const installer = createBrowserInstaller(window);
 watchConnection(window);
 

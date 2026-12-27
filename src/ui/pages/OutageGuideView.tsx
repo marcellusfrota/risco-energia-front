@@ -10,7 +10,6 @@ import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import type { TopBarAction } from '../layout/TopBar.tsx';
 import { ChannelButton } from '../outage/ChannelButton.tsx';
-import { InstallInvite } from '../outage/InstallInvite.tsx';
 import { OfflineNote } from '../outage/OfflineNote.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
@@ -52,7 +51,6 @@ export function OutageGuideView({ guide, moveFocus, navigationId }: Props) {
         </ul>
         {app !== null && <Paragraph>{app}</Paragraph>}
       </div>
-      <InstallInvite />
       <div className="grid gap-3">
         <h2 className={HEADING}>Depois de avisar</h2>
         <ol className="grid max-w-[38rem] list-decimal gap-2 pl-6">

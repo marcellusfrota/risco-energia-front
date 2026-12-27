@@ -18,7 +18,7 @@ export function createBrowserInstaller(browser: Window): AppInstaller {
   };
 
   browser.addEventListener('beforeinstallprompt', (event) => {
-    // Sem o convite que o navegador mostra por conta própria: o nosso fica só em "Estou sem luz".
+    // Sem o convite que o navegador mostra por conta própria: o nosso fica só na tela inicial.
     event.preventDefault();
     change(event as InstallOffer);
   });
