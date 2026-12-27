@@ -1,7 +1,8 @@
 // Gera em dist/, depois do build, as páginas estáticas dos estados (estado/<slug>/index.html), das
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
 // (distribuidora/<slug>/index.html), das listagens por estado (distribuidoras/<slug>/index.html) e de
-// quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), o sitemap.xml e a lista das
+// quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
+// (direitos/index.html e mcp/index.html), o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
 //
@@ -12,20 +13,22 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
-import { placePath, statePath } from '../src/domain/rules/addresses.ts';
+import { ASSISTANT_HASH, placePath, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
+import { assistantSummary } from '../src/domain/rules/assistant/staticSummary.ts';
 import { distributorPath, distributorSlug, distributorsPath } from '../src/domain/rules/distributor/addresses.ts';
 import { distributorsTitle } from '../src/domain/rules/distributor/list.ts';
 import { distributorSummary, distributorsSummary } from '../src/domain/rules/distributor/staticSummary.ts';
 import { guideByCode, OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
 import { outagePath } from '../src/domain/rules/outage/links.ts';
 import { outageChoiceSummary, outageGuideSummary } from '../src/domain/rules/outage/staticSummary.ts';
+import { rightsSummary } from '../src/domain/rules/rights/staticSummary.ts';
 import { statePhrases } from '../src/domain/rules/states.ts';
 import { staticSummary } from '../src/domain/rules/staticSummary.ts';
 import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutSheet.ts';
 import { ApiLuzometroGateway } from '../src/infrastructure/api/apiLuzometroGateway.ts';
 import { createHttpClient } from '../src/infrastructure/http/httpClient.ts';
 import { API_URL } from './publish-plan.mjs';
-import { OUTAGE_SECTION, SITE, assertUniquePaths, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
+import { HELP_SECTION, OUTAGE_SECTION, SITE, assertUniquePaths, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
 
 const PARALLEL = 4;
 
@@ -50,7 +53,7 @@ async function mapLimited(items, limit, fn) {
 function writeLlms(dist, places) {
   const path = join(dist, 'llms.txt');
   const text = readFileSync(path, 'utf8');
-  const starts = ['\n## Estados', '\n## Municípios', '\n## Distribuidoras', `\n## ${OUTAGE_SECTION}`].map((heading) => text.indexOf(heading)).filter((i) => i >= 0);
+  const starts = ['\n## Estados', '\n## Municípios', '\n## Distribuidoras', `\n## ${OUTAGE_SECTION}`, `\n## ${HELP_SECTION}`].map((heading) => text.indexOf(heading)).filter((i) => i >= 0);
   const base = (starts.length > 0 ? text.slice(0, Math.min(...starts)) : text).replace(/\s+$/, '\n');
   writeFileSync(path, base + llmsPlaces(places));
 }
@@ -116,7 +119,15 @@ function outagePages(distributors) {
   ];
 }
 
-/** Todas as páginas estáticas, sem gravar nada: as dos estados, das cidades, das distribuidoras e de quem está sem luz. */
+/** As páginas fixas, direitos e conector: o nome no endereço é o do hash e o de `data-pagina`. */
+function helpPages() {
+  const page = (hash, summary) => ({
+    kind: 'help', attribute: 'data-pagina', code: hash.slice(1), name: summary.heading, path: `/${hash.slice(1)}`, summary,
+  });
+  return [page(RIGHTS_HASH, rightsSummary()), page(ASSISTANT_HASH, assistantSummary())];
+}
+
+/** Todas as páginas estáticas, sem gravar nada: estados, cidades, distribuidoras, quem está sem luz e as fixas. */
 export async function collectPages(gateway) {
   const pages = [];
   const distributors = [];
@@ -125,7 +136,7 @@ export async function collectPages(gateway) {
     distributors.push(...own.distributors);
     pages.push(...(await statePages(gateway, ref)), ...own.pages);
   }
-  return [...pages, ...outagePages(distributors)];
+  return [...pages, ...outagePages(distributors), ...helpPages()];
 }
 
 export async function generatePages({ api = API_URL, dist = 'dist', today = new Date() } = {}) {
@@ -153,6 +164,7 @@ export async function generatePages({ api = API_URL, dist = 'dist', today = new 
       .map(entry),
     distributors: canonical.filter((p) => p.kind === 'distributor' || p.kind === 'distributors').map(entry),
     outage: canonical.filter((p) => p.kind === 'outage').map(entry),
+    help: canonical.filter((p) => p.kind === 'help').map(entry),
   });
   return pages.length;
 }

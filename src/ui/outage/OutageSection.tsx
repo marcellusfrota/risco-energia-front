@@ -9,14 +9,18 @@ interface Props {
   /** Título da aba do navegador, sem o nome do site. */
   readonly documentTitle: string;
   readonly barTitle: string;
+  /** Linha curta acima do título. */
+  readonly eyebrow?: string;
   readonly action: TopBarAction;
   readonly moveFocus: boolean;
   readonly navigationId: number;
   readonly children: ReactNode;
 }
 
-/** Moldura das páginas "Estou sem luz": barra, título e o foco nele depois de navegar. Sem publicidade. */
-export function OutageSection({ title, documentTitle, barTitle, action, moveFocus, navigationId, children }: Props) {
+/** Moldura das páginas de apoio (falta de luz, direitos e conector): barra, título e o foco nele depois de navegar. Sem publicidade. */
+export function OutageSection({
+  title, documentTitle, barTitle, eyebrow = 'Falta de luz', action, moveFocus, navigationId, children,
+}: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${documentTitle} · Luzômetro`);
 
@@ -37,7 +41,7 @@ export function OutageSection({ title, documentTitle, barTitle, action, moveFocu
           <div className="mx-auto grid w-full max-w-[46rem] gap-6">
             <p className="flex items-center gap-[0.6rem] text-rot font-bold">
               <Icon name="raio" />
-              <span>Falta de luz</span>
+              <span>{eyebrow}</span>
             </p>
             <h1
               id="titulo-sem-luz"

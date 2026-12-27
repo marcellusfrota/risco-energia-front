@@ -7,15 +7,14 @@ import {
 } from '../../domain/rules/outage/texts.ts';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
-import type { TopBarAction } from '../layout/TopBar.tsx';
+import { GO_HOME } from '../layout/topBarActions.ts';
 import { CityAnswer } from '../outage/CityAnswer.tsx';
 import { GuidesByState } from '../outage/GuidesByState.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
+import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
 import { CityGuideSearch } from './CityGuideSearch.tsx';
 import { useSearchCities } from './useSearchCities.ts';
-
-const HOME: TopBarAction = { href: '#inicio', text: 'Página inicial', icon: 'lampada' };
 
 interface Props {
   readonly moveFocus: boolean;
@@ -39,7 +38,7 @@ export function OutageChoice({ moveFocus, navigationId }: Props) {
       title={OUTAGE_TITLE}
       documentTitle={OUTAGE_PAGE_TITLE}
       barTitle={OUTAGE_TITLE}
-      action={HOME}
+      action={GO_HOME}
       moveFocus={moveFocus}
       navigationId={navigationId}
     >
@@ -47,6 +46,7 @@ export function OutageChoice({ moveFocus, navigationId }: Props) {
       <CityGuideSearch search={search} onPick={pick} />
       {answer === null ? <GuidesByState /> : <CityAnswer answer={answer} />}
       <SafetyNotice />
+      <RightsLink />
       <Note>{OUTAGE_NOTICE}</Note>
       <SourceLinks sources={SAFETY.sources} />
     </OutageSection>

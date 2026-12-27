@@ -39,6 +39,7 @@ describe('tela inicial', () => {
   it('quem está sem luz tem o botão e o link do aviso', async () => {
     renderWithProviders(<HomePage {...props} />);
     expect(await screen.findByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
+    expect(screen.getByRole('link', { name: 'Use o Luzômetro no Claude' })).toHaveAttribute('href', '#mcp');
     const notice = screen.getByRole('complementary', { name: 'Sobre estes números' });
     expect(within(notice).getByRole('link', { name: 'veja como avisar a sua distribuidora' })).toHaveAttribute('href', '#sem-luz');
   });

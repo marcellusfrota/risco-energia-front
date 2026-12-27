@@ -63,7 +63,7 @@ function summaryHtml(summary) {
  * summary } (summary vem de staticSummary, withoutSheetSummary ou dos resumos das distribuidoras e da falta de luz).
  * Sem `canonical`, a canônica é o próprio endereço. `attribute` marca o `<html>` (padrão
  * `data-lugar`; nas distribuidoras, `data-distribuidora` ou `data-distribuidoras`; na falta de luz,
- * `data-sem-luz`, vazio na página de escolha).
+ * `data-sem-luz`, vazio na página de escolha; nas páginas fixas, `data-pagina`).
  */
 export function renderPage(template, page) {
   const url = `${SITE}${page.canonical ?? page.path}`;
@@ -110,15 +110,17 @@ export function assertUniquePaths(pages) {
 
 /** Título da seção de quem está sem luz no llms.txt. */
 export const OUTAGE_SECTION = 'Falta de luz: como avisar a distribuidora';
+/** Título da seção das páginas fixas (direitos e conector) no llms.txt. */
+export const HELP_SECTION = 'Direitos e assistentes';
 
 /**
- * Seções das páginas para o fim do llms.txt: { states, cities, distributors?, outage? }, cada uma uma
+ * Seções das páginas para o fim do llms.txt: { states, cities, distributors?, outage?, help? }, cada uma uma
  * lista de { name, url }. As distribuidoras e as listagens entram em ordem de nome.
  */
-export function llmsPlaces({ states, cities, distributors = [], outage = [] }) {
+export function llmsPlaces({ states, cities, distributors = [], outage = [], help = [] }) {
   const list = (entries) => entries.map(({ name, url }) => `- [${name}](${url})`).join('\n');
   const places = `\n## Estados\n\n${list(states)}\n\n## Municípios\n\n${list(cities)}\n`;
   const sorted = [...distributors].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const section = (title, entries) => (entries.length === 0 ? '' : `\n## ${title}\n\n${list(entries)}\n`);
-  return places + section('Distribuidoras', sorted) + section(OUTAGE_SECTION, outage);
+  return places + section('Distribuidoras', sorted) + section(OUTAGE_SECTION, outage) + section(HELP_SECTION, help);
 }

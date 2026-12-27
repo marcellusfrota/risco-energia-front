@@ -24,7 +24,12 @@ Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja 
 
 - [Luzômetro](https://luzometro.com.br/): busca por município e os números do Ceará e do estado de São Paulo.
 
+## Para assistentes
+
+- Servidor MCP, só leitura e sem login: https://mcp.luzometro.com.br/mcp. Responde sobre a falta de energia numa cidade, a comparação entre cidades, como avisar a distribuidora e os direitos do consumidor.
+
 ## Código aberto
 
 - [API e pipeline de dados](https://github.com/marcellusfrota/risco-energia-api)
 - [Interface](https://github.com/marcellusfrota/risco-energia-front)
+- [Servidor MCP](https://github.com/marcellusfrota/risco-energia-mcp)

@@ -59,7 +59,8 @@ function byKey(a, b) {
 // Páginas estáticas: dist/<pasta>/<slug>/index.html sobe como <pasta>/<slug>, sem extensão. As
 // pastas são as dos lugares (cidade, estado), as das distribuidoras (distribuidora, distribuidoras) e a
 // de quem está sem luz, que também tem a própria página: dist/sem-luz/index.html sobe como sem-luz.
-const STATIC_PAGE = /^((?:cidade|estado|distribuidora|distribuidoras|sem-luz)\/[^/]+|sem-luz)\/index\.html$/;
+// As páginas fixas (direitos e mcp) sobem do mesmo jeito.
+const STATIC_PAGE = /^((?:cidade|estado|distribuidora|distribuidoras|sem-luz)\/[^/]+|sem-luz|direitos|mcp)\/index\.html$/;
 
 /**
  * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios ({ file, key, ... }):

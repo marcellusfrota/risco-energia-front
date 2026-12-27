@@ -1,5 +1,7 @@
 import type { Source } from '../about.ts';
 
+export const RIGHTS_TITLE = 'Seus direitos quando falta luz';
+export const RIGHTS_LEAD = 'O que as regras da ANEEL dizem sobre falta de luz, aparelho queimado, corte e religação.';
 export const RIGHTS_DISCLAIMER = 'Resumo das regras da ANEEL, para informação. Não é parecer jurídico. Vale o texto da norma.';
 
 export const RIGHTS_OTHER =

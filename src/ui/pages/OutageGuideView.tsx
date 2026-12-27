@@ -11,6 +11,7 @@ import { Note, Paragraph } from '../components/text.tsx';
 import type { TopBarAction } from '../layout/TopBar.tsx';
 import { ChannelButton } from '../outage/ChannelButton.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
+import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
 
 const CHANGE_CITY: TopBarAction = { href: outageHash(), text: 'Trocar cidade', icon: 'trocar' };
@@ -59,6 +60,7 @@ export function OutageGuideView({ guide, moveFocus, navigationId }: Props) {
           <p>{appliances.answer}</p>
           {appliances.sources && <SourceLinks sources={appliances.sources} />}
         </AccordionItem>
+        <RightsLink />
       </div>
       <div className="grid gap-3">
         <Note>{`Contatos conferidos em ${formatDate(guide.checkedOn)}.`}</Note>

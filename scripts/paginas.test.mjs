@@ -31,7 +31,7 @@ describe('páginas estáticas: coleta na API', () => {
     const paths = (await collectPages(fakeGateway({ getMunicipality }))).map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
-    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce']));
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp']));
   });
 
   it('a página da distribuidora leva o slug no atributo', async () => {
@@ -49,6 +49,17 @@ describe('páginas estáticas: coleta na API', () => {
     expect(pages.find((p) => p.path === '/sem-luz/enel-ce')).toMatchObject({
       attribute: 'data-sem-luz', code: 'enel-ce', name: 'Sem luz na área da Enel CE',
     });
+  });
+
+  it('junta as páginas de direitos e do conector, com o texto das regras no HTML', async () => {
+    const pages = await collectPages(fakeGateway({ getMunicipality }));
+    const rights = pages.find((p) => p.path === '/direitos');
+    expect(rights).toMatchObject({ kind: 'help', attribute: 'data-pagina', code: 'direitos', name: 'Seus direitos quando falta luz' });
+    expect(rights.summary.paragraphs.join(' ')).toMatch(/Corte por falta de pagamento: .*15 dias.*Fontes: ANEEL.*Conferido em 27\/12\/2026/);
+    const assistant = pages.find((p) => p.path === '/mcp');
+    expect(assistant).toMatchObject({ kind: 'help', attribute: 'data-pagina', code: 'mcp', name: 'Use o Luzômetro no Claude' });
+    expect(assistant.summary.paragraphs.join(' ')).toContain('https://mcp.luzometro.com.br/mcp');
+    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(2);
   });
 
   it('para se a API tiver uma distribuidora sem guia', async () => {

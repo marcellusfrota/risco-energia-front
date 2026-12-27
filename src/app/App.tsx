@@ -2,11 +2,13 @@ import { useEffect, type ReactNode } from 'react';
 import { useTooltip } from '../ui/components/Tooltip.tsx';
 import { Footer } from '../ui/layout/Footer.tsx';
 import { SkipLink } from '../ui/layout/SkipLink.tsx';
+import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
 import { HomePage } from '../ui/pages/HomePage.tsx';
 import { OutagePage } from '../ui/pages/OutagePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
+import { RightsPage } from '../ui/pages/RightsPage.tsx';
 import { useHashRoute, type HashRouteState } from './routing/useHashRoute.ts';
 
 /** A página de cada rota. */
@@ -22,6 +24,10 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <DistributorsPage state={route.state} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'outage':
       return <OutagePage slug={route.slug} moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'rights':
+      return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'assistant':
+      return <AssistantPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'home':
       return (
         <HomePage
@@ -36,7 +42,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`, `#direitos`, `#mcp`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

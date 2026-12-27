@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isSamePage, parseHash, type PageAnchor, type Route } from '../../domain/rules/addresses.ts';
+import { fixedPage, isSamePage, parseHash, type PageAnchor, type Route } from '../../domain/rules/addresses.ts';
 
 export interface HashRouteState {
   readonly route: Route;
@@ -11,13 +11,13 @@ export interface HashRouteState {
 
 /** A página estática em que o site abriu (`<html data-lugar>` e afins); nula na página inicial. */
 function pageAnchor(): PageAnchor | null {
-  const { lugar, distribuidora, distribuidoras, semLuz } = document.documentElement.dataset;
+  const { lugar, distribuidora, distribuidoras, semLuz, pagina } = document.documentElement.dataset;
   if (lugar) return { kind: 'place', code: lugar };
   if (distribuidora) return { kind: 'distributor', slug: distribuidora };
   if (distribuidoras) return { kind: 'distributors', state: distribuidoras };
   // `data-sem-luz=""` é a página de escolha: o valor vazio também conta.
   if (semLuz !== undefined) return { kind: 'outage', slug: semLuz === '' ? null : semLuz };
-  return null;
+  return fixedPage(pagina);
 }
 
 /**

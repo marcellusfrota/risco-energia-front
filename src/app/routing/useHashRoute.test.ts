@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { parseHash, placeHash, placePath } from '../../domain/rules/addresses.ts';
+import { isSamePage, parseHash, placeHash, placePath } from '../../domain/rules/addresses.ts';
 import { slugify } from '../../domain/format/text.ts';
 import { useHashRoute } from './useHashRoute.ts';
 
@@ -54,6 +54,17 @@ describe('endereços da v1', () => {
     expect(parseHash('', { kind: 'outage', slug: null })).toEqual({ kind: 'outage', slug: null });
     expect(parseHash('', { kind: 'outage', slug: 'enel-ce' })).toEqual({ kind: 'outage', slug: 'enel-ce' });
     expect(parseHash('#busca', { kind: 'outage', slug: null })).toEqual({ kind: 'home', focusSearch: true });
+  });
+
+  it.each([
+    ['#direitos', { kind: 'rights' }],
+    ['#mcp', { kind: 'assistant' }],
+  ] as const)('página fixa: %s, também sem # na página estática dela', (hash, route) => {
+    expect(parseHash(hash)).toEqual(route);
+    expect(parseHash('', route)).toEqual(route);
+    expect(parseHash('#busca', route)).toEqual({ kind: 'home', focusSearch: true });
+    expect(isSamePage(route, route)).toBe(true);
+    expect(isSamePage(route, { kind: 'outage', slug: null })).toBe(false);
   });
 
   it('endereço limpo de cada lugar: nome sem acento, minúsculo, com hífens', () => {
