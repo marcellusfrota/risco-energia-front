@@ -1,9 +1,10 @@
 import { chanceParts, formatChance } from '../../domain/format/numbers.ts';
 import { capitalize } from '../../domain/format/text.ts';
-import { type ChanceKind, chanceTexts } from '../../domain/rules/chance.ts';
+import { type ChanceKind, chanceSentence, chanceTexts, cityWideChance } from '../../domain/rules/chance.ts';
 import { chanceNotes } from '../../domain/rules/chanceNotes.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { ChanceMeter } from '../charts/ChanceMeter.tsx';
+import { RichText } from '../components/RichText.tsx';
 import { Screen } from '../components/Screen.tsx';
 import { BigNumber, Note, Paragraph } from '../components/text.tsx';
 import type { SequenceData } from './sequenceData.ts';
@@ -20,13 +21,13 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
   // Notas do teste final (D-053): só no município, pelas distribuidoras que atendem a cidade.
   const notes =
     place.kind === 'state' ? [] : chanceNotes(kind, meta.distributors, place.distributors.map((d) => d.code));
+  const cityWide = isState ? null : cityWideChance(place.circuitCount);
   const shown = chanceParts(value);
   return (
     <Screen id={kind} label={texts.label} icon={week ? 'semana' : 'mes'} title={texts.title}>
       <BigNumber qualifier={shown.qualifier} value={shown.value} />
       <Paragraph>
-        de chance de pelo menos uma interrupção que atinja <strong>100 ou mais consumidores</strong> do mesmo
-        circuito.
+        <RichText segments={chanceSentence(isState ? phrases.of : `de ${place.name}`)} />
       </Paragraph>
       <ChanceMeter value={value} stateValue={stateValue} />
       {stateValue !== null && (
@@ -35,6 +36,7 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
           {`${capitalize(phrases.in)}:`} <strong>{formatChance(stateValue)}</strong>
         </p>
       )}
+      {cityWide !== null && <Note>{cityWide}</Note>}
       <Note>{texts.note}</Note>
       {notes.length > 0 && <Note>{notes.join(' ')}</Note>}
     </Screen>

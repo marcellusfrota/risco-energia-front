@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { causeCategory, causeLead, orderedCauses } from './causes.ts';
-import { chanceTexts } from './chance.ts';
+import { chanceSentence, chanceTexts, cityWideChance } from './chance.ts';
 import { hoursComparison } from './hours.ts';
 import { rankFromEnd } from './position.ts';
 import { privacyText } from './privacy.ts';
@@ -95,6 +95,18 @@ describe('textos da chance', () => {
   it('diz "Este mês" quando o mês começa hoje', () => {
     const today = { ...forecast, monthStart: forecast.today };
     expect(chanceTexts('mes', today, 'Ceará', true, 'do Ceará')).toMatchObject({ label: 'Este mês', title: 'Neste mês, janeiro de 2027' });
+  });
+
+  it('a frase fala do circuito de um consumidor típico, não da cidade inteira', () => {
+    expect(plainText(chanceSentence('de Fortaleza'))).toBe(
+      'de chance de faltar luz para 100 ou mais consumidores em pelo menos um dia, no circuito de um consumidor típico de Fortaleza.',
+    );
+    expect(plainText(chanceSentence('do Ceará'))).toMatch(/no circuito de um consumidor típico do Ceará\.$/);
+  });
+
+  it('com mais de um circuito, avisa que na cidade toda a chance é maior', () => {
+    expect(cityWideChance(2)).toBe('Na cidade toda, a chance de isso acontecer em algum circuito é maior.');
+    expect(cityWideChance(1)).toBeNull();
   });
 });
 

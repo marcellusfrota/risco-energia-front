@@ -91,6 +91,23 @@ describe('chance', () => {
     expect(screen.getByText(/No Ceará:/)).toHaveTextContent('No Ceará: 30%');
   });
 
+  it('município: a frase é a do circuito de um consumidor típico, com o aviso da cidade toda', () => {
+    renderWithProviders(<ChanceScreen kind="semana" data={sequenceData()} />);
+    expect(screen.getByText(/^de chance de faltar luz/)).toHaveTextContent(
+      'de chance de faltar luz para 100 ou mais consumidores em pelo menos um dia, no circuito de um consumidor típico de Fortaleza.',
+    );
+    expect(screen.getByText(/^Na cidade toda/)).toBeInTheDocument();
+  });
+
+  it('cidade de um circuito só e estado não levam o aviso da cidade toda', () => {
+    const { unmount } = renderWithProviders(<ChanceScreen kind="semana" data={sequenceData({ ...fortaleza, circuitCount: 1 })} />);
+    expect(screen.queryByText(/^Na cidade toda/)).toBeNull();
+    unmount();
+    renderWithProviders(<ChanceScreen kind="semana" data={sequenceData(state)} />);
+    expect(screen.getByText(/^de chance de faltar luz/)).toHaveTextContent('no circuito de um consumidor típico do Ceará.');
+    expect(screen.queryByText(/^Na cidade toda/)).toBeNull();
+  });
+
   it('chance que arredondaria para 100% aparece como "mais de 99%", também na comparação', () => {
     const near = { ...fortaleza, chances: { week: 0.4, month: 0.998 } };
     const nearState = { ...state, chances: { week: 0.3, month: 0.997 } };

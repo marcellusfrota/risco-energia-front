@@ -1,3 +1,4 @@
+import { plain, type Segment, strong } from '../format/rich.ts';
 import type { ForecastCalendar } from '../models/meta.ts';
 
 export type ChanceKind = 'semana' | 'mes';
@@ -28,4 +29,23 @@ export function chanceTexts(
       : `${currentMonth ? 'Neste mês' : 'No próximo mês'}, ${forecast.monthLabel}`,
     note: `${average} Estimativa de ${forecast.todayLabel}.`,
   };
+}
+
+/**
+ * O que o número quer dizer. Ele é a média dos circuitos ponderada pelos consumidores (D-018), por
+ * isso a frase fala do circuito de um consumidor típico. `placeOf`: "de Fortaleza", "do Ceará".
+ */
+export function chanceSentence(placeOf: string): readonly Segment[] {
+  return [
+    plain('de chance de faltar luz para '),
+    strong('100 ou mais consumidores'),
+    plain(` em pelo menos um dia, no circuito de um consumidor típico ${placeOf}.`),
+  ];
+}
+
+/** Aviso para a cidade com mais de um circuito; com um só, a chance da cidade é a mesma. */
+export function cityWideChance(circuitCount: number): string | null {
+  return circuitCount > 1
+    ? 'Na cidade toda, a chance de isso acontecer em algum circuito é maior.'
+    : null;
 }
