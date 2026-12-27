@@ -33,6 +33,13 @@ describe('envio do front ao S3', () => {
     expect(keys).toEqual(['assets/index-Ab12.js', 'assets/index-Cd34.css', 'favicon.svg', 'index.html']);
   });
 
+  it('o sw.js sobe depois do index.html: a cópia nova só é pedida com tudo no ar', () => {
+    const uploads = planUploads(['sw.js', 'index.html', 'site.webmanifest', 'assets/index-Ab12.js']);
+    expect(uploads.map((upload) => upload.key)).toEqual(['assets/index-Ab12.js', 'site.webmanifest', 'index.html', 'sw.js']);
+    expect(uploads.at(-1)).toMatchObject({ contentType: 'text/javascript; charset=utf-8', cacheControl: 'public, max-age=60' });
+    expect(batchUploads(uploads).at(-1).items.map((item) => item.key)).toEqual(['sw.js']);
+  });
+
   it('guarda os assets por um ano e o resto por um minuto', () => {
     const [asset, page] = planUploads(['assets/index-Ab12.js', 'index.html']);
     expect(asset.cacheControl).toBe('public, max-age=31536000, immutable');

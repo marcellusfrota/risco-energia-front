@@ -46,9 +46,12 @@ function extensionOf(key) {
   return dot > 0 ? name.slice(dot).toLowerCase() : '';
 }
 
+/** Arquivos que só sobem depois de todo o resto: a página nova e, com ela no ar, a cópia para uso sem internet. */
+const LAST = ['index.html', 'sw.js'];
+
 function uploadOrder(key) {
   if (key.startsWith('assets/')) return 0;
-  return key === 'index.html' ? 2 : 1;
+  return LAST.includes(key) ? 2 + LAST.indexOf(key) : 1;
 }
 
 function byKey(a, b) {
@@ -65,7 +68,7 @@ const STATIC_PAGE = /^((?:cidade|estado|distribuidora|distribuidoras|sem-luz)\/[
 /**
  * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios ({ file, key, ... }):
  * primeiro os assets (nomes com hash, cache de um ano), depois os demais e, por último, o
- * index.html (cache curto).
+ * index.html e o sw.js (cache curto).
  */
 export function planUploads(files) {
   return files

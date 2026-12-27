@@ -1,17 +1,20 @@
 // Publica o front no bucket do S3: build apontando para a API de produção e envio em lotes, cada
 // um com o tipo e o Cache-Control certos. Os assets (nomes com hash) vão primeiro e o
-// index.html por último, para a página nova nunca pedir um arquivo que ainda não chegou. Depois
-// do build, gera as páginas estáticas dos lugares, o sitemap.xml e a lista do llms.txt (paginas.mjs).
+// index.html e o sw.js por último, para a página nova nunca pedir um arquivo que ainda não chegou. Depois
+// do build, grava a cópia para uso sem internet (offline.mjs) e gera as páginas estáticas dos lugares,
+// o sitemap.xml e a lista do llms.txt (paginas.mjs).
 // Com --limpar, depois do envio, apaga de assets/ o que saiu do build e tem 7 dias ou mais
 // (staleAssets); abas abertas com um index.html mais novo que isso continuam achando os assets.
+// Com --desligar-offline, publica o botão de emergência: os aparelhos apagam a cópia do site.
 //
-// Uso, na pasta front/:  npm run publicar -- --bucket <bucket do front> [--limpar]
+// Uso, na pasta front/:  npm run publicar -- --bucket <bucket do front> [--limpar] [--desligar-offline]
 // A AWS CLI usa a sessão do `aws login`. Se ela não estiver no PATH, aponte AWS_CLI para ela.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
 import { RIGHT_TOPICS } from '../src/domain/rules/rights/topics.ts';
+import { writeWorker } from './offline.mjs';
 import { generatePages } from './paginas.mjs';
 import { API_URL, batchUploads, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
 import { sendBatch, stageBatch } from './send-batch.mjs';
@@ -104,6 +107,7 @@ const warning = reviewWarning([...OUTAGE_GUIDES, ...RIGHT_TOPICS.map((topic) => 
 if (warning !== null) console.warn(warning);
 build();
 checkBuild();
+writeWorker(DIST, { off: args.includes('--desligar-offline') });
 console.log(`${await generatePages({ api: API_URL, dist: DIST })} páginas estáticas geradas.`);
 const uploads = planUploads(listFiles());
 uploadAll(bucket, uploads);
