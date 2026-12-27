@@ -149,7 +149,15 @@ export const ICON_SHAPES = {
       <path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z" />
     </>
   ),
-  /** Marca de escolhido (seletor de estado). */
+  /** Copiar: duas folhas sobrepostas. */
+  copiar: (
+    <>
+      <Accent d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" />
+      <path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" />
+      <path d="M4.5 16A1.5 1.5 0 0 1 3 14.5V5a2 2 0 0 1 2-2h9.5A1.5 1.5 0 0 1 16 4.5" />
+    </>
+  ),
+  /** Marca de escolhido (seletor de estado) e de copiado. */
   marcado: (
     <>
       <circle cx="12" cy="12" r="9" className="fill-sun" stroke="none" opacity={0.55} />

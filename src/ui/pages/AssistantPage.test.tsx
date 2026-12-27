@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { ASSISTANT_EXAMPLES, ASSISTANT_PRIVACY, ASSISTANT_STEPS, MCP_URL } from '../../domain/rules/assistant/texts.ts';
 import { renderWithProviders } from '../../test/render.tsx';
@@ -41,6 +42,24 @@ describe('Use o Luzômetro no Claude', () => {
     expect(ASSISTANT_PRIVACY).toMatch(/não guarda as perguntas nem quem perguntou/);
     expect(ASSISTANT_PRIVACY).not.toMatch(/Cloudflare|hospeda/i);
     expect(ASSISTANT_PRIVACY).toMatch(/Não envie endereço, CPF nem número da conta de luz/);
+  });
+
+  it('o botão de copiar põe o endereço na área de transferência e avisa', async () => {
+    const user = userEvent.setup();
+    open('#mcp');
+    await user.click(screen.getByRole('button', { name: 'Copiar o endereço' }));
+    expect(await navigator.clipboard.readText()).toBe(MCP_URL);
+    expect(within(screen.getByRole('main')).getByText('Endereço copiado. Agora é só colar no Claude.')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Endereço copiado.');
+  });
+
+  it('se o navegador recusar a cópia, a página diz como copiar à mão', async () => {
+    const user = userEvent.setup();
+    open('#mcp');
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('NotAllowedError'));
+    await user.click(screen.getByRole('button', { name: 'Copiar o endereço' }));
+    expect(within(screen.getByRole('main')).getByText('Não deu para copiar. Selecione o endereço e copie à mão.')).toBeVisible();
+    expect(screen.queryByText(/Endereço copiado/)).not.toBeInTheDocument();
   });
 
   it('na página estática, o endereço sem # abre a página', () => {

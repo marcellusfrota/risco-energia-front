@@ -1,8 +1,9 @@
 import {
   ASSISTANT_CONTACT, ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_STEPS,
-  ASSISTANT_TITLE, MCP_URL,
+  ASSISTANT_TITLE, MCP_COPY, MCP_URL,
 } from '../../domain/rules/assistant/texts.ts';
 import { INDEPENDENCE } from '../../domain/rules/independence.ts';
+import { CopyField } from '../components/CopyField.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
@@ -29,10 +30,7 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
       <Paragraph>{ASSISTANT_LEAD}</Paragraph>
       <div className="grid gap-3">
         <h2 id="titulo-conectar" className={HEADING}>Como conectar</h2>
-        {/* `select-all`: um toque seleciona o endereço inteiro, para copiar. */}
-        <p className="rounded-card bg-white-soft px-5 py-4">
-          <code className="text-note font-bold break-all select-all">{MCP_URL}</code>
-        </p>
+        <CopyField value={MCP_URL} texts={MCP_COPY} />
         <ol aria-labelledby="titulo-conectar" className="grid max-w-[38rem] list-decimal gap-2 pl-6">
           {ASSISTANT_STEPS.map((step) => (
             <li key={step}>{step}</li>

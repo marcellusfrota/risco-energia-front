@@ -3,6 +3,12 @@ import type { Source } from '../about.ts';
 /** Endereço do servidor MCP (D-070), para colar no assistente. */
 export const MCP_URL = 'https://mcp.luzometro.com.br/mcp';
 
+export const MCP_COPY = {
+  button: 'Copiar o endereço',
+  done: 'Endereço copiado. Agora é só colar no Claude.',
+  failed: 'Não deu para copiar. Selecione o endereço e copie à mão.',
+} as const;
+
 export const ASSISTANT_TITLE = 'Use o Luzômetro no Claude';
 /** Faixa de novidade da tela inicial, abaixo dos botões. O logotipo do Claude só com autorização da Anthropic: aqui vai só o nome. */
 export const ASSISTANT_NEWS = {
