@@ -47,6 +47,7 @@ As dependências só apontam para dentro: o domínio não conhece React nem `fet
 - **Gráficos em SVG**, sem biblioteca de gráficos, cada um com uma tabela ou um texto equivalente.
 - **Tom sóbrio:** os riscos aparecem como estimativas, sem alarme.
 - **Páginas estáticas por lugar** (`estado/<slug>/` e `cidade/<slug>/`, com e sem ficha), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos.
+- **Instalável, com os contatos de emergência sem internet:** o navegador guarda uma cópia pequena do site (`scripts/offline/worker.js`), que só entra em uso quando a rede falha. Com ela abrem os contatos das distribuidoras e os direitos de quem ficou sem luz. Os números das cidades vêm sempre da API.
 - **Aba Produtos:** publicidade marcada como tal, com links `rel="sponsored"`. Ela não depende da cidade nem dos números de risco.
 
 ## Uso local
@@ -70,7 +71,10 @@ Para ver dados de verdade, suba a API localmente (instruções no repositório d
 `npm run publicar` faz o build com o endereço da API de produção e confere que o build não traz outro endereço. Depois gera as páginas estáticas e envia os arquivos, em lotes por tipo e cache, para um bucket S3 servido pelo CloudFront, nesta ordem:
 1. os arquivos com hash no nome, com cache longo e imutável;
 2. o resto, com cache curto;
-3. o `index.html`, por último.
+3. o `index.html`;
+4. o `sw.js`, que guarda a cópia do site no aparelho, por último: assim a cópia nova só começa com tudo no ar.
+
+O `sw.js` é gravado depois do build por `scripts/offline.mjs`, com a lista de arquivos e um nome que muda com o conteúdo deles. Se ele der problema, `npm run publicar -- --bucket <bucket> --desligar-offline` publica no lugar um arquivo que apaga as cópias e desliga o uso sem internet. Para ver a cópia funcionando no computador: `npm run build`, `node scripts/offline.mjs --dist dist` e `npx vite preview`.
 
 ## Licença
 
