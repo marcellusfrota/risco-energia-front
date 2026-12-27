@@ -2,7 +2,8 @@
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
 // (distribuidora/<slug>/index.html), das listagens por estado (distribuidoras/<slug>/index.html) e de
 // quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
-// (direitos/index.html e mcp/index.html), o sitemap.xml e a lista das
+// (direitos/index.html e mcp/index.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
+// o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
 //
@@ -14,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
 import { ASSISTANT_HASH, placePath, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
+import { buildAssistantData } from '../src/domain/rules/assistant/data.ts';
 import { assistantSummary } from '../src/domain/rules/assistant/staticSummary.ts';
 import { distributorPath, distributorSlug, distributorsPath } from '../src/domain/rules/distributor/addresses.ts';
 import { distributorsTitle } from '../src/domain/rules/distributor/list.ts';
@@ -34,6 +36,8 @@ const PARALLEL = 4;
 
 /** Endereço já publicado de um estado: continua no ar, com a canônica no endereço novo. */
 const LEGACY_STATE_PATHS = { ce: '/cidade/ceara' };
+
+const isoDay = (date) => date.toISOString().slice(0, 10);
 
 /** Como Promise.all, mas com no máximo `limit` chamadas à API ao mesmo tempo. */
 async function mapLimited(items, limit, fn) {
@@ -58,7 +62,7 @@ function writeLlms(dist, places) {
   writeFileSync(path, base + llmsPlaces(places));
 }
 
-/** As páginas de um estado: a dele (e a do endereço antigo), as das cidades com ficha e as das sem ficha. */
+/** As páginas de um estado: a dele (e a do endereço antigo), as das cidades com ficha e as das sem ficha. Devolve também os dados lidos. */
 async function statePages(gateway, ref) {
   const [meta, state, cities] = await Promise.all([
     gateway.getMeta(ref.code),
@@ -69,7 +73,7 @@ async function statePages(gateway, ref) {
   const label = (name) => `${name} (${meta.state.abbreviation})`;
   const own = { kind: 'state', code: ref.code, name: statePhrases(meta.state).label, path: statePath(ref.name), summary: staticSummary(state, meta) };
   const legacy = LEGACY_STATE_PATHS[ref.code];
-  return [
+  const pages = [
     own,
     ...(legacy ? [{ ...own, kind: 'legacy', path: legacy, canonical: own.path }] : []),
     ...municipalities.map((m) => ({
@@ -79,6 +83,7 @@ async function statePages(gateway, ref) {
       kind: 'city', code: c.code, name: label(c.name), path: placePath(c.name), summary: withoutSheetSummary(c, meta),
     })),
   ];
+  return { pages, meta, cities };
 }
 
 /** As distribuidoras de um estado e as páginas delas: a listagem e a de cada uma. */
@@ -127,22 +132,31 @@ function helpPages() {
   return [page(RIGHTS_HASH, rightsSummary()), page(ASSISTANT_HASH, assistantSummary())];
 }
 
-/** Todas as páginas estáticas, sem gravar nada: estados, cidades, distribuidoras, quem está sem luz e as fixas. */
-export async function collectPages(gateway) {
+/**
+ * Tudo o que a geração grava, sem gravar nada: as páginas (estados, cidades, distribuidoras, quem está
+ * sem luz e as fixas) e o arquivo para assistentes, feito com os mesmos dados.
+ */
+export async function collectSite(gateway, today = new Date()) {
   const pages = [];
+  const states = [];
   const distributors = [];
   for (const ref of await gateway.listStates()) {
     const own = await distributorPages(gateway, ref);
     distributors.push(...own.distributors);
-    pages.push(...(await statePages(gateway, ref)), ...own.pages);
+    const { pages: places, meta, cities } = await statePages(gateway, ref);
+    pages.push(...places, ...own.pages);
+    states.push({ meta, cities });
   }
-  return [...pages, ...outagePages(distributors), ...helpPages()];
+  return {
+    pages: [...pages, ...outagePages(distributors), ...helpPages()],
+    assistant: buildAssistantData({ states, site: SITE, generatedOn: isoDay(today) }),
+  };
 }
 
 export async function generatePages({ api = API_URL, dist = 'dist', today = new Date() } = {}) {
   const gateway = new ApiLuzometroGateway(createHttpClient({ baseUrl: api, timeoutMs: 20_000 }), api);
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
-  const pages = await collectPages(gateway);
+  const { pages, assistant } = await collectSite(gateway, today);
   assertUniquePaths(pages);
   for (const page of pages) {
     const dir = join(dist, ...page.path.slice(1).split('/'));
@@ -154,8 +168,10 @@ export async function generatePages({ api = API_URL, dist = 'dist', today = new 
   const entry = (p) => ({ name: p.name, url: `${SITE}${p.path}` });
   writeFileSync(
     join(dist, 'sitemap.xml'),
-    sitemapXml([`${SITE}/`, ...canonical.map((p) => `${SITE}${p.path}`)], today.toISOString().slice(0, 10)),
+    sitemapXml([`${SITE}/`, ...canonical.map((p) => `${SITE}${p.path}`)], isoDay(today)),
   );
+  mkdirSync(join(dist, 'dados'), { recursive: true });
+  writeFileSync(join(dist, 'dados', 'assistentes.json'), JSON.stringify(assistant));
   writeLlms(dist, {
     states: canonical.filter((p) => p.kind === 'state').map(entry),
     cities: canonical

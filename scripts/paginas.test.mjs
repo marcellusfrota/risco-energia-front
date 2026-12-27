@@ -3,7 +3,7 @@ import { NotFoundError } from '../src/application/errors.ts';
 import { fakeGateway } from '../src/test/fakeGateway.ts';
 import { ceCities, fortaleza } from '../src/test/fixtures.ts';
 import { spCities } from '../src/test/fixtures-sp.ts';
-import { collectPages } from './paginas.mjs';
+import { collectSite } from './paginas.mjs';
 import { planUploads } from './publish-plan.mjs';
 
 // A porta falsa só tem a ficha de três cidades; aqui, toda cidade das listas ganha uma ficha
@@ -13,7 +13,7 @@ const getMunicipality = vi.fn((code) => Promise.resolve({ ...fortaleza, code, na
 
 describe('páginas estáticas: coleta na API', () => {
   it('junta as páginas das distribuidoras e das listagens', async () => {
-    const pages = await collectPages(fakeGateway({ getMunicipality }));
+    const { pages } = await collectSite(fakeGateway({ getMunicipality }));
     const paths = pages.map((p) => p.path);
     expect(paths).toEqual(expect.arrayContaining([
       '/distribuidora/enel-ce',
@@ -28,14 +28,14 @@ describe('páginas estáticas: coleta na API', () => {
   });
 
   it('toda página sobe com o próprio endereço como chave, sem extensão', async () => {
-    const paths = (await collectPages(fakeGateway({ getMunicipality }))).map((p) => p.path.slice(1));
+    const paths = (await collectSite(fakeGateway({ getMunicipality }))).pages.map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
     expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp']));
   });
 
   it('a página da distribuidora leva o slug no atributo', async () => {
-    const pages = await collectPages(fakeGateway({ getMunicipality }));
+    const { pages } = await collectSite(fakeGateway({ getMunicipality }));
     const enel = pages.find((p) => p.path === '/distribuidora/enel-ce');
     expect(enel).toMatchObject({ kind: 'distributor', attribute: 'data-distribuidora', code: 'enel-ce', name: 'Enel CE' });
     expect(pages.find((p) => p.path === '/distribuidoras/sao-paulo')).toMatchObject({ kind: 'distributors', attribute: 'data-distribuidoras', code: 'sp' });
@@ -43,7 +43,7 @@ describe('páginas estáticas: coleta na API', () => {
   });
 
   it('junta a escolha e o guia de cada distribuidora para quem está sem luz', async () => {
-    const pages = (await collectPages(fakeGateway({ getMunicipality }))).filter((p) => p.kind === 'outage');
+    const pages = (await collectSite(fakeGateway({ getMunicipality }))).pages.filter((p) => p.kind === 'outage');
     expect(pages).toHaveLength(9);
     expect(pages[0]).toMatchObject({ attribute: 'data-sem-luz', code: '', path: '/sem-luz', name: 'Estou sem luz' });
     expect(pages.find((p) => p.path === '/sem-luz/enel-ce')).toMatchObject({
@@ -52,7 +52,7 @@ describe('páginas estáticas: coleta na API', () => {
   });
 
   it('junta as páginas de direitos e do conector, com o texto das regras no HTML', async () => {
-    const pages = await collectPages(fakeGateway({ getMunicipality }));
+    const { pages } = await collectSite(fakeGateway({ getMunicipality }));
     const rights = pages.find((p) => p.path === '/direitos');
     expect(rights).toMatchObject({ kind: 'help', attribute: 'data-pagina', code: 'direitos', name: 'Seus direitos quando falta luz' });
     expect(rights.summary.paragraphs.join(' ')).toMatch(/Corte por falta de pagamento: .*15 dias.*Fontes: ANEEL.*Conferido em 27\/12\/2026/);
@@ -62,17 +62,27 @@ describe('páginas estáticas: coleta na API', () => {
     expect(pages.filter((p) => p.kind === 'help')).toHaveLength(2);
   });
 
+  it('o arquivo para assistentes sai dos mesmos dados, sem pedir nada a mais à API', async () => {
+    const gateway = fakeGateway({ getMunicipality });
+    const { assistant } = await collectSite(gateway, new Date('2026-12-27T12:00:00Z'));
+    expect(assistant).toMatchObject({ schema: 1, generatedOn: '2026-12-27', site: 'https://luzometro.com.br' });
+    expect(assistant.states.map((s) => s.code)).toEqual(['ce', 'sp']);
+    expect(gateway.getMeta).toHaveBeenCalledTimes(2);
+    expect(gateway.listMunicipalities).toHaveBeenCalledTimes(2);
+    expect(planUploads(['dados/assistentes.json'])[0]).toMatchObject({ key: 'dados/assistentes.json', contentType: 'application/json' });
+  });
+
   it('para se a API tiver uma distribuidora sem guia', async () => {
     const listDistributors = vi.fn(async (uf) => {
       const list = await fakeGateway().listDistributors(uf);
       return { ...list, items: list.items.map((item) => ({ ...item, code: 'nova_sp', name: 'Nova SP' })) };
     });
     const getDistributor = vi.fn((uf) => fakeGateway().getDistributor(uf, uf === 'ce' ? 'enel_ce' : 'enel_sp'));
-    await expect(collectPages(fakeGateway({ getMunicipality, listDistributors, getDistributor }))).rejects.toThrow(/guia de falta de luz de Nova SP/);
+    await expect(collectSite(fakeGateway({ getMunicipality, listDistributors, getDistributor }))).rejects.toThrow(/guia de falta de luz de Nova SP/);
   });
 
   it('para sem gravar nada se um estado não tiver as páginas', async () => {
     const listDistributors = vi.fn((uf) => (uf === 'sp' ? Promise.reject(new NotFoundError('sem páginas')) : fakeGateway().listDistributors(uf)));
-    await expect(collectPages(fakeGateway({ getMunicipality, listDistributors }))).rejects.toThrow(/A API não tem as páginas das distribuidoras de São Paulo/);
+    await expect(collectSite(fakeGateway({ getMunicipality, listDistributors }))).rejects.toThrow(/A API não tem as páginas das distribuidoras de São Paulo/);
   });
 });
