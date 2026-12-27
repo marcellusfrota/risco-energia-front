@@ -39,9 +39,19 @@ describe('tela inicial', () => {
   it('quem está sem luz tem o botão e o link do aviso', async () => {
     renderWithProviders(<HomePage {...props} />);
     expect(await screen.findByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
-    expect(screen.getByRole('link', { name: 'Use o Luzômetro no Claude' })).toHaveAttribute('href', '#mcp');
     const notice = screen.getByRole('complementary', { name: 'Sobre estes números' });
     expect(within(notice).getByRole('link', { name: 'veja como avisar a sua distribuidora' })).toHaveAttribute('href', '#sem-luz');
+  });
+
+  it('a novidade do Claude vem logo depois dos botões e antes do aviso de estimativas', async () => {
+    renderWithProviders(<HomePage {...props} />);
+    const news = await screen.findByRole('link', { name: /^Novidade Pergunte ao Claude sobre a energia da sua cidade/ });
+    expect(news).toHaveAttribute('href', '#mcp');
+    expect(news).toHaveTextContent('Tire dúvidas sobre falta de luz, contatos da distribuidora e direitos.');
+    const button = screen.getByRole('link', { name: 'Estou sem luz' });
+    const notice = screen.getByRole('complementary', { name: 'Sobre estes números' });
+    expect(button.compareDocumentPosition(news) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(news.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('escolher São Paulo leva o botão do histórico ao estado de São Paulo', async () => {

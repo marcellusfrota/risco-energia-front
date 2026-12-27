@@ -4,6 +4,12 @@ import type { Source } from '../about.ts';
 export const MCP_URL = 'https://mcp.luzometro.com.br/mcp';
 
 export const ASSISTANT_TITLE = 'Use o Luzômetro no Claude';
+/** Faixa de novidade da tela inicial, abaixo dos botões. O logotipo do Claude só com autorização da Anthropic: aqui vai só o nome. */
+export const ASSISTANT_NEWS = {
+  tag: 'Novidade',
+  title: 'Pergunte ao Claude sobre a energia da sua cidade',
+  detail: 'Tire dúvidas sobre falta de luz, contatos da distribuidora e direitos.',
+} as const;
 export const ASSISTANT_LEAD =
   'Conecte uma vez e pergunte em português. O Claude responde com os números, os contatos e as regras do Luzômetro, com fonte.';
 

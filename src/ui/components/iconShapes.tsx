@@ -18,6 +18,14 @@ export const ICON_SHAPES = {
       <path d="M13 2 4 14h7l-1 8 10-13h-7z" />
     </>
   ),
+  /** Conversa com um assistente: balão com o raio da casa. */
+  assistente: (
+    <>
+      <Accent d="M12.9 6.8 8.9 11.6h3l-.8 3.6 4-4.8h-3z" />
+      <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6.5L8 21.5V18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+      <path d="M12.9 6.8 8.9 11.6h3l-.8 3.6 4-4.8h-3z" />
+    </>
+  ),
   pino: (
     <>
       <circle cx="12" cy="10" r="5" className="fill-sun" stroke="none" opacity={0.55} />

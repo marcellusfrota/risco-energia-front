@@ -6,7 +6,7 @@ import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { privacyText } from '../../domain/rules/privacy.ts';
 import { Icon } from '../components/Icon.tsx';
-import { AssistantLink } from '../home/AssistantLink.tsx';
+import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { HomeNotice } from '../home/HomeNotice.tsx';
 import { OutageButton } from '../home/OutageButton.tsx';
@@ -77,8 +77,8 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         <div className="flex flex-wrap gap-3">
           <StateHistoryLink choice={chosen} />
           <OutageButton />
-          <AssistantLink />
         </div>
+        <AssistantNews />
         <HomeNotice privacy={privacy} />
       </div>
     </section>
