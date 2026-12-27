@@ -1,5 +1,4 @@
 import { type RefObject, type SubmitEvent, useMemo, useState } from 'react';
-import { placeHash } from '../../domain/rules/addresses.ts';
 import { citiesIn, findCity, type SearchCity } from '../../domain/rules/citySearch.ts';
 import { Icon } from '../components/Icon.tsx';
 import { CitySuggestions, optionId } from './CitySuggestions.tsx';
@@ -10,23 +9,28 @@ const NOT_FOUND = 'Não achamos essa cidade. Escolha um nome da lista.';
 const LIST_ID = 'lista-cidades';
 
 interface Props {
+  readonly label: string;
   /** Cidades de todos os estados com dados, já em ordem alfabética. */
   readonly cities: readonly SearchCity[];
-  /** Estado marcado no seletor: a lista sugere só as cidades dele, e ele decide entre cidades de mesmo nome. */
-  readonly preferredState: string;
+  /**
+   * Estado marcado no seletor: a lista sugere só as cidades dele, e ele decide entre cidades de mesmo
+   * nome. Nulo quando não há seletor: a lista sugere todas.
+   */
+  readonly preferredState: string | null;
   readonly initialError: string | null;
   readonly inputRef: RefObject<HTMLInputElement | null>;
+  readonly onPick: (city: SearchCity) => void;
 }
 
-const openCity = (city: SearchCity) => {
-  window.location.hash = placeHash(city.code);
-};
-
 /** Busca da cidade pelo nome, com ou sem acento, com sugestões das cidades do estado marcado. */
-export function CitySearch({ cities, preferredState, initialError, inputRef }: Props) {
+export function CitySearch({ label, cities, preferredState, initialError, inputRef, onPick }: Props) {
   const [error, setError] = useState(initialError);
   const options = useMemo(() => citiesIn(cities, preferredState), [cities, preferredState]);
-  const combo = useCityCombobox(options, openCity);
+  const pick = (city: SearchCity) => {
+    setError(null);
+    onPick(city);
+  };
+  const combo = useCityCombobox(options, pick);
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,13 +40,13 @@ export function CitySearch({ cities, preferredState, initialError, inputRef }: P
       inputRef.current?.focus();
       return;
     }
-    openCity(found);
+    pick(found);
   };
 
   return (
     <form role="search" action="#" onSubmit={onSubmit}>
       <label htmlFor="campo-cidade" className="mb-2 block text-rot font-bold">
-        Escolha sua cidade ou veja o histórico do estado
+        {label}
       </label>
       <div className="relative">
         <div className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-white py-[0.35rem] pr-[0.35rem] pl-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-data">

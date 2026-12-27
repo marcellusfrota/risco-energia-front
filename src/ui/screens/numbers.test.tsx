@@ -58,6 +58,14 @@ describe('link das distribuidoras', () => {
     renderWithProviders(<HoursScreen data={sequenceData()} />);
     expect(screen.queryByRole('link', { name: /distribuidora/ })).not.toBeInTheDocument();
   });
+
+  it('a cidade ganha o caminho de quem está sem luz; o estado, não', () => {
+    const { unmount } = renderWithProviders(<HoursScreen data={sequenceData()} />);
+    expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
+    unmount();
+    renderWithProviders(<HoursScreen data={sequenceData(state)} />);
+    expect(screen.queryByRole('link', { name: /Está sem luz/ })).not.toBeInTheDocument();
+  });
 });
 
 describe('posição', () => {

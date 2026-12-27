@@ -32,6 +32,8 @@ export interface MunicipalitySummary {
   readonly hours: number | null;
   readonly position: number;
   readonly chances: Chances;
+  /** Códigos das distribuidoras que atendem a cidade. */
+  readonly distributors: readonly string[];
 }
 
 /** Cidades de um estado: as com ficha (busca, régua, tabela, mapa) e as sem ficha, com o motivo. */

@@ -115,6 +115,7 @@ describe('tabela das cidades (estado)', () => {
       hours: i + 1,
       position: 12 - i,
       chances: { week: 0.1, month: 0.2 },
+      distributors: ['enel_ce'],
     }));
     renderWithProviders(<CitiesScreen state={meta.state} municipalities={many} withoutSheet={[]} />);
     expect(firstColumn()).toHaveLength(10);

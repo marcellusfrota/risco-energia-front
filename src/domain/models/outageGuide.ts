@@ -21,7 +21,7 @@ export interface OutageGuide {
   /** Sigla do estado em minúsculas. */
   readonly state: string;
   readonly channels: readonly OutageChannel[];
-  /** Caminho no aplicativo, quando a distribuidora o descreve. */
+  /** Caminho no aplicativo, quando a distribuidora o descreve; completa a frase "No aplicativo da Enel CE, …". */
   readonly app?: string;
   /** Telefone e horário da ouvidoria; nulo sem número conferido. */
   readonly ombudsman: { readonly phone: string; readonly hours: string } | null;

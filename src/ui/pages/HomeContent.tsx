@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { Showcase } from '../../domain/models/showcase.ts';
 import { chosenState, stateChoices } from '../../domain/models/stateChoice.ts';
 import type { StateSummary } from '../../domain/models/states.ts';
+import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { privacyText } from '../../domain/rules/privacy.ts';
 import { Icon } from '../components/Icon.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { HomeNotice } from '../home/HomeNotice.tsx';
+import { OutageButton } from '../home/OutageButton.tsx';
 import { StateChooser } from '../home/StateChooser.tsx';
 import { StateHistoryLink } from '../home/StateHistoryLink.tsx';
 import type { HomePageProps } from './HomePage.tsx';
@@ -17,6 +19,10 @@ interface Props extends HomePageProps {
   readonly cities: readonly SearchCity[];
   readonly showcase: Showcase;
 }
+
+const openCity = (city: SearchCity) => {
+  window.location.hash = placeHash(city.code);
+};
 
 export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId, ...data }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
@@ -60,12 +66,17 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         <StateChooser choices={choices} value={chosen.code} onChange={setPicked} />
         <CitySearch
           key={navigationId}
+          label="Escolha sua cidade ou veja o histórico do estado"
           cities={data.cities}
           preferredState={chosen.code}
           initialError={errorMessage}
           inputRef={searchRef}
+          onPick={openCity}
         />
-        <StateHistoryLink choice={chosen} />
+        <div className="flex flex-wrap gap-3">
+          <StateHistoryLink choice={chosen} />
+          <OutageButton />
+        </div>
         <HomeNotice privacy={privacy} />
       </div>
     </section>

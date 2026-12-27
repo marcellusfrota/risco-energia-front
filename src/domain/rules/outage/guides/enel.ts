@@ -5,7 +5,7 @@ const PLANS =
   'https://www.enel.com.br/content/dam/enel-br/megamenu/' +
   'diretrizes-para-gerenciamento-de-emerg%C3%AAncia-e-crise-no-sistema-el%C3%A9trico/2026/';
 const WHATSAPP = '(21) 99601-9608';
-const APP = 'Entre na sua conta, abra Serviços e escolha Informar falta de energia.';
+const APP = 'entre na sua conta, abra Serviços e escolha Informar falta de energia.';
 const OMBUDSMAN = { label: 'Enel, ouvidoria', url: 'https://www.enel.com.br/pt-saopaulo/atendimento/ouvidoria.html' };
 
 export const ENEL_CE: OutageGuide = {

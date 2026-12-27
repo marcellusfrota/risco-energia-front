@@ -5,11 +5,13 @@ import { placeHash } from '../../domain/rules/addresses.ts';
 import { distributorLine } from '../../domain/rules/distributors.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { reasonText } from '../../domain/rules/withoutSheet.ts';
+import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
+import { OutageLinks } from '../outage/OutageLinks.tsx';
 
 interface Props {
   readonly meta: Meta;
@@ -17,10 +19,6 @@ interface Props {
   readonly moveFocus: boolean;
   readonly navigationId: number;
 }
-
-const BUTTON =
-  'inline-flex min-h-[3.25rem] items-center gap-[0.6rem] rounded-[0.9rem] border-2 border-data bg-white px-6 ' +
-  'font-bold text-data no-underline hover:bg-data hover:text-white';
 
 /** Cidade sem ficha própria: por quê, quem distribui a energia e o caminho para a ficha do estado. */
 export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props) {
@@ -59,10 +57,11 @@ export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props)
             </h1>
             {line !== null && <Note>{line}</Note>}
             <Paragraph>{reasonText(city.reason, city.name, phrases.of, meta.forecast.dataUntil)}</Paragraph>
-            <a href={placeHash(meta.state.code)} className={BUTTON}>
+            <a href={placeHash(meta.state.code)} className={OUTLINE_BUTTON}>
               {`Ver a ficha ${phrases.of}`}
               <span aria-hidden="true">→</span>
             </a>
+            <OutageLinks codes={city.distributors} />
             <Note>{meta.notice}</Note>
           </div>
         </section>

@@ -94,8 +94,8 @@ export const spState: StateOverview = {
 };
 
 export const spMunicipalities: MunicipalitySummary[] = [
-  { code: '3508504', name: 'Caçapava', customers: 1000, hours: 9.5, position: 1, chances: { week: 0.3, month: 0.7 } },
-  { code: '3550308', name: 'São Paulo', customers: 4000, hours: 6.2, position: 2, chances: { week: 0.45, month: 0.85 } },
+  { code: '3508504', name: 'Caçapava', customers: 1000, hours: 9.5, position: 1, chances: { week: 0.3, month: 0.7 }, distributors: ['edp_sp'] },
+  { code: '3550308', name: 'São Paulo', customers: 4000, hours: 6.2, position: 2, chances: { week: 0.45, month: 0.85 }, distributors: ['enel_sp'] },
 ];
 
 export const campinas: CityWithoutSheet = {

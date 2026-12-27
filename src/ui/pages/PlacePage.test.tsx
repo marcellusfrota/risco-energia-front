@@ -133,6 +133,7 @@ describe('página de um lugar', () => {
     expect(screen.getByRole('link', { name: 'Ver a ficha do estado de São Paulo' })).toHaveAttribute('href', '#m=sp');
     expect(within(screen.getByRole('banner')).getByText('Campinas')).toBeInTheDocument();
     expect(document.title).toBe('Campinas (SP) · Luzômetro');
+    expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a CPFL Paulista' })).toHaveAttribute('href', '#sem-luz=cpfl-paulista');
     expect(gateway.getMunicipality).not.toHaveBeenCalled();
   });
 
@@ -140,6 +141,7 @@ describe('página de um lugar', () => {
     renderPlace('3519055');
     await screen.findByRole('heading', { level: 1, name: 'Holambra (SP) não tem ficha própria' });
     expect(screen.queryByText(/^Distribuidora/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
     expect(
       screen.getByText('O arquivo de interrupções que a ANEEL publica para 2026 não tem nenhum registro de Holambra.'),
     ).toBeInTheDocument();

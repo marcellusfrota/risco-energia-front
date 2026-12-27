@@ -1,0 +1,56 @@
+import { type ReactNode, useEffect, useRef } from 'react';
+import { Icon } from '../components/Icon.tsx';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
+import { Main } from '../layout/Main.tsx';
+import { TopBar, type TopBarAction } from '../layout/TopBar.tsx';
+
+interface Props {
+  readonly title: string;
+  /** Título da aba do navegador, sem o nome do site. */
+  readonly documentTitle: string;
+  readonly barTitle: string;
+  readonly action: TopBarAction;
+  readonly moveFocus: boolean;
+  readonly navigationId: number;
+  readonly children: ReactNode;
+}
+
+/** Moldura das páginas "Estou sem luz": barra, título e o foco nele depois de navegar. Sem publicidade. */
+export function OutageSection({ title, documentTitle, barTitle, action, moveFocus, navigationId, children }: Props) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useDocumentTitle(`${documentTitle} · Luzômetro`);
+
+  // Como nas outras páginas: o topo e, depois de navegar, o foco no título.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (moveFocus) titleRef.current?.focus();
+  }, [navigationId, moveFocus]);
+
+  return (
+    <>
+      <TopBar placeName={barTitle} action={action} />
+      <Main>
+        <section
+          aria-labelledby="titulo-sem-luz"
+          className="grid min-h-svh items-start bg-bg-position px-page pt-[calc(var(--bar-height)+2rem)] pb-12"
+        >
+          <div className="mx-auto grid w-full max-w-[46rem] gap-6">
+            <p className="flex items-center gap-[0.6rem] text-rot font-bold">
+              <Icon name="raio" />
+              <span>Falta de luz</span>
+            </p>
+            <h1
+              id="titulo-sem-luz"
+              ref={titleRef}
+              tabIndex={-1}
+              className="font-title text-tit font-semibold tracking-[-0.01em] text-balance"
+            >
+              {title}
+            </h1>
+            {children}
+          </div>
+        </section>
+      </Main>
+    </>
+  );
+}

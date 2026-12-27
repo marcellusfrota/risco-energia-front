@@ -30,7 +30,7 @@ export const ELEKTRO: OutageGuide = {
     site('Agência Virtual', 'https://agenciavirtual.neoenergia.com/#/login', 'Pede login.'),
     accessible('0800 701 0155', 'Com intérprete de Libras ou aparelho adaptado.'),
   ],
-  app: 'Entre na sua conta, escolha o endereço, abra o Menu e toque em Falta de Energia ou Iluminação Pública.',
+  app: 'entre na sua conta, escolha o endereço, abra o Menu e toque em Falta de Energia ou Iluminação Pública.',
   ombudsman: { phone: '0800 012 4050', hours: BUSINESS_HOURS },
   sources: [
     { label: 'Neoenergia Elektro, falta de energia', url: 'https://www.neoenergia.com/web/sp/falta-de-energia' },

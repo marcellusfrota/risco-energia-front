@@ -5,6 +5,7 @@ import { DISTRIBUTOR_NOTICE, openingParagraphs } from '../../../domain/rules/dis
 import { statePhrases } from '../../../domain/rules/states.ts';
 import { Screen } from '../../components/Screen.tsx';
 import { Chip, Note, Paragraph } from '../../components/text.tsx';
+import { OutageLinks } from '../../outage/OutageLinks.tsx';
 import type { DistributorData } from './distributorData.ts';
 
 /** Primeira tela: quem é a distribuidora, as cidades que ela atende e o aviso fixo. */
@@ -21,6 +22,7 @@ export function OpeningScreen({ data }: { data: DistributorData }) {
       </Chip>
       <Note>{`Dados até ${formatDate(page.dataQuality.dataUntil)}.`}</Note>
       <Note>{DISTRIBUTOR_NOTICE}</Note>
+      <OutageLinks codes={[page.code]} />
       <p>
         <a href={placeHash(state.code)} className="inline-block py-[0.55rem] font-bold">
           {`Ver a página ${statePhrases(state).of}`}

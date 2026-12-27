@@ -3,7 +3,7 @@ import type { MunicipalitySummary } from '../models/municipality.ts';
 import { mapSummary } from './mapSummary.ts';
 
 const city = (name: string, hours: number | null): MunicipalitySummary => ({
-  code: name, name, customers: 100, hours, position: 1, chances: { week: null, month: null },
+  code: name, name, customers: 100, hours, position: 1, chances: { week: null, month: null }, distributors: [],
 });
 
 describe('resumo do mapa', () => {

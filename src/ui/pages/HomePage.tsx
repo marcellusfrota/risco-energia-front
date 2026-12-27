@@ -1,13 +1,11 @@
-import { useCitiesOf, useShowcase, useStates } from '../../application/queries/queries.ts';
-import type { StateCities } from '../../domain/models/municipality.ts';
-import type { StateSummary } from '../../domain/models/states.ts';
-import { searchCities } from '../../domain/rules/citySearch.ts';
+import { useShowcase } from '../../application/queries/queries.ts';
 import { HOME_TITLE, useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
-import { combine, optionalShowcase } from './combineQueries.ts';
+import { optionalShowcase } from './combineQueries.ts';
 import { ErrorState } from './ErrorState.tsx';
 import { HomeContent } from './HomeContent.tsx';
 import { LoadingState } from './LoadingState.tsx';
+import { useSearchCities } from './useSearchCities.ts';
 
 export interface HomePageProps {
   readonly errorMessage: string | null;
@@ -22,9 +20,7 @@ export interface HomePageProps {
  */
 export function HomePage(props: HomePageProps) {
   useDocumentTitle(HOME_TITLE);
-  const states = useStates();
-  const cities = useCitiesOf(states.data?.map((s) => s.code) ?? []);
-  const loaded = combine<[StateSummary[], ...StateCities[]]>(states, ...cities);
+  const loaded = useSearchCities();
   const showcase = optionalShowcase(useShowcase());
 
   if (loaded.status === 'error') {
@@ -41,16 +37,9 @@ export function HomePage(props: HomePageProps) {
       </Main>
     );
   }
-  const [stateList, ...cityLists] = loaded.data;
-  const search = searchCities(
-    stateList.flatMap((state, i) => {
-      const list = cityLists[i];
-      return list ? [{ state, cities: list }] : [];
-    }),
-  );
   return (
     <Main>
-      <HomeContent {...props} states={stateList} cities={search} showcase={showcase} />
+      <HomeContent {...props} states={loaded.data.states} cities={loaded.data.cities} showcase={showcase} />
     </Main>
   );
 }

@@ -1,4 +1,6 @@
-/** API fora do ar: mensagem sóbria e um botão para tentar de novo (desenho v2 §6.5). */
+import { OutageLinks } from '../outage/OutageLinks.tsx';
+
+/** API fora do ar: mensagem sóbria, um botão para tentar de novo (desenho v2 §6.5) e o caminho que não depende dela. */
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <section className="grid min-h-svh items-center bg-paper px-page py-12">
@@ -13,6 +15,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
         >
           Tentar de novo
         </button>
+        <OutageLinks codes={[]} />
       </div>
     </section>
   );

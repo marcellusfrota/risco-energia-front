@@ -16,6 +16,14 @@ describe('barra do topo', () => {
     expect(container.querySelector('header > div[aria-hidden="true"]')).toBeInTheDocument();
   });
 
+  it('o botão da direita troca de cidade, ou faz o que a página pedir', () => {
+    const { rerender } = render(<TopBar placeName="Fortaleza" />);
+    expect(screen.getByRole('link', { name: 'Trocar cidade' })).toHaveAttribute('href', '#busca');
+    rerender(<TopBar placeName="Estou sem luz" action={{ href: '#inicio', text: 'Página inicial', icon: 'lampada' }} />);
+    expect(screen.getByRole('link', { name: 'Página inicial' })).toHaveAttribute('href', '#inicio');
+    expect(screen.queryByRole('link', { name: 'Trocar cidade' })).not.toBeInTheDocument();
+  });
+
   it('sem progresso, sem a linha fina', () => {
     const { container } = render(<TopBar placeName="As distribuidoras do Ceará" />);
     expect(container.querySelector('header > div[aria-hidden="true"]')).not.toBeInTheDocument();

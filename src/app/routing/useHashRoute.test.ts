@@ -43,6 +43,19 @@ describe('endereços da v1', () => {
     expect(parseHash('#m=ce', anchor)).toEqual({ kind: 'place', code: 'ce', screen: null });
   });
 
+  it.each([
+    ['#sem-luz', { kind: 'outage', slug: null }],
+    ['#sem-luz=enel-ce', { kind: 'outage', slug: 'enel-ce' }],
+  ])('rotas da falta de luz: %s', (hash, route) => {
+    expect(parseHash(hash)).toEqual(route);
+  });
+
+  it('nas páginas estáticas da falta de luz, o endereço sem # abre a página', () => {
+    expect(parseHash('', { kind: 'outage', slug: null })).toEqual({ kind: 'outage', slug: null });
+    expect(parseHash('', { kind: 'outage', slug: 'enel-ce' })).toEqual({ kind: 'outage', slug: 'enel-ce' });
+    expect(parseHash('#busca', { kind: 'outage', slug: null })).toEqual({ kind: 'home', focusSearch: true });
+  });
+
   it('endereço limpo de cada lugar: nome sem acento, minúsculo, com hífens', () => {
     expect(slugify('Juazeiro do Norte')).toBe('juazeiro-do-norte');
     expect(slugify('Itapajé')).toBe('itapaje');
@@ -101,6 +114,40 @@ describe('useHashRoute', () => {
       expect(result.current.route).toEqual({ kind: 'place', code: '2304400', screen: null });
     } finally {
       delete document.documentElement.dataset.distribuidora;
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it.each([['', null], ['enel-ce', 'enel-ce']])('na página estática da falta de luz (%j), abre o guia dela', (value, slug) => {
+    document.documentElement.dataset.semLuz = value;
+    try {
+      const { result } = renderHook(() => useHashRoute());
+      expect(result.current.route).toEqual({ kind: 'outage', slug });
+    } finally {
+      delete document.documentElement.dataset.semLuz;
+    }
+  });
+
+  it('voltar no navegador até a página estática mostra essa página de novo, não o início', () => {
+    document.documentElement.dataset.semLuz = '';
+    window.history.replaceState(null, '', '/sem-luz');
+    try {
+      const { result } = renderHook(() => useHashRoute());
+      act(() => {
+        window.location.hash = '#sem-luz=enel-ce';
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(result.current.route).toEqual({ kind: 'outage', slug: 'enel-ce' });
+      expect(window.location.pathname).toBe('/');
+      act(() => {
+        // Como o navegador faz ao voltar: devolve o endereço da entrada anterior.
+        window.history.replaceState(null, '', '/sem-luz');
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+      expect(result.current.route).toEqual({ kind: 'outage', slug: null });
+      expect(window.location.pathname).toBe('/sem-luz');
+    } finally {
+      delete document.documentElement.dataset.semLuz;
       window.history.replaceState(null, '', '/');
     }
   });

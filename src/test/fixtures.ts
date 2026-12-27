@@ -123,9 +123,9 @@ export const state: StateOverview = {
 };
 
 export const municipalities: MunicipalitySummary[] = [
-  { code: '2300101', name: 'Abaiara', customers: 800, hours: 4.5, position: 3, chances: { week: 0.1, month: 0.3 } },
-  { code: '2304400', name: 'Fortaleza', customers: 1000, hours: 20, position: 1, chances: { week: 0.4, month: 0.7 } },
-  { code: '2306306', name: 'Itapajé', customers: 1200, hours: 12.3, position: 2, chances: { week: 0.2, month: 0.5 } },
+  { code: '2300101', name: 'Abaiara', customers: 800, hours: 4.5, position: 3, chances: { week: 0.1, month: 0.3 }, distributors: ['enel_ce'] },
+  { code: '2304400', name: 'Fortaleza', customers: 1000, hours: 20, position: 1, chances: { week: 0.4, month: 0.7 }, distributors: ['enel_ce'] },
+  { code: '2306306', name: 'Itapajé', customers: 1200, hours: 12.3, position: 2, chances: { week: 0.2, month: 0.5 }, distributors: ['enel_ce'] },
 ];
 
 export const aratuba: CityWithoutSheet = {

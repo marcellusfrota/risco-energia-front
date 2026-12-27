@@ -2,7 +2,12 @@ import type { ChannelKind, OutageGuide } from '../../models/outageGuide.ts';
 import type { Source } from '../about.ts';
 
 export const OUTAGE_TITLE = 'Estou sem luz';
-export const OUTAGE_LEAD = 'Descubra qual é a sua distribuidora e avise pelos canais oficiais dela.';
+/** Título da aba e da página estática de escolha. */
+export const OUTAGE_PAGE_TITLE = 'Estou sem luz: como avisar a distribuidora';
+export const OUTAGE_LEAD =
+  'Descubra qual é a sua distribuidora e avise pelos canais oficiais dela. Por enquanto, só no Ceará e em São Paulo.';
+export const OUTAGE_SEARCH = 'Qual é a sua cidade?';
+export const OUTAGE_SEARCH_OFF = 'A busca por cidade não está disponível agora. Escolha a distribuidora na lista.';
 export const BILL_HINT = 'Não sabe qual é a sua distribuidora? O nome está na conta de luz.';
 export const HAVE_BILL = 'Deixe a conta de luz por perto: ela traz o número que identifica a sua ligação.';
 
@@ -19,9 +24,9 @@ export const SAFETY: { readonly title: string; readonly text: string; readonly s
   title: 'Fio partido ou caído?',
   text: 'Não chegue perto nem toque, nem com madeira ou plástico. Avise os bombeiros (193) e a distribuidora, por telefone.',
   sources: [
-    { label: 'Neoenergia Elektro', url: 'https://www.neoenergia.com/web/sp/w/durante-tempestades-aten%C3%A7%C3%A3o-com-cabos-partidos' },
+    { label: 'Neoenergia Elektro, cabos partidos', url: 'https://www.neoenergia.com/web/sp/w/durante-tempestades-aten%C3%A7%C3%A3o-com-cabos-partidos' },
     {
-      label: 'Enel São Paulo',
+      label: 'Enel São Paulo, fios elétricos',
       url: 'https://www.enel.com.br/pt-saopaulo/midia/news/d2025-3/Por-que-os-passaros-nao-tomam-choque-em-fios-eletricos.html',
     },
   ],
@@ -37,6 +42,16 @@ export function guideTitle(name: string): string {
   return `Sem luz na área da ${name}`;
 }
 
+/** Título da aba e da página estática de um guia. */
+export function guidePageTitle(name: string): string {
+  return `${guideTitle(name)}: como avisar`;
+}
+
+/** Caminho no aplicativo; nulo quando a distribuidora não o descreve. */
+export function appLine(guide: OutageGuide): string | null {
+  return guide.app === undefined ? null : `No aplicativo da ${guide.name}, ${guide.app}`;
+}
+
 /** O que fazer depois de avisar: protocolo, ouvidoria e ANEEL. */
 export function complaintSteps(guide: OutageGuide): string[] {
   const contact = guide.ombudsman === null ? '' : `: ${guide.ombudsman.phone}, ${guide.ombudsman.hours}`;
@@ -47,9 +62,12 @@ export function complaintSteps(guide: OutageGuide): string[] {
   ];
 }
 
+const independence = (whom: string) =>
+  `O Luzômetro é um projeto independente, sem relação com ${whom}. Não registramos a falta de luz, não sabemos ` +
+  'quando ela volta e não pedimos seus dados.';
+
+export const OUTAGE_NOTICE = independence('as distribuidoras');
+
 export function guideNotice(name: string): string {
-  return (
-    `O Luzômetro é um projeto independente, sem relação com a ${name}. Não registramos a falta de luz, não sabemos ` +
-    'quando ela volta e não pedimos seus dados.'
-  );
+  return independence(`a ${name}`);
 }

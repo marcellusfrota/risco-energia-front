@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { guidesByState } from './byState.ts';
 import { cityGuides } from './cityGuides.ts';
 import { guideByCode, OUTAGE_GUIDES } from './guides/index.ts';
 import { outageHash, outageLinks, outagePath } from './links.ts';
-import { complaintSteps, guideNotice, guideTitle, SAFETY } from './texts.ts';
+import { appLine, complaintSteps, guideNotice, guideTitle, OUTAGE_NOTICE, SAFETY } from './texts.ts';
 
 const enelCe = guideByCode('enel_ce') ?? OUTAGE_GUIDES[0];
 
@@ -28,6 +29,23 @@ describe('textos do guia', () => {
       'O Luzômetro é um projeto independente, sem relação com a Enel CE. Não registramos a falta de luz, não sabemos ' +
         'quando ela volta e não pedimos seus dados.',
     );
+    expect(OUTAGE_NOTICE).toMatch(/^O Luzômetro é um projeto independente, sem relação com as distribuidoras\. Não registramos/);
+  });
+
+  it('o caminho no aplicativo, só quando a distribuidora o descreve', () => {
+    expect(enelCe && appLine(enelCe)).toBe(
+      'No aplicativo da Enel CE, entre na sua conta, abra Serviços e escolha Informar falta de energia.',
+    );
+    const edp = guideByCode('edp_sp');
+    expect(edp && appLine(edp)).toBeNull();
+  });
+});
+
+describe('lista por estado', () => {
+  it('Ceará e São Paulo, cada guia uma vez só', () => {
+    const groups = guidesByState();
+    expect(groups.map((g) => [g.name, g.guides.length])).toEqual([['Ceará', 1], ['São Paulo', 7]]);
+    expect(groups.flatMap((g) => g.guides)).toHaveLength(OUTAGE_GUIDES.length);
   });
 });
 

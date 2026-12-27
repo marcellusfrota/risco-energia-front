@@ -36,6 +36,13 @@ describe('tela inicial', () => {
     expect(rj).not.toBeChecked();
   });
 
+  it('quem está sem luz tem o botão e o link do aviso', async () => {
+    renderWithProviders(<HomePage {...props} />);
+    expect(await screen.findByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
+    const notice = screen.getByRole('complementary', { name: 'Sobre estes números' });
+    expect(within(notice).getByRole('link', { name: 'veja como avisar a sua distribuidora' })).toHaveAttribute('href', '#sem-luz');
+  });
+
   it('escolher São Paulo leva o botão do histórico ao estado de São Paulo', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
@@ -141,6 +148,7 @@ describe('tela inicial', () => {
     const listStates = vi.fn().mockRejectedValueOnce(new DataUnavailableError('x')).mockResolvedValue(states);
     renderWithProviders(<HomePage {...props} />, fakeGateway({ listStates }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Não conseguimos carregar os dados agora.');
+    expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await waitFor(() => { expect(screen.getByLabelText(SEARCH)).toBeInTheDocument(); });
     expect(listStates).toHaveBeenCalledTimes(2);

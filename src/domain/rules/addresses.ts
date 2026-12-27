@@ -6,18 +6,21 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * Endereços por hash, iguais aos da v1: `#busca`, `#m=<código>` e `#m=<código>&tela=<id>`.
  * Assim os links já compartilhados continuam valendo, em qualquer hospedagem estática.
  * As distribuidoras: `#d=<slug>&tela=<id>` e a listagem de um estado, `#distribuidoras=<sigla>`.
+ * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
  */
 export type Route =
   | { readonly kind: 'home'; readonly focusSearch: boolean }
   | { readonly kind: 'place'; readonly code: string; readonly screen: ScreenId | null }
   | { readonly kind: 'distributor'; readonly slug: string; readonly screen: DistributorScreenId | null }
-  | { readonly kind: 'distributors'; readonly state: string };
+  | { readonly kind: 'distributors'; readonly state: string }
+  | { readonly kind: 'outage'; readonly slug: string | null };
 
-/** A página estática em que o site abriu (`data-lugar`, `data-distribuidora` ou `data-distribuidoras`). */
+/** A página estática em que o site abriu (`data-lugar`, `data-distribuidora`, `data-distribuidoras` ou `data-sem-luz`). */
 export type PageAnchor =
   | { readonly kind: 'place'; readonly code: string }
   | { readonly kind: 'distributor'; readonly slug: string }
-  | { readonly kind: 'distributors'; readonly state: string };
+  | { readonly kind: 'distributors'; readonly state: string }
+  | { readonly kind: 'outage'; readonly slug: string | null };
 
 /** Abre a página da âncora, com a tela validada pelo tipo dela. */
 function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
@@ -28,12 +31,14 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
       return { kind: 'distributor', slug: anchor.slug, screen: isDistributorScreenId(screen) ? screen : null };
     case 'distributors':
       return { kind: 'distributors', state: anchor.state };
+    case 'outage':
+      return { kind: 'outage', slug: anchor.slug };
   }
 }
 
 /**
  * Lê o hash. Na página estática (`anchor`), um hash vazio ou só com a tela abre essa página;
- * `#busca`, `#inicio`, `#m=`, `#d=` e `#distribuidoras=` valem como em qualquer página.
+ * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras=` e `#sem-luz` valem como em qualquer página.
  */
 export function parseHash(hash: string, anchor: PageAnchor | null = null): Route {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
@@ -44,6 +49,8 @@ export function parseHash(hash: string, anchor: PageAnchor | null = null): Route
   if (slug) return { kind: 'distributor', slug, screen: isDistributorScreenId(screen) ? screen : null };
   const state = params.get('distribuidoras');
   if (state) return { kind: 'distributors', state };
+  const outage = params.get('sem-luz');
+  if (outage !== null) return { kind: 'outage', slug: outage === '' ? null : outage };
   if (anchor && [...params.keys()].every((key) => key === 'tela')) return anchorRoute(anchor, screen);
   return { kind: 'home', focusSearch: params.has('busca') };
 }
@@ -54,6 +61,7 @@ export function isSamePage(route: Route, anchor: PageAnchor | null): boolean {
   if (route.kind === 'place' && anchor.kind === 'place') return route.code === anchor.code;
   if (route.kind === 'distributor' && anchor.kind === 'distributor') return route.slug === anchor.slug;
   if (route.kind === 'distributors' && anchor.kind === 'distributors') return route.state === anchor.state;
+  if (route.kind === 'outage' && anchor.kind === 'outage') return route.slug === anchor.slug;
   return false;
 }
 

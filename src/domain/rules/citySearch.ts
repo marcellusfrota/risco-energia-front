@@ -10,6 +10,8 @@ export interface SearchCity {
   readonly state: string;
   /** Sigla como se escreve (`SP`). */
   readonly abbreviation: string;
+  /** Códigos das distribuidoras que a atendem; vazio quando a base não diz. */
+  readonly distributors: readonly string[];
 }
 
 /** Como a cidade aparece na lista: "Campinas (SP)". */
@@ -31,14 +33,15 @@ export function searchCities(
         name: c.name,
         state: state.code,
         abbreviation: state.abbreviation,
+        distributors: c.distributors,
       })),
     )
     .sort(byNameThenState);
 }
 
-/** Sugestões da lista: só as cidades do estado marcado no seletor, na mesma ordem. */
-export function citiesIn(cities: readonly SearchCity[], state: string): SearchCity[] {
-  return cities.filter((c) => c.state === state);
+/** Sugestões da lista: só as cidades do estado marcado no seletor, na mesma ordem; sem estado marcado, todas. */
+export function citiesIn(cities: readonly SearchCity[], state: string | null): readonly SearchCity[] {
+  return state === null ? cities : cities.filter((c) => c.state === state);
 }
 
 /**
@@ -46,7 +49,7 @@ export function citiesIn(cities: readonly SearchCity[], state: string): SearchCi
  * ("Campinas (SP)"). Procura primeiro no estado marcado no seletor; se o nome não estiver nele,
  * acha a cidade nos outros estados, para quem digitou o nome inteiro não ficar sem resposta.
  */
-export function findCity(cities: readonly SearchCity[], typed: string, preferredState: string): SearchCity | null {
+export function findCity(cities: readonly SearchCity[], typed: string, preferredState: string | null): SearchCity | null {
   const key = slugify(typed);
   if (key === '') return null;
   const byLabel = cities.find((c) => slugify(searchLabel(c)) === key);

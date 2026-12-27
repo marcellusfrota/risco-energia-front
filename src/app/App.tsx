@@ -5,6 +5,7 @@ import { SkipLink } from '../ui/layout/SkipLink.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
 import { HomePage } from '../ui/pages/HomePage.tsx';
+import { OutagePage } from '../ui/pages/OutagePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
 import { useHashRoute, type HashRouteState } from './routing/useHashRoute.ts';
 
@@ -19,6 +20,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       );
     case 'distributors':
       return <DistributorsPage state={route.state} moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'outage':
+      return <OutagePage slug={route.slug} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'home':
       return (
         <HomePage
@@ -33,7 +36,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

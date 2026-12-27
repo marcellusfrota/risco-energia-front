@@ -11,17 +11,20 @@ export interface HashRouteState {
 
 /** A página estática em que o site abriu (`<html data-lugar>` e afins); nula na página inicial. */
 function pageAnchor(): PageAnchor | null {
-  const { lugar, distribuidora, distribuidoras } = document.documentElement.dataset;
+  const { lugar, distribuidora, distribuidoras, semLuz } = document.documentElement.dataset;
   if (lugar) return { kind: 'place', code: lugar };
   if (distribuidora) return { kind: 'distributor', slug: distribuidora };
   if (distribuidoras) return { kind: 'distributors', state: distribuidoras };
+  // `data-sem-luz=""` é a página de escolha: o valor vazio também conta.
+  if (semLuz !== undefined) return { kind: 'outage', slug: semLuz === '' ? null : semLuz };
   return null;
 }
 
 /**
  * Rota atual. Na página estática de um lugar ou de uma distribuidora, a primeira carga sem `#`
  * abre essa página; ao navegar para outra página ou para o início, o caminho volta para `/`
- * (o endereço não fica `/cidade/fortaleza` mostrando outra cidade).
+ * (o endereço não fica `/cidade/fortaleza` mostrando outra cidade). Voltar no navegador até o
+ * endereço da página estática mostra essa página de novo.
  */
 export function useHashRoute(): HashRouteState {
   const [state, setState] = useState<HashRouteState>(() => ({
@@ -31,8 +34,9 @@ export function useHashRoute(): HashRouteState {
   }));
   useEffect(() => {
     const onHashChange = () => {
-      const route = parseHash(window.location.hash);
-      if (window.location.pathname !== '/' && !isSamePage(route, pageAnchor())) {
+      const anchor = window.location.pathname === '/' ? null : pageAnchor();
+      const route = parseHash(window.location.hash, anchor);
+      if (window.location.pathname !== '/' && !isSamePage(route, anchor)) {
         window.history.replaceState(null, '', `/${window.location.hash}`);
       }
       setState((previous) => ({

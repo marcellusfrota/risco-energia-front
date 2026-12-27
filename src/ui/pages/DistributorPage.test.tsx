@@ -39,6 +39,7 @@ describe('página da distribuidora', () => {
     expect(links[1]).toHaveAttribute('href', '#d=enel-ce&tela=anos');
     expect(screen.getByRole('status')).toHaveTextContent('Enel CE: 8 telas. Role para avançar.');
     expect(screen.getByRole('link', { name: 'Ver a página do Ceará' })).toHaveAttribute('href', '#m=ce');
+    expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
   });
 
   it('código fora do formato volta à busca sem pedir nada à API', async () => {

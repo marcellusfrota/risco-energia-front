@@ -13,7 +13,7 @@ const NAMES = [
   'São Carlos',
   'São Paulo',
 ];
-const cities: SearchCity[] = NAMES.map((name, i) => ({ code: String(i), name, state: 'sp', abbreviation: 'SP' }));
+const cities: SearchCity[] = NAMES.map((name, i) => ({ code: String(i), name, state: 'sp', abbreviation: 'SP', distributors: [] }));
 const names = (typed: string) => suggestCities(cities, typed).map((c) => c.name);
 
 describe('sugestões da busca', () => {

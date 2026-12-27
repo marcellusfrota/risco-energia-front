@@ -7,6 +7,7 @@ import { statePhrases } from '../../domain/rules/states.ts';
 import { RichText } from '../components/RichText.tsx';
 import { Screen } from '../components/Screen.tsx';
 import { BigNumber, Chip, Note, Paragraph } from '../components/text.tsx';
+import { OutageLinks } from '../outage/OutageLinks.tsx';
 import type { SequenceData } from './sequenceData.ts';
 
 /** Primeira tela: horas sem energia no período da ficha, a comparação e quem distribui a energia. */
@@ -36,6 +37,7 @@ export function HoursScreen({ data }: { data: SequenceData }) {
         </Note>
       )}
       <Note>{`De ${periodLabel(meta.sheet)}.`}</Note>
+      {place.kind === 'municipality' && <OutageLinks codes={place.distributors.map((d) => d.code)} />}
     </Screen>
   );
 }

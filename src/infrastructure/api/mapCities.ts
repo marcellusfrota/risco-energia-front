@@ -8,7 +8,9 @@ function withSheet(dto: StateMunicipalityDto): MunicipalitySummary {
   if (customers === null || position === null || chances === null) {
     throw new UnexpectedResponseError(200, 'invalid_response', `A API mandou ${dto.name} sem números e sem motivo.`);
   }
-  return { code: dto.code, name: dto.name, customers, hours: dto.hours, position, chances: { ...chances } };
+  return {
+    code: dto.code, name: dto.name, customers, hours: dto.hours, position, chances: { ...chances }, distributors: [...dto.distributors],
+  };
 }
 
 /** Separa a lista do estado: cidades com ficha e, à parte, as sem ficha com o motivo. */
