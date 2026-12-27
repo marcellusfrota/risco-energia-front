@@ -25,7 +25,7 @@ export const ASSISTANT_EXAMPLES: readonly string[] = [
 
 export const ASSISTANT_PRIVACY =
   'O Luzômetro não pede login e não guarda as perguntas nem quem perguntou. Vemos só o total de pedidos. ' +
-  'O pedido passa pelo Cloudflare, que hospeda este serviço, e a sua conversa segue as regras do assistente que você usa. ' +
+  'A sua conversa segue as regras do assistente que você usa. ' +
   'Não envie endereço, CPF nem número da conta de luz: não são necessários.';
 
 /** Onde avisar um problema do conector: a página pública do código dele. */

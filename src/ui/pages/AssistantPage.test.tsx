@@ -37,8 +37,9 @@ describe('Use o Luzômetro no Claude', () => {
     expect(document.querySelector('[rel~="sponsored"]')).toBeNull();
   });
 
-  it('a privacidade pede para não enviar dado pessoal e diz por onde o pedido passa', () => {
-    expect(ASSISTANT_PRIVACY).toMatch(/Cloudflare/);
+  it('a privacidade fala com quem usa: o que não guardamos e o que não enviar, sem detalhe técnico nosso', () => {
+    expect(ASSISTANT_PRIVACY).toMatch(/não guarda as perguntas nem quem perguntou/);
+    expect(ASSISTANT_PRIVACY).not.toMatch(/Cloudflare|hospeda/i);
     expect(ASSISTANT_PRIVACY).toMatch(/Não envie endereço, CPF nem número da conta de luz/);
   });
 
