@@ -1,6 +1,6 @@
 /**
- * Aviso de privacidade (desenho v2 §6.4). Conferido no código: nenhum cookie, nenhum
- * armazenamento no navegador; as fontes e as fotos vêm do próprio site. Se ajusta, como na v1,
+ * Aviso de privacidade (desenho v2 §6.4). Conferido no código: nenhum cookie; no
+ * aparelho, só a cópia do próprio site para uso sem internet (`scripts/offline/worker.js`); as fontes e as fotos vêm do próprio site. Se ajusta, como na v1,
  * ao que existe: produtos (a loja recebe o clique) e formulário de anunciantes (o Google).
  */
 export function privacyText(hasProducts: boolean, hasForm: boolean): string {
@@ -16,5 +16,5 @@ export function privacyText(hasProducts: boolean, hasForm: boolean): string {
   } else if (hasForm) {
     others = ' O Google só recebe algo de você pelo formulário de anunciantes se você o abrir.';
   }
-  return `A página não usa cookies e não guarda nada no seu navegador.${origin}${others}`;
+  return `A página não usa cookies. No seu aparelho fica só uma cópia do próprio site, sem dados seus, para abrir sem internet.${origin}${others}`;
 }

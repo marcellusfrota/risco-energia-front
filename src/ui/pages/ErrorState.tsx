@@ -1,16 +1,48 @@
+import { NO_INTERNET } from '../../domain/rules/offline.ts';
 import { RetryButton } from '../components/RetryButton.tsx';
+import { Paragraph } from '../components/text.tsx';
+import { useOnline } from '../hooks/useOnline.ts';
 import { OutageLinks } from '../outage/OutageLinks.tsx';
+import { RightsLink } from '../outage/RightsLink.tsx';
+
+const TITLE = 'font-title text-tit font-semibold text-balance';
 
 /** API fora do ar: mensagem sóbria, um botão para tentar de novo (desenho v2 §6.5) e o caminho que não depende dela. */
+function Unavailable({ onRetry }: { onRetry: () => void }) {
+  return (
+    <>
+      <p className={TITLE} role="alert">
+        Não conseguimos carregar os dados agora. Tente de novo em alguns minutos.
+      </p>
+      <RetryButton onRetry={onRetry} />
+      <OutageLinks codes={[]} />
+    </>
+  );
+}
+
+/** Sem internet não adianta tentar de novo: os dados voltam sozinhos com ela. */
+function Offline() {
+  return (
+    <>
+      <p className={TITLE} role="alert">
+        {NO_INTERNET.title}
+      </p>
+      <Paragraph>{NO_INTERNET.text}</Paragraph>
+      <div className="grid">
+        <OutageLinks codes={[]} prominent />
+        <RightsLink />
+      </div>
+    </>
+  );
+}
+
+/** A tela que aparece no lugar dos dados que não chegaram. */
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
+  const online = useOnline();
   return (
     <section className="grid min-h-svh items-center bg-paper px-page py-12">
       <div className="mx-auto grid w-full max-w-[46rem] justify-items-start gap-6">
-        <p className="font-title text-tit font-semibold text-balance" role="alert">
-          Não conseguimos carregar os dados agora. Tente de novo em alguns minutos.
-        </p>
-        <RetryButton onRetry={onRetry} />
-        <OutageLinks codes={[]} />
+        {online ? <Unavailable onRetry={onRetry} /> : <Offline />}
       </div>
     </section>
   );

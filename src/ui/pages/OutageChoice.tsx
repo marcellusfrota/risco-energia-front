@@ -10,6 +10,7 @@ import { Note, Paragraph } from '../components/text.tsx';
 import { GO_HOME } from '../layout/topBarActions.ts';
 import { CityAnswer } from '../outage/CityAnswer.tsx';
 import { GuidesByState } from '../outage/GuidesByState.tsx';
+import { InstallInvite } from '../outage/InstallInvite.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
@@ -45,6 +46,7 @@ export function OutageChoice({ moveFocus, navigationId }: Props) {
       <Paragraph>{OUTAGE_LEAD}</Paragraph>
       <CityGuideSearch search={search} onPick={pick} />
       {answer === null ? <GuidesByState /> : <CityAnswer answer={answer} />}
+      <InstallInvite />
       <SafetyNotice />
       <RightsLink />
       <Note>{OUTAGE_NOTICE}</Note>

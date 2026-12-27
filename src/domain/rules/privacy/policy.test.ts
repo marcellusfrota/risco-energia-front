@@ -11,6 +11,13 @@ describe('política de privacidade', () => {
     expect(text).toMatch(/apagado depois de 14 dias/);
   });
 
+  it('conta da cópia no aparelho, sem prometer que nada fica guardado, e ensina a apagar', () => {
+    expect(text).toMatch(/guarda no seu aparelho uma cópia das próprias páginas/);
+    expect(text).toMatch(/A cópia não tem dados seus/);
+    expect(text).toMatch(/limpe os dados do site no navegador ou remova o aplicativo/);
+    expect(text).not.toMatch(/não guarda nada no seu navegador/);
+  });
+
   it('cobre o conector, as empresas que hospedam, a loja e o formulário', () => {
     expect(POLICY_SECTIONS.map((section) => section.title)).toEqual([
       'No site', 'No Claude e em outros assistentes', 'Outras empresas', 'O que não fazemos', 'Dúvidas e pedidos',

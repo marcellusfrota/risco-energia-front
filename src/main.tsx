@@ -3,10 +3,15 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App.tsx';
 import { AppProviders } from './app/providers.tsx';
 import { ApiLuzometroGateway } from './infrastructure/api/apiLuzometroGateway.ts';
+import { createBrowserInstaller } from './infrastructure/browser/browserInstaller.ts';
+import { registerOfflineCopy } from './infrastructure/browser/registerOfflineCopy.ts';
 import { ConfigError, readConfig } from './infrastructure/config.ts';
 import { createHttpClient } from './infrastructure/http/httpClient.ts';
 import { ConfigProblem } from './ui/pages/ConfigProblem.tsx';
 import './ui/theme/index.css';
+
+// Cedo: o navegador pode oferecer a instalação antes de a pessoa chegar a "Estou sem luz".
+const installer = createBrowserInstaller(window);
 
 /** Raiz de composição: a configuração escolhe o endereço da API e a porta real entra aqui. */
 function compose(): ReactNode {
@@ -14,7 +19,7 @@ function compose(): ReactNode {
     const { apiUrl } = readConfig(import.meta.env);
     const gateway = new ApiLuzometroGateway(createHttpClient({ baseUrl: apiUrl }), apiUrl);
     return (
-      <AppProviders gateway={gateway}>
+      <AppProviders gateway={gateway} installer={installer}>
         <App />
       </AppProviders>
     );
@@ -28,3 +33,6 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Elemento #root ausente no index.html.');
 
 createRoot(root).render(<StrictMode>{compose()}</StrictMode>);
+
+// O sw.js só existe no build publicado.
+if (import.meta.env.PROD) registerOfflineCopy(window);

@@ -131,7 +131,7 @@ describe('causas', () => {
 describe('privacidade', () => {
   it('com produtos e formulário é o texto do desenho', () => {
     expect(privacyText(true, true)).toBe(
-      'A página não usa cookies e não guarda nada no seu navegador. Os números e as fotos dos produtos ' +
+      'A página não usa cookies. No seu aparelho fica só uma cópia do próprio site, sem dados seus, para abrir sem internet. Os números e as fotos dos produtos ' +
         'vêm do servidor do próprio Luzômetro. A loja só recebe algo de você se você clicar num produto, ' +
         'e o Google, se você abrir o formulário de anunciantes.',
     );
@@ -141,7 +141,7 @@ describe('privacidade', () => {
     expect(privacyText(true, false)).toMatch(/clicar num produto\.$/);
     expect(privacyText(false, true)).toMatch(/O Google só recebe algo de você pelo formulário/);
     expect(privacyText(false, false)).toBe(
-      'A página não usa cookies e não guarda nada no seu navegador. Os números vêm do servidor do próprio Luzômetro.',
+      'A página não usa cookies. No seu aparelho fica só uma cópia do próprio site, sem dados seus, para abrir sem internet. Os números vêm do servidor do próprio Luzômetro.',
     );
   });
 });

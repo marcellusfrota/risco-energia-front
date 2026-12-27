@@ -8,8 +8,15 @@ export const OUTAGE_LEAD =
   'Descubra qual é a sua distribuidora e avise pelos canais oficiais dela. Por enquanto, só no Ceará e em São Paulo.';
 export const OUTAGE_SEARCH = 'Qual é a sua cidade?';
 export const OUTAGE_SEARCH_OFF = 'A busca por cidade não está disponível agora. Escolha a distribuidora na lista.';
+export const OUTAGE_SEARCH_OFFLINE = 'Sem internet, a busca por cidade não funciona. Escolha a distribuidora na lista.';
 export const BILL_HINT = 'Não sabe qual é a sua distribuidora? O nome está na conta de luz.';
 export const HAVE_BILL = 'Deixe a conta de luz por perto: ela traz o número que identifica a sua ligação.';
+
+/** Convite para instalar o site (D-071): só nas páginas de falta de luz. */
+export const INSTALL_INVITE = {
+  text: 'Guarde o Luzômetro neste aparelho para abrir esta página sem internet.',
+  button: 'Instalar',
+} as const;
 
 export const CHANNEL_LABELS: Readonly<Record<ChannelKind, string>> = {
   whatsapp: 'WhatsApp',
@@ -50,6 +57,13 @@ export function guidePageTitle(name: string): string {
 /** Caminho no aplicativo; nulo quando a distribuidora não o descreve. */
 export function appLine(guide: OutageGuide): string | null {
   return guide.app === undefined ? null : `No aplicativo da ${guide.name}, ${guide.app}`;
+}
+
+/** O que ainda funciona sem internet. Toda distribuidora tem telefone, WhatsApp e site; SMS, só algumas. */
+export function offlineNote(guide: OutageGuide): string {
+  const hasSms = guide.channels.some((channel) => channel.kind === 'sms');
+  const signal = hasSms ? 'A ligação e o SMS usam' : 'A ligação usa';
+  return `Você está sem internet. ${signal} só o sinal do celular. O WhatsApp e o site só abrem com internet.`;
 }
 
 /** O que fazer depois de avisar: protocolo, ouvidoria e ANEEL. Sem guia, vale para qualquer distribuidora. */
