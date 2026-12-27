@@ -16,6 +16,12 @@ export const EMERGENCY_FAQ: Source = {
   url: 'https://www.gov.br/aneel/pt-br/acesso-a-informacao/perguntas-frequentes/faq-resolucao-normativa-no-1-137-2025',
 };
 
+/** Procedimentos de Distribuição: o Módulo 1 define a situação de emergência. */
+export const DISTRIBUTION_RULES: Source = {
+  label: 'ANEEL, Procedimentos de Distribuição (PRODIST), Módulo 1',
+  url: 'https://www.gov.br/aneel/pt-br/centrais-de-conteudos/procedimentos-regulatorios/prodist',
+};
+
 export const SUPPLY_QUALITY: Source = {
   label: 'ANEEL, qualidade do fornecimento de energia',
   url: 'https://www.gov.br/aneel/pt-br/assuntos/distribuicao/qualidade-do-fornecimento-de-energia-eletrica',

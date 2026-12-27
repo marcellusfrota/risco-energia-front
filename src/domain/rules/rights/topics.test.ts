@@ -42,6 +42,25 @@ describe('direitos e regras da ANEEL', () => {
     expect(textOf('como-reclamar')).toContain('167');
   });
 
+  it('falta longa: emergência é evento com decreto ou acima do limite da ANEEL, e nem todo temporal é', () => {
+    const text = textOf('falta-longa');
+    expect(text).toContain('Nem todo temporal');
+    expect(text).toMatch(/decreto de emergência ou de calamidade.* ou .*limite/);
+    expect(text).not.toContain('emergência, como um temporal forte');
+    const topic = RIGHT_TOPICS.find(({ id }) => id === 'falta-longa');
+    expect(topic?.sources.map(({ label }) => label).join(' ')).toContain('PRODIST');
+  });
+
+  it('corte: quem depende de aparelho vital recebe aviso por escrito, e a baixa renda tem 30 dias', () => {
+    const text = textOf('corte-por-falta-de-pagamento');
+    expect(text).toMatch(/depende de aparelho elétrico para viver.*cadastrada.*entrega comprovada/);
+    expect(text).toMatch(/baixa renda.*30 dias depois do vencimento/);
+  });
+
+  it('corte indevido por PIX: só o pagamento pelo código da própria conta', () => {
+    expect(textOf('religacao-e-corte-indevido')).toContain('pelo código PIX da conta');
+  });
+
   it('o que não cobrimos leva à página da ANEEL', () => {
     expect(RIGHTS_OTHER).toContain('167');
     expect(RIGHTS_OTHER_SOURCE.url).toMatch(OFFICIAL);
