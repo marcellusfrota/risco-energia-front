@@ -14,7 +14,7 @@ describe('política de privacidade', () => {
   it('conta da cópia no aparelho, sem prometer que nada fica guardado, e ensina a apagar', () => {
     expect(text).toMatch(/guarda no seu aparelho uma cópia das próprias páginas/);
     expect(text).toMatch(/A cópia não tem dados seus/);
-    expect(text).toMatch(/limpe os dados do site no navegador ou remova o aplicativo/);
+    expect(text).toMatch(/remova o aplicativo, se instalou, e limpe os dados do site no navegador/);
     expect(text).not.toMatch(/não guarda nada no seu navegador/);
   });
 

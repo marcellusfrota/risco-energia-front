@@ -56,6 +56,11 @@ describe('o que entra na cópia', () => {
     expect(() => offlineFiles('<html lang="pt-BR"></html>', filesOf('v1'))).toThrow(/código/);
   });
 
+  it('para com erro se a página inicial pedir um arquivo que não está na cópia', () => {
+    const html = htmlOf('v1').replace('</head>', '<link rel="modulepreload" href="/assets/comum-Z.js"></head>');
+    expect(() => offlineFiles(html, filesOf('v1'))).toThrow('/assets/comum-Z.js');
+  });
+
   it('as páginas que não dependem da API, com a marca de cada uma', () => {
     const pages = offlinePages();
     expect(pages['/']).toBe('');

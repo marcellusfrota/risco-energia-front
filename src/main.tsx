@@ -5,6 +5,7 @@ import { AppProviders } from './app/providers.tsx';
 import { ApiLuzometroGateway } from './infrastructure/api/apiLuzometroGateway.ts';
 import { createBrowserInstaller } from './infrastructure/browser/browserInstaller.ts';
 import { registerOfflineCopy } from './infrastructure/browser/registerOfflineCopy.ts';
+import { watchConnection } from './infrastructure/browser/watchConnection.ts';
 import { ConfigError, readConfig } from './infrastructure/config.ts';
 import { createHttpClient } from './infrastructure/http/httpClient.ts';
 import { ConfigProblem } from './ui/pages/ConfigProblem.tsx';
@@ -12,6 +13,7 @@ import './ui/theme/index.css';
 
 // Cedo: o navegador pode oferecer a instalação antes de a pessoa chegar a "Estou sem luz".
 const installer = createBrowserInstaller(window);
+watchConnection(window);
 
 /** Raiz de composição: a configuração escolhe o endereço da API e a porta real entra aqui. */
 function compose(): ReactNode {

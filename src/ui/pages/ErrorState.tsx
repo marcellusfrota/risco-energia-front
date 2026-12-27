@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NO_INTERNET } from '../../domain/rules/offline.ts';
 import { RetryButton } from '../components/RetryButton.tsx';
 import { Paragraph } from '../components/text.tsx';
@@ -39,10 +40,14 @@ function Offline() {
 /** A tela que aparece no lugar dos dados que não chegaram. */
 export function ErrorState({ onRetry }: { onRetry: () => void }) {
   const online = useOnline();
+  // Quando a internet volta, a busca recomeça e troca esta tela pela de carregamento. Até lá o aviso fica:
+  // sem isto, "Não conseguimos carregar" piscaria, e o leitor de tela o leria.
+  const [offline, setOffline] = useState(!online);
+  if (!online && !offline) setOffline(true);
   return (
     <section className="grid min-h-svh items-center bg-paper px-page py-12">
       <div className="mx-auto grid w-full max-w-[46rem] justify-items-start gap-6">
-        {online ? <Unavailable onRetry={onRetry} /> : <Offline />}
+        {offline ? <Offline /> : <Unavailable onRetry={onRetry} />}
       </div>
     </section>
   );

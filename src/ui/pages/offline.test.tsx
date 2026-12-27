@@ -2,6 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { DataUnavailableError } from '../../application/errors.ts';
+import { watchConnection } from '../../infrastructure/browser/watchConnection.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
@@ -76,6 +77,28 @@ describe('sem internet', () => {
     expect(screen.getAllByText(NO_INTERNET, { exact: false })).toHaveLength(2);
     act(() => { setOnline(true); });
     expect(screen.queryByText(NO_INTERNET, { exact: false })).not.toBeInTheDocument();
+  });
+
+  it('quando a internet volta, a tela inicial busca de novo, sem anunciar falha enquanto espera', async () => {
+    setOnline(false);
+    watchConnection(window);
+    let finish: (error: Error) => void = () => undefined;
+    const listStates = vi.fn()
+      .mockRejectedValueOnce(new DataUnavailableError('sem rede'))
+      .mockImplementation(() => new Promise((_, reject) => { finish = reject; }));
+    open('', fakeGateway({ listStates }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(NO_INTERNET);
+    // Tudo o que passar pela tela como alerta, até o que dure um instante: o leitor de tela lê.
+    const alerts: (string | null | undefined)[] = [];
+    const observer = new MutationObserver(() => { alerts.push(document.querySelector('[role=alert]')?.textContent); });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    act(() => { setOnline(true); });
+    await vi.waitFor(() => { expect(listStates).toHaveBeenCalledTimes(2); });
+    expect(await screen.findByText('Carregando os dados…')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    observer.disconnect();
+    expect(alerts.filter((text) => text && !text.includes(NO_INTERNET))).toEqual([]);
+    act(() => { finish(new DataUnavailableError('fim do teste')); });
   });
 
   it('uma página já carregada continua inteira', async () => {

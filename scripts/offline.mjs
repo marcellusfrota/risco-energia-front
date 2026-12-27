@@ -15,6 +15,8 @@ import { outagePath } from '../src/domain/rules/outage/links.ts';
 const readRule = (name) => readFileSync(join(import.meta.dirname, 'offline', name), 'utf8').replaceAll('\r\n', '\n');
 
 const ENTRY = { código: /src="(\/assets\/[^"]+\.js)"/, estilo: /href="(\/assets\/[^"]+\.css)"/ };
+/** Tudo o que a página inicial pede ao abrir: sem um destes, ela abriria em branco sem internet. */
+const ASSET = /(?:src|href)="(\/assets\/[^"]+)"/g;
 /** As fontes do alfabeto latino, que cobrem o português: títulos, texto e texto em negrito. */
 const FONTS = [
   /^assets\/fraunces-latin-full-normal-[\w-]+\.woff2$/,
@@ -34,6 +36,8 @@ export function offlineFiles(html, files) {
     if (file === undefined) throw new Error(`O build não tem a fonte ${pattern.source}.`);
     return `/${file}`;
   });
+  const missing = [...html.matchAll(ASSET)].map(([, path]) => path).filter((path) => !entry.includes(path) && !fonts.includes(path));
+  if (missing.length > 0) throw new Error(`O index.html pede arquivos que não estão na cópia para uso sem internet: ${missing.join(', ')}.`);
   return [...entry, ...fonts];
 }
 
