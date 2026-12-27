@@ -2,6 +2,9 @@
 // canonical, Open Graph, JSON-LD e o resumo em HTML (entre os marcadores do #root). Também o
 // sitemap.xml e a seção dos lugares no llms.txt. Funções puras; o gerador é paginas.mjs.
 
+import { NOT_FOUND_PAGE } from '../src/domain/rules/addresses.ts';
+import { notFoundSummary } from '../src/domain/rules/notFound.ts';
+
 export const SITE = 'https://luzometro.com.br';
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -90,6 +93,16 @@ export function renderPage(template, page) {
   );
   html = replaceOnce(html, /<!-- resumo:inicio -->[\s\S]*?<!-- resumo:fim -->/, () => summaryHtml(page.summary), 'resumo');
   return html;
+}
+
+/**
+ * Página servida no lugar de um endereço que não existe (`404.html`). Fora dos buscadores: sem canônica
+ * nem JSON-LD, porque o mesmo arquivo responde por qualquer endereço errado.
+ */
+export function renderNotFound(template) {
+  const page = { attribute: 'data-pagina', code: NOT_FOUND_PAGE, path: '/', summary: notFoundSummary() };
+  const html = replaceOnce(renderPage(template, page), /<link rel="canonical" href="[^"]*" \/>/, () => '<meta name="robots" content="noindex" />', 'canonical');
+  return replaceOnce(html, /\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => '', 'JSON-LD');
 }
 
 /** sitemap.xml com os endereços e a data da publicação (AAAA-MM-DD). */

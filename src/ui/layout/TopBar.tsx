@@ -1,3 +1,4 @@
+import { SEARCH_HASH } from '../../domain/rules/addresses.ts';
 import { Icon } from '../components/Icon.tsx';
 import type { IconName } from '../components/iconShapes.tsx';
 
@@ -8,7 +9,7 @@ export interface TopBarAction {
   readonly icon: IconName;
 }
 
-const CHANGE_CITY: TopBarAction = { href: '#busca', text: 'Trocar cidade', icon: 'trocar' };
+const CHANGE_CITY: TopBarAction = { href: SEARCH_HASH, text: 'Trocar cidade', icon: 'trocar' };
 
 interface Props {
   readonly placeName: string;

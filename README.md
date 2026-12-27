@@ -46,7 +46,7 @@ As dependências só apontam para dentro: o domínio não conhece React nem `fet
   - nenhum carrossel que gire sozinho.
 - **Gráficos em SVG**, sem biblioteca de gráficos, cada um com uma tabela ou um texto equivalente.
 - **Tom sóbrio:** os riscos aparecem como estimativas, sem alarme.
-- **Páginas estáticas por lugar** (`estado/<slug>/` e `cidade/<slug>/`, com e sem ficha), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos.
+- **Páginas estáticas por lugar** (`estado/<slug>/` e `cidade/<slug>/`, com e sem ficha), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos. Endereço que não existe recebe uma página própria (`404.html`), com o código 404.
 - **Instalável, com os contatos de emergência sem internet:** o navegador guarda uma cópia pequena do site (`scripts/offline/worker.js`), que só entra em uso quando a rede falha. Com ela abrem os contatos das distribuidoras e os direitos de quem ficou sem luz. Os números das cidades vêm sempre da API.
 - **Aba Produtos:** publicidade marcada como tal, com links `rel="sponsored"`. Ela não depende da cidade nem dos números de risco.
 

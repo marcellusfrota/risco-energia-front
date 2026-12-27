@@ -2,7 +2,7 @@
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
 // (distribuidora/<slug>/index.html), das listagens por estado (distribuidoras/<slug>/index.html) e de
 // quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
-// (direitos/index.html e mcp/index.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
+// (direitos/index.html, mcp/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
 // o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
@@ -31,7 +31,7 @@ import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutShe
 import { ApiLuzometroGateway } from '../src/infrastructure/api/apiLuzometroGateway.ts';
 import { createHttpClient } from '../src/infrastructure/http/httpClient.ts';
 import { API_URL } from './publish-plan.mjs';
-import { HELP_SECTION, OUTAGE_SECTION, SITE, assertUniquePaths, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
+import { HELP_SECTION, OUTAGE_SECTION, SITE, assertUniquePaths, llmsPlaces, renderNotFound, renderPage, sitemapXml } from './static-pages.mjs';
 
 const PARALLEL = 4;
 
@@ -164,6 +164,8 @@ export async function generatePages({ api = API_URL, dist = 'dist', today = new 
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'index.html'), renderPage(template, page));
   }
+  // A de endereço que não existe fica fora das listas: não é um endereço para visitar.
+  writeFileSync(join(dist, '404.html'), renderNotFound(template));
   // Sitemap e llms.txt só com as canônicas: a página antiga do Ceará fica de fora.
   const canonical = pages.filter((p) => p.kind !== 'legacy');
   const entry = (p) => ({ name: p.name, url: `${SITE}${p.path}` });

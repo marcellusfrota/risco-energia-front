@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertUniquePaths, escapeHtml, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
+import { assertUniquePaths, escapeHtml, llmsPlaces, renderNotFound, renderPage, sitemapXml } from './static-pages.mjs';
 
 const TEMPLATE = `<!doctype html>
 <html lang="pt-BR">
@@ -112,6 +112,25 @@ describe('página estática de um lugar', () => {
 
   it('para se o modelo mudou e algum trecho não existe', () => {
     expect(() => renderPage(TEMPLATE.replace('<!-- resumo:inicio -->', ''), PAGE)).toThrow(/resumo/);
+  });
+});
+
+describe('página de endereço que não existe', () => {
+  const html = renderNotFound(TEMPLATE);
+
+  it('traz a marca da página, o título e os links, para quem está sem JavaScript', () => {
+    expect(html).toContain('<html lang="pt-BR" data-pagina="nao-encontrada">');
+    expect(html).toContain('<title>Página não encontrada · Luzômetro</title>');
+    expect(html).toContain('<h1>Não encontramos esta página</h1>');
+    expect(html).toContain('<li><a href="/sem-luz">Estou sem luz</a></li>');
+    expect(html).toContain('<p><a href="/">Buscar a sua cidade</a></p>');
+    expect(html).toContain('src="/assets/index-Ab12.js"');
+  });
+
+  it('pede para não ser indexada e não se diz versão de outra página', () => {
+    expect(html).toContain('<meta name="robots" content="noindex" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('application/ld+json');
   });
 });
 

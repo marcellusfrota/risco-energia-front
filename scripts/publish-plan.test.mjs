@@ -96,6 +96,12 @@ describe('envio do front ao S3', () => {
     ]);
   });
 
+  it('a página de endereço que não existe sobe com o nome que a rede procura, como HTML de cache curto', () => {
+    expect(planUploads(['404.html'])).toEqual([
+      { file: '404.html', key: '404.html', contentType: 'text/html; charset=utf-8', cacheControl: 'public, max-age=60' },
+    ]);
+  });
+
   it('recusa arquivo de tipo desconhecido', () => {
     expect(() => planUploads(['assets/mapa.bin'])).toThrow('assets/mapa.bin');
   });

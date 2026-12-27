@@ -17,19 +17,23 @@ export type Route =
   | { readonly kind: 'outage'; readonly slug: string | null }
   | FixedPage;
 
-/** Páginas sem parâmetro: direitos, conector e política de privacidade. */
+/** Páginas sem parâmetro: direitos, conector, política de privacidade e a de endereço que não existe. */
 export interface FixedPage {
-  readonly kind: 'rights' | 'assistant' | 'privacy';
+  readonly kind: 'rights' | 'assistant' | 'privacy' | 'notFound';
 }
 
+export const SEARCH_HASH = '#busca';
 export const RIGHTS_HASH = '#direitos';
 export const ASSISTANT_HASH = '#mcp';
 export const PRIVACY_HASH = '#privacidade';
+/** Marca (`data-pagina`) da página servida no lugar de um endereço que não existe. */
+export const NOT_FOUND_PAGE = 'nao-encontrada';
 
 const FIXED_PAGES: ReadonlyMap<string | undefined, FixedPage['kind']> = new Map([
   ['direitos', 'rights'],
   ['mcp', 'assistant'],
   ['privacidade', 'privacy'],
+  [NOT_FOUND_PAGE, 'notFound'],
 ]);
 
 /** Página fixa pelo nome no endereço (`direitos`, `mcp`, `privacidade`), que é também o valor de `data-pagina`. */
@@ -60,6 +64,7 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
     case 'rights':
     case 'assistant':
     case 'privacy':
+    case 'notFound':
       return { kind: anchor.kind };
   }
 }

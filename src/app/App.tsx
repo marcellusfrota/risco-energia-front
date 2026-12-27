@@ -6,6 +6,7 @@ import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
 import { HomePage } from '../ui/pages/HomePage.tsx';
+import { NotFoundPage } from '../ui/pages/NotFoundPage.tsx';
 import { OutagePage } from '../ui/pages/OutagePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
 import { PrivacyPage } from '../ui/pages/PrivacyPage.tsx';
@@ -31,6 +32,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <AssistantPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'privacy':
       return <PrivacyPage moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'notFound':
+      return <NotFoundPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'home':
       return (
         <HomePage
