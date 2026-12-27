@@ -34,6 +34,24 @@ describe('páginas estáticas: coleta na API', () => {
     expect(pages.find((p) => p.path === '/estado/ceara')?.attribute).toBeUndefined();
   });
 
+  it('junta a escolha e o guia de cada distribuidora para quem está sem luz', async () => {
+    const pages = (await collectPages(fakeGateway({ getMunicipality }))).filter((p) => p.kind === 'outage');
+    expect(pages).toHaveLength(9);
+    expect(pages[0]).toMatchObject({ attribute: 'data-sem-luz', code: '', path: '/sem-luz', name: 'Estou sem luz' });
+    expect(pages.find((p) => p.path === '/sem-luz/enel-ce')).toMatchObject({
+      attribute: 'data-sem-luz', code: 'enel-ce', name: 'Sem luz na área da Enel CE',
+    });
+  });
+
+  it('para se a API tiver uma distribuidora sem guia', async () => {
+    const listDistributors = vi.fn(async (uf) => {
+      const list = await fakeGateway().listDistributors(uf);
+      return { ...list, items: list.items.map((item) => ({ ...item, code: 'nova_sp', name: 'Nova SP' })) };
+    });
+    const getDistributor = vi.fn((uf) => fakeGateway().getDistributor(uf, uf === 'ce' ? 'enel_ce' : 'enel_sp'));
+    await expect(collectPages(fakeGateway({ getMunicipality, listDistributors, getDistributor }))).rejects.toThrow(/guia de falta de luz de Nova SP/);
+  });
+
   it('para sem gravar nada se um estado não tiver as páginas', async () => {
     const listDistributors = vi.fn((uf) => (uf === 'sp' ? Promise.reject(new NotFoundError('sem páginas')) : fakeGateway().listDistributors(uf)));
     await expect(collectPages(fakeGateway({ getMunicipality, listDistributors }))).rejects.toThrow(/A API não tem as páginas das distribuidoras de São Paulo/);

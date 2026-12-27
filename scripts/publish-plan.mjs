@@ -1,7 +1,16 @@
 // Plano do envio do build ao S3: chave, tipo e Cache-Control de cada arquivo, em ordem.
 // Os tipos vêm de uma tabela fixa, sem depender do palpite da AWS CLI pela extensão.
 
+import { overdueGuides, REVIEW_DAYS } from '../src/domain/rules/outage/review.ts';
+
 export const API_URL = 'https://api.luzometro.com.br';
+
+/** Aviso de contatos de falta de luz sem conferência há mais de 90 dias; nulo se estiverem em dia. */
+export function reviewWarning(guides, today) {
+  const names = overdueGuides(guides, today);
+  if (names.length === 0) return null;
+  return `Atenção: contatos de falta de luz conferidos há mais de ${REVIEW_DAYS} dias: ${names.join(', ')}. Confira nas fontes e atualize a data.`;
+}
 
 // O Vite grava o import.meta.env como objeto literal: VITE_API_URL:`...` (o minificador
 // pode usar crase, aspas simples ou duplas). Exemplos em mensagens de erro não casam.

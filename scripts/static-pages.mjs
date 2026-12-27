@@ -32,6 +32,16 @@ function jsonLd(page, url) {
   return JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
 }
 
+/** Lista de links do resumo (as distribuidoras ou os canais de quem está sem luz); sem lista, nada. */
+function linksHtml(links = []) {
+  if (links.length === 0) return [];
+  const items = links.map(({ href, text, note }) => {
+    const after = note === undefined ? '' : `. ${escapeHtml(note)}`;
+    return `          <li><a href="${escapeHtml(href)}">${escapeHtml(text)}</a>${after}</li>`;
+  });
+  return ['        <ul>', ...items, '        </ul>'];
+}
+
 function summaryHtml(summary) {
   const paragraphs = summary.paragraphs.map((text) => `        <p>${escapeHtml(text)}</p>`).join('\n');
   const { href, text } = summary.link;
@@ -39,6 +49,7 @@ function summaryHtml(summary) {
     '<!-- resumo:inicio -->',
     '      <div class="sem-js">',
     `        <h1>${escapeHtml(summary.heading)}</h1>`,
+    ...linksHtml(summary.links),
     paragraphs,
     `        <p><a href="${escapeHtml(href)}">${escapeHtml(text)}</a></p>`,
     '      </div>',
@@ -48,9 +59,10 @@ function summaryHtml(summary) {
 
 /**
  * HTML da página de um lugar ou de uma distribuidora: `page` = { code, path, canonical?, attribute?,
- * summary } (summary vem de staticSummary, withoutSheetSummary ou dos resumos das distribuidoras).
+ * summary } (summary vem de staticSummary, withoutSheetSummary ou dos resumos das distribuidoras e da falta de luz).
  * Sem `canonical`, a canônica é o próprio endereço. `attribute` marca o `<html>` (padrão
- * `data-lugar`; nas distribuidoras, `data-distribuidora` ou `data-distribuidoras`).
+ * `data-lugar`; nas distribuidoras, `data-distribuidora` ou `data-distribuidoras`; na falta de luz,
+ * `data-sem-luz`, vazio na página de escolha).
  */
 export function renderPage(template, page) {
   const url = `${SITE}${page.canonical ?? page.path}`;
@@ -95,14 +107,17 @@ export function assertUniquePaths(pages) {
   }
 }
 
+/** Título da seção de quem está sem luz no llms.txt. */
+export const OUTAGE_SECTION = 'Falta de luz: como avisar a distribuidora';
+
 /**
- * Seções dos lugares para o fim do llms.txt: `places` = { states, cities, distributors? }, cada uma
- * uma lista de { name, url }. As distribuidoras e as listagens entram em ordem de nome.
+ * Seções das páginas para o fim do llms.txt: { states, cities, distributors?, outage? }, cada uma uma
+ * lista de { name, url }. As distribuidoras e as listagens entram em ordem de nome.
  */
-export function llmsPlaces({ states, cities, distributors = [] }) {
+export function llmsPlaces({ states, cities, distributors = [], outage = [] }) {
   const list = (entries) => entries.map(({ name, url }) => `- [${name}](${url})`).join('\n');
   const places = `\n## Estados\n\n${list(states)}\n\n## Municípios\n\n${list(cities)}\n`;
-  if (distributors.length === 0) return places;
   const sorted = [...distributors].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-  return `${places}\n## Distribuidoras\n\n${list(sorted)}\n`;
+  const section = (title, entries) => (entries.length === 0 ? '' : `\n## ${title}\n\n${list(entries)}\n`);
+  return places + section('Distribuidoras', sorted) + section(OUTAGE_SECTION, outage);
 }

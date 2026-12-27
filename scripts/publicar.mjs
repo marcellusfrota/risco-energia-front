@@ -10,8 +10,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
 import { generatePages } from './paginas.mjs';
-import { API_URL, builtApiUrls, planUploads, staleAssets } from './publish-plan.mjs';
+import { API_URL, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
 
 const DIST = 'dist';
 const REGION = 'sa-east-1';
@@ -94,3 +95,5 @@ const uploads = planUploads(listFiles());
 for (const item of uploads) upload(bucket, item);
 console.log(`${uploads.length} arquivos enviados para s3://${bucket}.`);
 if (args.includes('--limpar')) clean(bucket, uploads.map((item) => item.key));
+const warning = reviewWarning(OUTAGE_GUIDES, new Date());
+if (warning !== null) console.warn(warning);

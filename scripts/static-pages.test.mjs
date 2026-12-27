@@ -86,6 +86,22 @@ describe('página estática de um lugar', () => {
     expect(page).not.toContain('data-lugar');
   });
 
+  it('página de escolha de quem está sem luz: o atributo vale mesmo vazio', () => {
+    const page = renderPage(TEMPLATE, { ...PAGE, attribute: 'data-sem-luz', code: '', path: '/sem-luz' });
+    expect(page).toContain('<html lang="pt-BR" data-sem-luz="">');
+  });
+
+  it('resumo com lista de links: cada um com o que o canal pede, escapado', () => {
+    const links = [
+      { href: 'https://wa.me/5519', text: 'WhatsApp (19) 2122-1696', note: 'Mande um "Oi".' },
+      { href: 'tel:0800', text: 'Telefone 0800' },
+    ];
+    const page = renderPage(TEMPLATE, { ...PAGE, summary: { ...PAGE.summary, links } });
+    expect(page).toContain('<li><a href="https://wa.me/5519">WhatsApp (19) 2122-1696</a>. Mande um &quot;Oi&quot;.</li>');
+    expect(page).toContain('<li><a href="tel:0800">Telefone 0800</a></li>');
+    expect(html).not.toContain('<ul>');
+  });
+
   it('para se o modelo mudou e algum trecho não existe', () => {
     expect(() => renderPage(TEMPLATE.replace('<!-- resumo:inicio -->', ''), PAGE)).toThrow(/resumo/);
   });
@@ -124,6 +140,11 @@ describe('sitemap e llms.txt', () => {
       '\n## Distribuidoras\n\n- [A distribuidora do Ceará](https://luzometro.com.br/distribuidoras/ceara)\n' +
         '- [Enel CE](https://luzometro.com.br/distribuidora/enel-ce)\n',
     )).toBe(true);
+  });
+
+  it('llmsPlaces com as páginas de quem está sem luz, no fim', () => {
+    const text = llmsPlaces({ states: [], cities: [], outage: [{ name: 'Estou sem luz', url: 'https://luzometro.com.br/sem-luz' }] });
+    expect(text.endsWith('\n## Falta de luz: como avisar a distribuidora\n\n- [Estou sem luz](https://luzometro.com.br/sem-luz)\n')).toBe(true);
   });
 
   it('para se dois lugares teriam o mesmo endereço, citando os dois', () => {

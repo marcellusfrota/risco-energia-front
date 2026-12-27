@@ -9,11 +9,20 @@ import { periodLabel } from './period.ts';
 import { rankFromEnd } from './position.ts';
 import { statePhrases } from './states.ts';
 
+/** Item da lista de links de um resumo; `note` vem depois do link, como texto. */
+export interface SummaryLink {
+  readonly href: string;
+  readonly text: string;
+  readonly note?: string;
+}
+
 /** Texto da página estática de um lugar, para quem lê a página sem JavaScript. */
 export interface StaticSummary {
   readonly title: string;
   readonly description: string;
   readonly heading: string;
+  /** Lista logo depois do título (os canais de quem está sem luz). */
+  readonly links?: readonly SummaryLink[];
   readonly paragraphs: readonly string[];
   /** Link do fim do resumo: na cidade, a página do estado; no estado, a busca. */
   readonly link: { readonly href: string; readonly text: string };

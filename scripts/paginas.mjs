@@ -1,7 +1,8 @@
 // Gera em dist/, depois do build, as páginas estáticas dos estados (estado/<slug>/index.html), das
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
-// (distribuidora/<slug>/index.html) e das listagens por estado (distribuidoras/<slug>/index.html), o
-// sitemap.xml e a lista das páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
+// (distribuidora/<slug>/index.html), das listagens por estado (distribuidoras/<slug>/index.html) e de
+// quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), o sitemap.xml e a lista das
+// páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
 //
 // Uso, na pasta front/, depois do build:  node scripts/paginas.mjs [--api http://127.0.0.1:8000]
@@ -15,13 +16,16 @@ import { placePath, statePath } from '../src/domain/rules/addresses.ts';
 import { distributorPath, distributorSlug, distributorsPath } from '../src/domain/rules/distributor/addresses.ts';
 import { distributorsTitle } from '../src/domain/rules/distributor/list.ts';
 import { distributorSummary, distributorsSummary } from '../src/domain/rules/distributor/staticSummary.ts';
+import { guideByCode, OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
+import { outagePath } from '../src/domain/rules/outage/links.ts';
+import { outageChoiceSummary, outageGuideSummary } from '../src/domain/rules/outage/staticSummary.ts';
 import { statePhrases } from '../src/domain/rules/states.ts';
 import { staticSummary } from '../src/domain/rules/staticSummary.ts';
 import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutSheet.ts';
 import { ApiLuzometroGateway } from '../src/infrastructure/api/apiLuzometroGateway.ts';
 import { createHttpClient } from '../src/infrastructure/http/httpClient.ts';
 import { API_URL } from './publish-plan.mjs';
-import { SITE, assertUniquePaths, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
+import { OUTAGE_SECTION, SITE, assertUniquePaths, llmsPlaces, renderPage, sitemapXml } from './static-pages.mjs';
 
 const PARALLEL = 4;
 
@@ -46,7 +50,7 @@ async function mapLimited(items, limit, fn) {
 function writeLlms(dist, places) {
   const path = join(dist, 'llms.txt');
   const text = readFileSync(path, 'utf8');
-  const starts = ['\n## Estados', '\n## Municípios', '\n## Distribuidoras'].map((heading) => text.indexOf(heading)).filter((i) => i >= 0);
+  const starts = ['\n## Estados', '\n## Municípios', '\n## Distribuidoras', `\n## ${OUTAGE_SECTION}`].map((heading) => text.indexOf(heading)).filter((i) => i >= 0);
   const base = (starts.length > 0 ? text.slice(0, Math.min(...starts)) : text).replace(/\s+$/, '\n');
   writeFileSync(path, base + llmsPlaces(places));
 }
@@ -74,7 +78,7 @@ async function statePages(gateway, ref) {
   ];
 }
 
-/** A listagem das distribuidoras de um estado e a página de cada uma. */
+/** As distribuidoras de um estado e as páginas delas: a listagem e a de cada uma. */
 async function distributorPages(gateway, ref) {
   let list;
   try {
@@ -86,7 +90,7 @@ async function distributorPages(gateway, ref) {
     );
   }
   const pages = await mapLimited(list.items, PARALLEL, (item) => gateway.getDistributor(ref.code, item.code));
-  return [
+  const listing = [
     {
       kind: 'distributors', attribute: 'data-distribuidoras', code: ref.code,
       name: distributorsTitle(ref, list.items.length), path: distributorsPath(ref.name), summary: distributorsSummary(list, ref),
@@ -96,15 +100,32 @@ async function distributorPages(gateway, ref) {
       name: page.name, path: distributorPath(page.code), summary: distributorSummary(page, ref),
     })),
   ];
+  return { distributors: list.items, pages: listing };
 }
 
-/** Todas as páginas estáticas, sem gravar nada: as dos estados e cidades e as das distribuidoras. */
+/** A escolha da distribuidora e o guia de cada uma. Não vêm da API, mas toda distribuidora dela precisa ter guia. */
+function outagePages(distributors) {
+  const missing = distributors.filter((d) => guideByCode(d.code) === null).map((d) => d.name);
+  if (missing.length > 0) {
+    throw new Error(`Falta o guia de falta de luz de ${missing.join(', ')} (src/domain/rules/outage/guides/). Nada foi gerado.`);
+  }
+  const page = (code, path, summary) => ({ kind: 'outage', attribute: 'data-sem-luz', code, name: summary.heading, path, summary });
+  return [
+    page('', outagePath(), outageChoiceSummary()),
+    ...OUTAGE_GUIDES.map((guide) => page(distributorSlug(guide.code), outagePath(guide.code), outageGuideSummary(guide))),
+  ];
+}
+
+/** Todas as páginas estáticas, sem gravar nada: as dos estados, das cidades, das distribuidoras e de quem está sem luz. */
 export async function collectPages(gateway) {
   const pages = [];
+  const distributors = [];
   for (const ref of await gateway.listStates()) {
-    pages.push(...(await statePages(gateway, ref)), ...(await distributorPages(gateway, ref)));
+    const own = await distributorPages(gateway, ref);
+    distributors.push(...own.distributors);
+    pages.push(...(await statePages(gateway, ref)), ...own.pages);
   }
-  return pages;
+  return [...pages, ...outagePages(distributors)];
 }
 
 export async function generatePages({ api = API_URL, dist = 'dist', today = new Date() } = {}) {
@@ -131,6 +152,7 @@ export async function generatePages({ api = API_URL, dist = 'dist', today = new 
       .sort((a, b) => compareNames(a.name, b.name))
       .map(entry),
     distributors: canonical.filter((p) => p.kind === 'distributor' || p.kind === 'distributors').map(entry),
+    outage: canonical.filter((p) => p.kind === 'outage').map(entry),
   });
   return pages.length;
 }

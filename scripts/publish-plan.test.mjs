@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { API_URL, builtApiUrls, planUploads, staleAssets } from './publish-plan.mjs';
+import { API_URL, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
+
+describe('revisão dos contatos de falta de luz', () => {
+  const guides = [
+    { name: 'Enel CE', checkedOn: '2026-12-27' },
+    { name: 'EDP SP', checkedOn: '2027-03-01' },
+  ];
+
+  it('no prazo, nenhum aviso', () => {
+    expect(reviewWarning(guides, new Date('2027-03-27T12:00:00Z'))).toBeNull();
+  });
+
+  it('passados 90 dias, cita só quem venceu', () => {
+    const warning = reviewWarning(guides, new Date('2027-03-28T12:00:00Z'));
+    expect(warning).toContain('Enel CE');
+    expect(warning).toContain('90 dias');
+    expect(warning).not.toContain('EDP SP');
+  });
+});
 
 describe('envio do front ao S3', () => {
   it('manda os assets primeiro e o index.html por último', () => {

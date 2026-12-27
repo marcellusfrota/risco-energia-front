@@ -2,7 +2,7 @@
 
 > Estimativas de quanto, quando e por que falta energia em cada município do Ceará e do estado de São Paulo, com a chance de uma interrupção relevante na próxima semana e no próximo mês. Projeto independente de pesquisa, feito com dados públicos, sem relação com as distribuidoras nem com a ANEEL.
 
-Os números são estimativas, não avisos oficiais. Se a luz faltou agora, use os canais de atendimento da sua distribuidora.
+Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja como avisar a sua distribuidora em https://luzometro.com.br/sem-luz: cada página traz os canais oficiais dela, com a fonte e a data da conferência. O Luzômetro não sabe se há falta de energia neste momento nem registra a falta.
 
 ### O que o site mostra, para cada estado e para cada município com ficha própria
 
