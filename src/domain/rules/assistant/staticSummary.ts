@@ -4,6 +4,7 @@ import {
   ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_TITLE, CONNECT_BY_ADDRESS,
   CONNECT_BY_SEARCH, MCP_URL,
 } from './texts.ts';
+import { WIDGET_LIMITS, WIDGET_REQUEST, WIDGET_TITLE } from './widget.ts';
 
 /** Página estática do conector (`/mcp`), para quem a lê antes ou sem o JavaScript. */
 export function assistantSummary(): StaticSummary {
@@ -18,6 +19,7 @@ export function assistantSummary(): StaticSummary {
       `${CONNECT_BY_ADDRESS.title}, ${MCP_URL}: ${CONNECT_BY_ADDRESS.steps.join(' ')}`,
       ASSISTANT_OTHERS,
       `Perguntas para começar: ${ASSISTANT_EXAMPLES.join(' ')}`,
+      `${WIDGET_TITLE}. Peça ao Claude: “${WIDGET_REQUEST}” ${WIDGET_LIMITS}`,
       ASSISTANT_PRIVACY,
       INDEPENDENCE,
     ],

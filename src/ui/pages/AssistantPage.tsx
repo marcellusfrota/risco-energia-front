@@ -10,6 +10,7 @@ import { Note, Paragraph } from '../components/text.tsx';
 import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { ConnectSteps } from './ConnectSteps.tsx';
+import { WidgetSection } from './WidgetSection.tsx';
 
 const HEADING = 'font-title text-[1.5rem] leading-[1.2] font-semibold';
 
@@ -52,6 +53,7 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
           ))}
         </ul>
       </div>
+      <WidgetSection headingClass={HEADING} />
       <div className="grid gap-3">
         <h2 className={HEADING}>Privacidade</h2>
         <Paragraph>{ASSISTANT_PRIVACY}</Paragraph>

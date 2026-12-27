@@ -88,6 +88,30 @@ describe('Use o Luzômetro no Claude', () => {
     expect(screen.queryByText(/Endereço copiado/)).not.toBeInTheDocument();
   });
 
+  it('ensina a pedir o widget: o pedido para copiar, a autorização, a ajuda de cada celular e os limites', async () => {
+    const user = userEvent.setup();
+    open('#mcp');
+    const widget = within(screen.getByRole('region', { name: 'Crie um widget no celular' }));
+    await user.click(widget.getByRole('button', { name: 'Copiar o pedido' }));
+    expect(await navigator.clipboard.readText()).toBe(
+      'Crie um widget para a tela inicial do meu celular com a chance de faltar luz na próxima semana e no próximo mês, ' +
+        'usando o conector Luzômetro. Deixe a cidade configurável e mostre as datas de cada período. ' +
+        'Escreva que é uma estimativa e o dia em que ela foi feita. Atualize uma vez por dia.',
+    );
+    expect(widget.getByText('Pedido copiado. Agora é só colar no Claude.')).toBeVisible();
+    expect(widget.getByText(/autorize o uso do conector/)).toBeInTheDocument();
+    expect(widget.getByText(/planos pagos/)).toHaveTextContent(/Android 12 ou iOS 26\.4/);
+    expect(widget.getByText(/não um aviso oficial/)).toBeInTheDocument();
+    const help = widget.getAllByRole('link');
+    expect(help.map((link) => link.textContent)).toEqual([
+      'Ajuda do Claude para Android (abre em nova aba)', 'Ajuda do Claude para iPhone (abre em nova aba)',
+    ]);
+    expect(help.map((link) => link.getAttribute('href'))).toEqual([
+      expect.stringMatching(/^https:\/\/support\.claude\.com\/.*18999073/),
+      expect.stringMatching(/^https:\/\/support\.claude\.com\/.*18999074/),
+    ]);
+  });
+
   it('na página estática, o endereço sem # abre a página', () => {
     document.documentElement.dataset.pagina = 'mcp';
     open('');

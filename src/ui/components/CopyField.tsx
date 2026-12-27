@@ -33,7 +33,7 @@ export function CopyField({ value, texts }: Props) {
   return (
     <div className="grid gap-2">
       <p className="relative rounded-card bg-white-soft py-4 pr-16 pl-5">
-        <code className="text-note font-bold break-all select-all">{value}</code>
+        <code className="text-note font-bold wrap-anywhere select-all">{value}</code>
         <button
           type="button"
           aria-label={texts.button}
