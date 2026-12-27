@@ -7,7 +7,7 @@ import { GuideLinks } from './GuideLinks.tsx';
 export function GuidesByState() {
   return (
     <div className="grid gap-5">
-      <h2 className="font-title text-[1.5rem] leading-[1.2] font-semibold">Ou escolha a distribuidora</h2>
+      <h2 className="font-title text-[1.5rem] leading-[1.2] font-semibold">Escolha a distribuidora</h2>
       <Note>{BILL_HINT}</Note>
       {guidesByState().map((state) => (
         <div key={state.code}>

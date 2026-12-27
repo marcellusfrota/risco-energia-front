@@ -102,6 +102,14 @@ describe('página estática de um lugar', () => {
     expect(html).not.toContain('<ul>');
   });
 
+  it('resumo com introdução: ela vem antes da lista de links', () => {
+    const links = [{ href: 'tel:0800', text: 'Telefone 0800' }];
+    const page = renderPage(TEMPLATE, { ...PAGE, summary: { ...PAGE.summary, intro: ['Fio caído? <Longe>.'], links } });
+    const order = ['<h1>', '<p>Fio caído? &lt;Longe&gt;.</p>', '<ul>', '<p>Segundo.</p>'].map((text) => page.indexOf(text));
+    expect(order.every((position) => position >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
   it('para se o modelo mudou e algum trecho não existe', () => {
     expect(() => renderPage(TEMPLATE.replace('<!-- resumo:inicio -->', ''), PAGE)).toThrow(/resumo/);
   });

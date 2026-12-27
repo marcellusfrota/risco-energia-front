@@ -41,6 +41,18 @@ describe('textos do guia', () => {
   });
 });
 
+describe('WhatsApp da Enel', () => {
+  it('explica o DDD do Rio nos dois estados', () => {
+    for (const code of ['enel_ce', 'enel_sp']) {
+      const whatsapp = guideByCode(code)?.channels.find((c) => c.kind === 'whatsapp');
+      expect(whatsapp).toMatchObject({
+        value: '(21) 99601-9608',
+        note: 'O DDD é 21 mesmo: a Enel usa este número no Ceará e em São Paulo.',
+      });
+    }
+  });
+});
+
 describe('lista por estado', () => {
   it('Ceará e São Paulo, cada guia uma vez só', () => {
     const groups = guidesByState();

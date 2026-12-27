@@ -57,8 +57,9 @@ function byKey(a, b) {
 }
 
 // Páginas estáticas: dist/<pasta>/<slug>/index.html sobe como <pasta>/<slug>, sem extensão. As
-// pastas são as dos lugares (cidade, estado) e as das distribuidoras (distribuidora, distribuidoras).
-const PLACE_PAGE = /^(cidade|estado|distribuidora|distribuidoras)\/([^/]+)\/index\.html$/;
+// pastas são as dos lugares (cidade, estado), as das distribuidoras (distribuidora, distribuidoras) e a
+// de quem está sem luz, que também tem a própria página: dist/sem-luz/index.html sobe como sem-luz.
+const STATIC_PAGE = /^((?:cidade|estado|distribuidora|distribuidoras|sem-luz)\/[^/]+|sem-luz)\/index\.html$/;
 
 /**
  * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios ({ file, key, ... }):
@@ -68,8 +69,7 @@ const PLACE_PAGE = /^(cidade|estado|distribuidora|distribuidoras)\/([^/]+)\/inde
 export function planUploads(files) {
   return files
     .map((file) => {
-      const page = PLACE_PAGE.exec(file);
-      const key = page ? `${page[1]}/${page[2]}` : file;
+      const key = STATIC_PAGE.exec(file)?.[1] ?? file;
       const contentType = CONTENT_TYPES[extensionOf(file)];
       if (!contentType) throw new Error(`Arquivo sem tipo conhecido no build: ${file}`);
       const cacheControl = key.startsWith('assets/') ? IMMUTABLE : SHORT;

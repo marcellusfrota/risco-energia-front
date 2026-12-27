@@ -4,6 +4,7 @@ import { fakeGateway } from '../src/test/fakeGateway.ts';
 import { ceCities, fortaleza } from '../src/test/fixtures.ts';
 import { spCities } from '../src/test/fixtures-sp.ts';
 import { collectPages } from './paginas.mjs';
+import { planUploads } from './publish-plan.mjs';
 
 // A porta falsa só tem a ficha de três cidades; aqui, toda cidade das listas ganha uma ficha
 // SINTÉTICA com o próprio nome, para as páginas dos estados não pararem a coleta.
@@ -24,6 +25,13 @@ describe('páginas estáticas: coleta na API', () => {
       '/cidade/fortaleza',
     ]));
     expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it('toda página sobe com o próprio endereço como chave, sem extensão', async () => {
+    const paths = (await collectPages(fakeGateway({ getMunicipality }))).map((p) => p.path.slice(1));
+    const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
+    expect([...keys].sort()).toEqual([...paths].sort());
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce']));
   });
 
   it('a página da distribuidora leva o slug no atributo', async () => {

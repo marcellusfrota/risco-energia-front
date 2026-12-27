@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { OUTAGE_SEARCH, OUTAGE_SEARCH_OFF } from '../../domain/rules/outage/texts.ts';
+import { RetryButton } from '../components/RetryButton.tsx';
 import { Note } from '../components/text.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import type { Loaded } from './combineQueries.ts';
@@ -11,12 +12,17 @@ interface Props {
   readonly onPick: (city: SearchCity) => void;
 }
 
-/** Busca da distribuidora pela cidade. Sem a API, só um aviso: a lista das distribuidoras segue na página. */
+/** Busca da distribuidora pela cidade. Sem a API, um aviso e o botão de tentar de novo: a lista das distribuidoras segue na página. */
 export function CityGuideSearch({ search, onPick }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   switch (search.status) {
     case 'error':
-      return <Note>{OUTAGE_SEARCH_OFF}</Note>;
+      return (
+        <div className="grid justify-items-start gap-3">
+          <Note>{OUTAGE_SEARCH_OFF}</Note>
+          <RetryButton onRetry={search.retry} />
+        </div>
+      );
     case 'loading':
       // A altura da busca, para a lista de baixo não pular quando ela chegar.
       return (

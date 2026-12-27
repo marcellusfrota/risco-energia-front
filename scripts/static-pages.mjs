@@ -43,14 +43,15 @@ function linksHtml(links = []) {
 }
 
 function summaryHtml(summary) {
-  const paragraphs = summary.paragraphs.map((text) => `        <p>${escapeHtml(text)}</p>`).join('\n');
+  const paragraphs = (texts = []) => texts.map((text) => `        <p>${escapeHtml(text)}</p>`);
   const { href, text } = summary.link;
   return [
     '<!-- resumo:inicio -->',
     '      <div class="sem-js">',
     `        <h1>${escapeHtml(summary.heading)}</h1>`,
+    ...paragraphs(summary.intro),
     ...linksHtml(summary.links),
-    paragraphs,
+    ...paragraphs(summary.paragraphs),
     `        <p><a href="${escapeHtml(href)}">${escapeHtml(text)}</a></p>`,
     '      </div>',
     '      <!-- resumo:fim -->',

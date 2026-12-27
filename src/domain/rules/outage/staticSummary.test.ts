@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { guideByCode, OUTAGE_GUIDES } from './guides/index.ts';
 import { outageChoiceSummary, outageGuideSummary } from './staticSummary.ts';
-import { guideNotice, OUTAGE_NOTICE, SAFETY } from './texts.ts';
+import { BILL_HINT, guideNotice, OUTAGE_LEAD, OUTAGE_NOTICE, SAFETY } from './texts.ts';
 
 describe('resumo das páginas de quem está sem luz (sem JavaScript)', () => {
   it('escolha: um link por distribuidora, com o estado', () => {
@@ -11,6 +11,7 @@ describe('resumo das páginas de quem está sem luz (sem JavaScript)', () => {
     expect(summary.links).toHaveLength(OUTAGE_GUIDES.length);
     expect(summary.links).toContainEqual({ href: '/sem-luz/enel-ce', text: 'Enel CE (Ceará)' });
     expect(summary.links).toContainEqual({ href: '/sem-luz/elektro', text: 'Neoenergia Elektro (São Paulo)' });
+    expect(summary.intro).toEqual([OUTAGE_LEAD, BILL_HINT]);
     expect(summary.paragraphs).toContain(OUTAGE_NOTICE);
     expect(summary.link).toEqual({ href: '/', text: 'Ver como é a energia na sua cidade' });
   });
@@ -25,7 +26,8 @@ describe('resumo das páginas de quem está sem luz (sem JavaScript)', () => {
       expect(note).toBe(channel.note);
     });
     expect(summary.description.length).toBeLessThanOrEqual(160);
-    expect(summary.paragraphs).toEqual(expect.arrayContaining([`${SAFETY.title} ${SAFETY.text}`, guideNotice(name)]));
+    expect(summary.intro).toEqual([`${SAFETY.title} ${SAFETY.text}`]);
+    expect(summary.paragraphs).toContain(guideNotice(name));
     expect(summary.link).toEqual({ href: '/sem-luz', text: 'Escolher outra distribuidora' });
   });
 

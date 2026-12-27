@@ -21,7 +21,9 @@ export interface StaticSummary {
   readonly title: string;
   readonly description: string;
   readonly heading: string;
-  /** Lista logo depois do título (os canais de quem está sem luz). */
+  /** Parágrafos antes da lista de links; só fazem sentido com ela. */
+  readonly intro?: readonly string[];
+  /** Lista antes dos outros parágrafos (os canais de quem está sem luz). */
   readonly links?: readonly SummaryLink[];
   readonly paragraphs: readonly string[];
   /** Link do fim do resumo: na cidade, a página do estado; no estado, a busca. */

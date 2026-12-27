@@ -88,6 +88,8 @@ function clean(bucket, builtKeys) {
 
 const args = process.argv.slice(2);
 const bucket = readBucket(args);
+const warning = reviewWarning(OUTAGE_GUIDES, new Date());
+if (warning !== null) console.warn(warning);
 build();
 checkBuild();
 console.log(`${await generatePages({ api: API_URL, dist: DIST })} páginas estáticas geradas.`);
@@ -95,5 +97,3 @@ const uploads = planUploads(listFiles());
 for (const item of uploads) upload(bucket, item);
 console.log(`${uploads.length} arquivos enviados para s3://${bucket}.`);
 if (args.includes('--limpar')) clean(bucket, uploads.map((item) => item.key));
-const warning = reviewWarning(OUTAGE_GUIDES, new Date());
-if (warning !== null) console.warn(warning);

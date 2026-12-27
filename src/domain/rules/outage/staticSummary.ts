@@ -17,7 +17,8 @@ export function outageChoiceSummary(): StaticSummary {
     description:
       'Faltou luz no Ceará ou no estado de São Paulo? Ache a sua distribuidora e veja o WhatsApp, o telefone e os outros canais oficiais para avisar.',
     heading: OUTAGE_TITLE,
-    paragraphs: [OUTAGE_LEAD, BILL_HINT, SAFETY_LINE, OUTAGE_NOTICE],
+    intro: [OUTAGE_LEAD, BILL_HINT],
+    paragraphs: [SAFETY_LINE, OUTAGE_NOTICE],
     links: guidesByState().flatMap((state) =>
       state.guides.map((guide) => ({ href: outagePath(guide.code), text: `${guide.name} (${state.name})` })),
     ),
@@ -37,8 +38,8 @@ export function outageGuideSummary(guide: OutageGuide): StaticSummary {
     links: guide.channels.map(({ kind, value, href, note }) => ({
       href, text: `${CHANNEL_LABELS[kind]}: ${value}`, ...(note === undefined ? {} : { note }),
     })),
+    intro: [SAFETY_LINE],
     paragraphs: [
-      SAFETY_LINE,
       HAVE_BILL,
       ...(app === null ? [] : [app]),
       ...complaintSteps(guide),

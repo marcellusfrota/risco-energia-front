@@ -95,6 +95,15 @@ describe('Estou sem luz: escolha da distribuidora', () => {
     expect(guideLinks()).toHaveLength(8);
   });
 
+  it('se a lista de cidades falhar, dá para tentar de novo sem sair da página', async () => {
+    const user = userEvent.setup();
+    const listMunicipalities = vi.fn((uf: string) => Promise.resolve(uf === 'sp' ? spCities : ceCities));
+    listMunicipalities.mockRejectedValueOnce(new DataUnavailableError('x'));
+    open('#sem-luz', fakeGateway({ listMunicipalities }));
+    await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+    expect(await screen.findByRole('combobox', { name: CITY })).toBeInTheDocument();
+  });
+
   it('endereço de distribuidora desconhecida mostra a escolha', () => {
     open('#sem-luz=light-rj');
     expect(screen.getByRole('heading', { level: 1, name: 'Estou sem luz' })).toBeInTheDocument();

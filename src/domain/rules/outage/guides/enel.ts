@@ -4,7 +4,8 @@ import { accessible, ALL_DAY, BUSINESS_HOURS, BUSINESS_HOURS_NO_HOLIDAYS, phone,
 const PLANS =
   'https://www.enel.com.br/content/dam/enel-br/megamenu/' +
   'diretrizes-para-gerenciamento-de-emerg%C3%AAncia-e-crise-no-sistema-el%C3%A9trico/2026/';
-const WHATSAPP = '(21) 99601-9608';
+/** O mesmo WhatsApp nas duas páginas da Enel; a nota responde a quem estranha o DDD do Rio. */
+const WHATSAPP = whatsapp('(21) 99601-9608', 'O DDD é 21 mesmo: a Enel usa este número no Ceará e em São Paulo.');
 const APP = 'entre na sua conta, abra Serviços e escolha Informar falta de energia.';
 const OMBUDSMAN = { label: 'Enel, ouvidoria', url: 'https://www.enel.com.br/pt-saopaulo/atendimento/ouvidoria.html' };
 
@@ -13,7 +14,7 @@ export const ENEL_CE: OutageGuide = {
   name: 'Enel CE',
   state: 'ce',
   channels: [
-    whatsapp(WHATSAPP),
+    WHATSAPP,
     phone('0800 285 0196', ALL_DAY),
     site('Agência Virtual', 'https://www.enel.com.br/pt-ceara/login.html', 'Pede login.'),
     accessible('0800 280 1887'),
@@ -33,7 +34,7 @@ export const ENEL_SP: OutageGuide = {
   name: 'Enel SP',
   state: 'sp',
   channels: [
-    whatsapp(WHATSAPP),
+    WHATSAPP,
     phone('0800 72 72 196', ALL_DAY),
     site('Aviso de falta de luz', 'https://portalhome.eneldistribuicaosp.com.br/#/sem-luz/publico/localizar'),
     sms('27373', 'Grátis. Escreva LUZ e o número da instalação, que está na conta. Exemplo: LUZ012345678.'),
