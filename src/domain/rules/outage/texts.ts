@@ -52,13 +52,14 @@ export function appLine(guide: OutageGuide): string | null {
   return guide.app === undefined ? null : `No aplicativo da ${guide.name}, ${guide.app}`;
 }
 
-/** O que fazer depois de avisar: protocolo, ouvidoria e ANEEL. */
-export function complaintSteps(guide: OutageGuide): string[] {
+/** O que fazer depois de avisar: protocolo, ouvidoria e ANEEL. Sem guia, vale para qualquer distribuidora. */
+export function complaintSteps(guide: OutageGuide | null): string[] {
+  const ombudsman = guide?.ombudsman ?? null;
   // Espaço que não quebra: o número fica inteiro na mesma linha.
-  const contact = guide.ombudsman === null ? '' : `: ${guide.ombudsman.phone.replaceAll(' ', '\u00a0')}, ${guide.ombudsman.hours}`;
+  const contact = ombudsman === null ? '' : `: ${ombudsman.phone.replaceAll(' ', '\u00a0')}, ${ombudsman.hours}`;
   return [
     'Guarde o número do protocolo: a ouvidoria pede esse número.',
-    `Se não resolver, fale com a ouvidoria da ${guide.name}${contact}.`,
+    `Se não resolver, fale com a ouvidoria da ${guide?.name ?? 'distribuidora'}${contact}.`,
     'Se ainda assim não resolver, reclame na ANEEL: telefone 167, de segunda a sábado, das 8h às 20h.',
   ];
 }

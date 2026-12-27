@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
+import { RIGHT_TOPICS } from '../src/domain/rules/rights/topics.ts';
 import { generatePages } from './paginas.mjs';
 import { API_URL, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
 
@@ -88,7 +89,7 @@ function clean(bucket, builtKeys) {
 
 const args = process.argv.slice(2);
 const bucket = readBucket(args);
-const warning = reviewWarning(OUTAGE_GUIDES, new Date());
+const warning = reviewWarning([...OUTAGE_GUIDES, ...RIGHT_TOPICS.map((topic) => ({ name: topic.title, checkedOn: topic.checkedOn }))], new Date());
 if (warning !== null) console.warn(warning);
 build();
 checkBuild();

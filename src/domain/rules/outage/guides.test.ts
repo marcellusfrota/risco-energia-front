@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OutageChannel } from '../../models/outageGuide.ts';
 import { guideByCode, guideBySlug, OUTAGE_GUIDES } from './guides/index.ts';
-import { overdueGuides, REVIEW_DAYS } from './review.ts';
+import { overdueNames, REVIEW_DAYS } from './review.ts';
 
 const digits = (text: string) => text.replace(/\D/g, '');
 const channels: [string, OutageChannel][] = OUTAGE_GUIDES.flatMap((g) => g.channels.map((c): [string, OutageChannel] => [g.name, c]));
@@ -53,8 +53,8 @@ describe('guias de falta de luz', () => {
 describe('revisão dos guias', () => {
   it(`avisa quando a conferência passou de ${String(REVIEW_DAYS)} dias`, () => {
     const guides = [{ name: 'A', checkedOn: '2026-12-27' }, { name: 'B', checkedOn: '2026-09-27' }];
-    expect(overdueGuides(guides, new Date('2026-12-27T12:00:00Z'))).toEqual(['B']);
-    expect(overdueGuides(guides, new Date('2027-03-27T12:00:00Z'))).toEqual(['B']);
-    expect(overdueGuides(guides, new Date('2027-03-28T12:00:00Z'))).toEqual(['A', 'B']);
+    expect(overdueNames(guides, new Date('2026-12-27T12:00:00Z'))).toEqual(['B']);
+    expect(overdueNames(guides, new Date('2027-03-27T12:00:00Z'))).toEqual(['B']);
+    expect(overdueNames(guides, new Date('2027-03-28T12:00:00Z'))).toEqual(['A', 'B']);
   });
 });

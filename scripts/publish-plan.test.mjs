@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { API_URL, builtApiUrls, planUploads, reviewWarning, staleAssets } from './publish-plan.mjs';
 
-describe('revisão dos contatos de falta de luz', () => {
+describe('revisão dos contatos e das regras', () => {
   const guides = [
     { name: 'Enel CE', checkedOn: '2026-12-27' },
     { name: 'EDP SP', checkedOn: '2027-03-01' },
@@ -16,6 +16,12 @@ describe('revisão dos contatos de falta de luz', () => {
     expect(warning).toContain('Enel CE');
     expect(warning).toContain('90 dias');
     expect(warning).not.toContain('EDP SP');
+  });
+
+  it('uma regra da ANEEL vencida há 91 dias também entra', () => {
+    const rule = { name: 'Falta de luz longa', checkedOn: '2026-12-27' };
+    const warning = reviewWarning([{ name: 'EDP SP', checkedOn: '2027-03-01' }, rule], new Date('2027-03-28T12:00:00Z'));
+    expect(warning).toMatch(/contatos ou regras.*Falta de luz longa/);
   });
 });
 
