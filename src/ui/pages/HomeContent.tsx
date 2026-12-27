@@ -4,7 +4,7 @@ import { chosenState, stateChoices } from '../../domain/models/stateChoice.ts';
 import type { StateSummary } from '../../domain/models/states.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
-import { privacyText } from '../../domain/rules/privacy.ts';
+import { privacyText } from '../../domain/rules/privacy/notice.ts';
 import { Icon } from '../components/Icon.tsx';
 import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';

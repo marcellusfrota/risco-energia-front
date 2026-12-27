@@ -1,6 +1,7 @@
+import { PRIVACY_HASH } from '../../domain/rules/addresses.ts';
 import {
   ASSISTANT_CONTACT, ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_STEPS,
-  ASSISTANT_TITLE, MCP_COPY, MCP_URL,
+  ASSISTANT_TITLE, MCP_COPY, MCP_URL, POLICY_LINK,
 } from '../../domain/rules/assistant/texts.ts';
 import { INDEPENDENCE } from '../../domain/rules/independence.ts';
 import { CopyField } from '../components/CopyField.tsx';
@@ -49,6 +50,9 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
       <div className="grid gap-3">
         <h2 className={HEADING}>Privacidade</h2>
         <Paragraph>{ASSISTANT_PRIVACY}</Paragraph>
+        <a href={PRIVACY_HASH} className="inline-block justify-self-start py-[0.55rem] font-bold">
+          {POLICY_LINK}
+        </a>
         <a href={ASSISTANT_CONTACT.url} target="_blank" rel="noopener" className="inline-block justify-self-start py-[0.55rem] font-bold">
           {ASSISTANT_CONTACT.label}
           <span className="sr-only"> (abre em nova aba)</span>

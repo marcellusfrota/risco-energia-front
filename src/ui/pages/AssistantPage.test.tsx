@@ -41,6 +41,8 @@ describe('Use o Luzômetro no Claude', () => {
   it('a privacidade fala com quem usa: o que não guardamos e o que não enviar, sem detalhe técnico nosso', () => {
     expect(ASSISTANT_PRIVACY).toMatch(/não guarda as perguntas nem quem perguntou/);
     expect(ASSISTANT_PRIVACY).not.toMatch(/Cloudflare|hospeda/i);
+    // A cidade consultada fica 14 dias no registro da API: "só o total" não seria exato.
+    expect(ASSISTANT_PRIVACY).not.toMatch(/só o total/);
     expect(ASSISTANT_PRIVACY).toMatch(/Não envie endereço, CPF nem número da conta de luz/);
   });
 

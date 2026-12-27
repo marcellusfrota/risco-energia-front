@@ -3,7 +3,7 @@ import { causeCategory, causeLead, orderedCauses } from './causes.ts';
 import { chanceSentence, chanceTexts, cityWideChance } from './chance.ts';
 import { hoursComparison } from './hours.ts';
 import { rankFromEnd } from './position.ts';
-import { privacyText } from './privacy.ts';
+import { privacyText } from './privacy/notice.ts';
 import { CENTERED_SCREENS, screenNames, screenOrder } from './screens.ts';
 import { forecast, meta } from '../../test/fixtures.ts';
 import type { Segment } from '../format/rich.ts';

@@ -7,7 +7,7 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * Assim os links já compartilhados continuam valendo, em qualquer hospedagem estática.
  * As distribuidoras: `#d=<slug>&tela=<id>` e a listagem de um estado, `#distribuidoras=<sigla>`.
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
- * Páginas fixas: `#direitos` (regras da ANEEL) e `#mcp` (conector para assistentes).
+ * Páginas fixas: `#direitos` (regras da ANEEL), `#mcp` (conector para assistentes) e `#privacidade`.
  */
 export type Route =
   | { readonly kind: 'home'; readonly focusSearch: boolean }
@@ -17,16 +17,25 @@ export type Route =
   | { readonly kind: 'outage'; readonly slug: string | null }
   | FixedPage;
 
-/** Páginas sem parâmetro: direitos e conector. */
-export type FixedPage = { readonly kind: 'rights' } | { readonly kind: 'assistant' };
+/** Páginas sem parâmetro: direitos, conector e política de privacidade. */
+export interface FixedPage {
+  readonly kind: 'rights' | 'assistant' | 'privacy';
+}
 
 export const RIGHTS_HASH = '#direitos';
 export const ASSISTANT_HASH = '#mcp';
+export const PRIVACY_HASH = '#privacidade';
 
-/** Página fixa pelo nome no endereço (`direitos`, `mcp`), que é também o valor de `data-pagina`. */
+const FIXED_PAGES: ReadonlyMap<string | undefined, FixedPage['kind']> = new Map([
+  ['direitos', 'rights'],
+  ['mcp', 'assistant'],
+  ['privacidade', 'privacy'],
+]);
+
+/** Página fixa pelo nome no endereço (`direitos`, `mcp`, `privacidade`), que é também o valor de `data-pagina`. */
 export function fixedPage(name: string | undefined): FixedPage | null {
-  if (name === 'direitos') return { kind: 'rights' };
-  return name === 'mcp' ? { kind: 'assistant' } : null;
+  const kind = FIXED_PAGES.get(name);
+  return kind === undefined ? null : { kind };
 }
 
 /** A página estática em que o site abriu (`data-lugar`, `data-distribuidora`, `data-distribuidoras`, `data-sem-luz` ou `data-pagina`). */
@@ -50,13 +59,14 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
       return { kind: 'outage', slug: anchor.slug };
     case 'rights':
     case 'assistant':
+    case 'privacy':
       return { kind: anchor.kind };
   }
 }
 
 /**
  * Lê o hash. Na página estática (`anchor`), um hash vazio ou só com a tela abre essa página;
- * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras=`, `#sem-luz`, `#direitos` e `#mcp` valem como em qualquer página.
+ * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras=`, `#sem-luz` e as páginas fixas valem como em qualquer página.
  */
 export function parseHash(hash: string, anchor: PageAnchor | null = null): Route {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
@@ -82,7 +92,8 @@ export function isSamePage(route: Route, anchor: PageAnchor | null): boolean {
   if (route.kind === 'distributor' && anchor.kind === 'distributor') return route.slug === anchor.slug;
   if (route.kind === 'distributors' && anchor.kind === 'distributors') return route.state === anchor.state;
   if (route.kind === 'outage' && anchor.kind === 'outage') return route.slug === anchor.slug;
-  return (route.kind === 'rights' || route.kind === 'assistant') && route.kind === anchor.kind;
+  // Sobram as páginas fixas, que não têm parâmetro: basta o tipo.
+  return route.kind === anchor.kind;
 }
 
 /** Endereço da página estática de uma cidade (`/cidade/juazeiro-do-norte`). */

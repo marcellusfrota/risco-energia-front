@@ -1,8 +1,10 @@
 import { useShowcase } from '../../application/queries/queries.ts';
+import { PRIVACY_HASH } from '../../domain/rules/addresses.ts';
+import { POLICY_TITLE } from '../../domain/rules/privacy/policy.ts';
 
 const STUDIO_URL = 'https://alphapixelstudio.com.br';
 
-/** Rodapé: o pedido de anúncio, quando há formulário (D-037), e o crédito de quem desenvolveu. */
+/** Rodapé: o pedido de anúncio, quando há formulário (D-037), a política de privacidade e o crédito de quem desenvolveu. */
 export function Footer() {
   const formUrl = useShowcase().data?.advertiserFormUrl;
   return (
@@ -16,6 +18,9 @@ export function Footer() {
           </a>
         </p>
       )}
+      <p>
+        <a href={PRIVACY_HASH}>{POLICY_TITLE}</a>
+      </p>
       <p>
         Desenvolvido por{' '}
         <a href={STUDIO_URL} target="_blank" rel="noopener">

@@ -1,4 +1,4 @@
-import { privacyText } from '../../domain/rules/privacy.ts';
+import { privacyText } from '../../domain/rules/privacy/notice.ts';
 import type { ScreenId } from '../../domain/rules/screens.ts';
 import { AboutScreen } from '../screens/AboutScreen.tsx';
 import { CausesScreen } from '../screens/CausesScreen.tsx';

@@ -8,6 +8,7 @@ import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
 import { HomePage } from '../ui/pages/HomePage.tsx';
 import { OutagePage } from '../ui/pages/OutagePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
+import { PrivacyPage } from '../ui/pages/PrivacyPage.tsx';
 import { RightsPage } from '../ui/pages/RightsPage.tsx';
 import { useHashRoute, type HashRouteState } from './routing/useHashRoute.ts';
 
@@ -28,6 +29,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'assistant':
       return <AssistantPage moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'privacy':
+      return <PrivacyPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'home':
       return (
         <HomePage
@@ -42,7 +45,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`, `#direitos`, `#mcp`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`, `#direitos`, `#mcp`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

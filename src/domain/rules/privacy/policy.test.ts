@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { POLICY_LEAD, POLICY_SECTIONS } from './policy.ts';
+import { policySummary } from './policySummary.ts';
+
+const text = [POLICY_LEAD, ...POLICY_SECTIONS.flatMap((section) => section.text)].join(' ');
+
+describe('política de privacidade', () => {
+  it('diz o que fica registrado, por quanto tempo e que não identifica ninguém', () => {
+    expect(text).toMatch(/data, a hora e o que foi buscado/);
+    expect(text).toMatch(/Não registramos quem buscou/);
+    expect(text).toMatch(/apagado depois de 14 dias/);
+  });
+
+  it('cobre o conector, as empresas que hospedam, a loja e o formulário', () => {
+    expect(POLICY_SECTIONS.map((section) => section.title)).toEqual([
+      'No site', 'No Claude e em outros assistentes', 'Outras empresas', 'O que não fazemos', 'Dúvidas e pedidos',
+    ]);
+    expect(text).toMatch(/Não guardamos as perguntas nem quem perguntou/);
+    expect(text).toMatch(/endereço de internet \(IP\)/);
+    expect(text).toMatch(/fora do Brasil/);
+    expect(text).toMatch(/formulário de anunciantes é do Google/);
+  });
+
+  it('fala com quem usa o site: sem nome de fornecedor nem jargão nosso', () => {
+    expect(text).not.toMatch(/Cloudflare|AWS|Amazon|Lambda|servidor MCP|log\b/i);
+  });
+
+  it('a página estática traz o mesmo texto, com a data', () => {
+    const summary = policySummary();
+    expect(summary.heading).toBe('Política de privacidade');
+    const html = summary.paragraphs.join(' ');
+    for (const section of POLICY_SECTIONS) for (const paragraph of section.text) expect(html).toContain(paragraph);
+    expect(html).toContain('27/12/2026');
+    expect(html).toContain('contato@luzometro.com.br');
+  });
+});

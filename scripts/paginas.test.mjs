@@ -31,7 +31,7 @@ describe('páginas estáticas: coleta na API', () => {
     const paths = (await collectSite(fakeGateway({ getMunicipality }))).pages.map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
-    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp']));
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade']));
   });
 
   it('a página da distribuidora leva o slug no atributo', async () => {
@@ -51,7 +51,7 @@ describe('páginas estáticas: coleta na API', () => {
     });
   });
 
-  it('junta as páginas de direitos e do conector, com o texto das regras no HTML', async () => {
+  it('junta as páginas de direitos, do conector e de privacidade, com o texto das regras no HTML', async () => {
     const { pages } = await collectSite(fakeGateway({ getMunicipality }));
     const rights = pages.find((p) => p.path === '/direitos');
     expect(rights).toMatchObject({ kind: 'help', attribute: 'data-pagina', code: 'direitos', name: 'Seus direitos quando falta luz' });
@@ -59,7 +59,10 @@ describe('páginas estáticas: coleta na API', () => {
     const assistant = pages.find((p) => p.path === '/mcp');
     expect(assistant).toMatchObject({ kind: 'help', attribute: 'data-pagina', code: 'mcp', name: 'Use o Luzômetro no Claude' });
     expect(assistant.summary.paragraphs.join(' ')).toContain('https://mcp.luzometro.com.br/mcp');
-    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(2);
+    expect(pages.find((p) => p.path === '/privacidade')).toMatchObject({
+      kind: 'help', attribute: 'data-pagina', code: 'privacidade', name: 'Política de privacidade',
+    });
+    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(3);
   });
 
   it('o arquivo para assistentes sai dos mesmos dados, sem pedir nada a mais à API', async () => {

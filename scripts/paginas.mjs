@@ -14,9 +14,10 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
-import { ASSISTANT_HASH, placePath, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
+import { ASSISTANT_HASH, placePath, PRIVACY_HASH, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
 import { buildAssistantData } from '../src/domain/rules/assistant/data.ts';
 import { assistantSummary } from '../src/domain/rules/assistant/staticSummary.ts';
+import { policySummary } from '../src/domain/rules/privacy/policySummary.ts';
 import { distributorPath, distributorSlug, distributorsPath } from '../src/domain/rules/distributor/addresses.ts';
 import { distributorsTitle } from '../src/domain/rules/distributor/list.ts';
 import { distributorSummary, distributorsSummary } from '../src/domain/rules/distributor/staticSummary.ts';
@@ -124,12 +125,12 @@ function outagePages(distributors) {
   ];
 }
 
-/** As páginas fixas, direitos e conector: o nome no endereço é o do hash e o de `data-pagina`. */
+/** As páginas fixas, direitos, conector e privacidade: o nome no endereço é o do hash e o de `data-pagina`. */
 function helpPages() {
   const page = (hash, summary) => ({
     kind: 'help', attribute: 'data-pagina', code: hash.slice(1), name: summary.heading, path: `/${hash.slice(1)}`, summary,
   });
-  return [page(RIGHTS_HASH, rightsSummary()), page(ASSISTANT_HASH, assistantSummary())];
+  return [page(RIGHTS_HASH, rightsSummary()), page(ASSISTANT_HASH, assistantSummary()), page(PRIVACY_HASH, policySummary())];
 }
 
 /**

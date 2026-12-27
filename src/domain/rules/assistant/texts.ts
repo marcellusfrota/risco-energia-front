@@ -36,11 +36,13 @@ export const ASSISTANT_EXAMPLES: readonly string[] = [
 ];
 
 export const ASSISTANT_PRIVACY =
-  'O Luzômetro não pede login e não guarda as perguntas nem quem perguntou. Vemos só o total de pedidos. ' +
+  'O Luzômetro não pede login e não guarda as perguntas nem quem perguntou. ' +
   'A sua conversa segue as regras do assistente que você usa. ' +
   'Não envie endereço, CPF nem número da conta de luz: não são necessários.';
 
-/** Onde avisar um problema do conector: a página pública do código dele. */
+export const POLICY_LINK = 'Leia a política de privacidade';
+
+/** Onde avisar um problema: a página pública do código do conector. */
 export const ASSISTANT_CONTACT: Source = {
   label: 'Avise um problema no GitHub',
   url: 'https://github.com/marcellusfrota/risco-energia-mcp/issues',
