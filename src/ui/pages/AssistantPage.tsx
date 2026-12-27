@@ -1,13 +1,15 @@
 import { PRIVACY_HASH } from '../../domain/rules/addresses.ts';
 import {
-  ASSISTANT_CONTACT, ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_STEPS,
-  ASSISTANT_TITLE, MCP_COPY, MCP_URL, POLICY_LINK,
+  ASSISTANT_CONTACT, ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_TITLE,
+  CONNECT_BY_ADDRESS, CONNECT_BY_SEARCH, CONNECTORS_LINK, MCP_COPY, MCP_URL, POLICY_LINK,
 } from '../../domain/rules/assistant/texts.ts';
 import { INDEPENDENCE } from '../../domain/rules/independence.ts';
+import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 import { CopyField } from '../components/CopyField.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
+import { ConnectSteps } from './ConnectSteps.tsx';
 
 const HEADING = 'font-title text-[1.5rem] leading-[1.2] font-semibold';
 
@@ -29,14 +31,17 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
       navigationId={navigationId}
     >
       <Paragraph>{ASSISTANT_LEAD}</Paragraph>
-      <div className="grid gap-3">
-        <h2 id="titulo-conectar" className={HEADING}>Como conectar</h2>
-        <CopyField value={MCP_URL} texts={MCP_COPY} />
-        <ol aria-labelledby="titulo-conectar" className="grid max-w-[38rem] list-decimal gap-2 pl-6">
-          {ASSISTANT_STEPS.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
+      <div className="grid gap-5">
+        <h2 className={HEADING}>Como conectar</h2>
+        <ConnectSteps id="titulo-pela-busca" way={CONNECT_BY_SEARCH}>
+          <a href={CONNECTORS_LINK.url} target="_blank" rel="noopener" className={`${OUTLINE_BUTTON} justify-self-start`}>
+            {CONNECTORS_LINK.label}
+            <span className="sr-only"> (abre em nova aba)</span>
+          </a>
+        </ConnectSteps>
+        <ConnectSteps id="titulo-pelo-endereco" way={CONNECT_BY_ADDRESS}>
+          <CopyField value={MCP_URL} texts={MCP_COPY} />
+        </ConnectSteps>
         <Note>{ASSISTANT_OTHERS}</Note>
       </div>
       <div className="grid gap-3">

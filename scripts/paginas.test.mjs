@@ -58,7 +58,7 @@ describe('páginas estáticas: coleta na API', () => {
     expect(rights.summary.paragraphs.join(' ')).toMatch(/Corte por falta de pagamento: .*15 dias.*Fontes: ANEEL.*Conferido em 27\/12\/2026/);
     const assistant = pages.find((p) => p.path === '/mcp');
     expect(assistant).toMatchObject({ kind: 'help', attribute: 'data-pagina', code: 'mcp', name: 'Use o Luzômetro no Claude' });
-    expect(assistant.summary.paragraphs.join(' ')).toContain('https://mcp.luzometro.com.br/mcp');
+    expect(assistant.summary.paragraphs.join(' ')).toMatch(/Pela busca do Claude: .*Procure por Luzômetro.*Pelo endereço, https:\/\/mcp\.luzometro\.com\.br\/mcp: /);
     expect(pages.find((p) => p.path === '/privacidade')).toMatchObject({
       kind: 'help', attribute: 'data-pagina', code: 'privacidade', name: 'Política de privacidade',
     });

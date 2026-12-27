@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
-import { ASSISTANT_EXAMPLES, ASSISTANT_PRIVACY, ASSISTANT_STEPS, MCP_URL } from '../../domain/rules/assistant/texts.ts';
+import { ASSISTANT_EXAMPLES, ASSISTANT_PRIVACY, MCP_URL } from '../../domain/rules/assistant/texts.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
 function open(hash: string) {
@@ -20,13 +20,37 @@ afterEach(() => {
 });
 
 describe('Use o Luzômetro no Claude', () => {
-  it('endereço, passos, quatro perguntas, privacidade e contato', () => {
+  it('ensina as duas formas, começando pela busca no Claude', () => {
+    open('#mcp');
+    const main = within(screen.getByRole('main'));
+    const ways = main.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+    expect(ways).toEqual(['Pela busca do Claude', 'Pelo endereço']);
+
+    const search = within(main.getByRole('list', { name: 'Pela busca do Claude' })).getAllByRole('listitem');
+    expect(search.map((item) => item.textContent)).toEqual([
+      'Abra os conectores do Claude.',
+      'Procure por Luzômetro e abra o resultado.',
+      'Escolha conectar. Não precisa de login nem de senha do Luzômetro.',
+    ]);
+    const link = main.getByRole('link', { name: /^Abrir os conectores do Claude/ });
+    expect(link).toHaveAttribute('href', 'https://claude.ai/customize/connectors');
+    expect(link).toHaveAttribute('target', '_blank');
+
+    const manual = within(main.getByRole('list', { name: 'Pelo endereço' })).getAllByRole('listitem');
+    expect(manual.map((item) => item.textContent)).toEqual([
+      'Nos conectores do Claude, escolha adicionar um conector personalizado.',
+      'Cole o endereço acima e continue.',
+      'Se ele perguntar sobre login, escolha a opção sem login e confirme.',
+    ]);
+    expect(link.compareDocumentPosition(main.getByText(MCP_URL)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('endereço, quatro perguntas, privacidade e contato', () => {
     open('#mcp');
     expect(MCP_URL).toBe('https://mcp.luzometro.com.br/mcp');
     expect(screen.getByRole('heading', { level: 1, name: 'Use o Luzômetro no Claude' })).toBeInTheDocument();
     const main = within(screen.getByRole('main'));
     expect(main.getByText(MCP_URL)).toBeInTheDocument();
-    expect(within(main.getByRole('list', { name: 'Como conectar' })).getAllByRole('listitem')).toHaveLength(ASSISTANT_STEPS.length);
     const questions = within(main.getByRole('list', { name: 'Perguntas para começar' })).getAllByRole('listitem');
     expect(questions.map((item) => item.textContent)).toEqual(ASSISTANT_EXAMPLES);
     expect(questions).toHaveLength(4);

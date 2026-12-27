@@ -19,11 +19,35 @@ export const ASSISTANT_NEWS = {
 export const ASSISTANT_LEAD =
   'Conecte uma vez e pergunte em português. O Claude responde com os números, os contatos e as regras do Luzômetro, com fonte.';
 
-export const ASSISTANT_STEPS: readonly string[] = [
-  'Abra as configurações do Claude e entre em Conectores.',
-  'Escolha adicionar um conector personalizado.',
-  'Cole o endereço acima e confirme. Não precisa de login nem de senha.',
-];
+/** Uma forma de ligar o Luzômetro ao Claude. Passos conferidos na ajuda oficial em 2026-12-27 (claude.com/docs/connectors). */
+export interface ConnectWay {
+  readonly title: string;
+  readonly steps: readonly string[];
+}
+
+/** Tela de conectores do Claude, com a busca do diretório. */
+export const CONNECTORS_LINK: Source = {
+  label: 'Abrir os conectores do Claude',
+  url: 'https://claude.ai/customize/connectors',
+};
+
+export const CONNECT_BY_SEARCH: ConnectWay = {
+  title: 'Pela busca do Claude',
+  steps: [
+    'Abra os conectores do Claude.',
+    'Procure por Luzômetro e abra o resultado.',
+    'Escolha conectar. Não precisa de login nem de senha do Luzômetro.',
+  ],
+};
+
+export const CONNECT_BY_ADDRESS: ConnectWay = {
+  title: 'Pelo endereço',
+  steps: [
+    'Nos conectores do Claude, escolha adicionar um conector personalizado.',
+    'Cole o endereço acima e continue.',
+    'Se ele perguntar sobre login, escolha a opção sem login e confirme.',
+  ],
+};
 
 export const ASSISTANT_OTHERS =
   'O mesmo endereço serve para outros assistentes que aceitam conectores MCP sem login.';

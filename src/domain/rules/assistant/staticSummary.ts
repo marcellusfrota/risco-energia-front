@@ -1,7 +1,8 @@
 import { INDEPENDENCE } from '../independence.ts';
 import type { StaticSummary } from '../staticSummary.ts';
 import {
-  ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_STEPS, ASSISTANT_TITLE, MCP_URL,
+  ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_TITLE, CONNECT_BY_ADDRESS,
+  CONNECT_BY_SEARCH, MCP_URL,
 } from './texts.ts';
 
 /** Página estática do conector (`/mcp`), para quem a lê antes ou sem o JavaScript. */
@@ -13,8 +14,8 @@ export function assistantSummary(): StaticSummary {
     heading: ASSISTANT_TITLE,
     paragraphs: [
       ASSISTANT_LEAD,
-      `Endereço do conector: ${MCP_URL}`,
-      ...ASSISTANT_STEPS,
+      `${CONNECT_BY_SEARCH.title}: ${CONNECT_BY_SEARCH.steps.join(' ')}`,
+      `${CONNECT_BY_ADDRESS.title}, ${MCP_URL}: ${CONNECT_BY_ADDRESS.steps.join(' ')}`,
       ASSISTANT_OTHERS,
       `Perguntas para começar: ${ASSISTANT_EXAMPLES.join(' ')}`,
       ASSISTANT_PRIVACY,
