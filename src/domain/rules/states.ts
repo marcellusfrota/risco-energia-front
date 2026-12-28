@@ -17,6 +17,8 @@ export interface StatePhrases {
  */
 const PHRASES: Readonly<Record<string, StatePhrases>> = {
   ce: { label: 'Ceará', in: 'no Ceará', of: 'do Ceará' },
+  df: { label: 'Distrito Federal', in: 'no Distrito Federal', of: 'do Distrito Federal' },
+  es: { label: 'Espírito Santo', in: 'no Espírito Santo', of: 'do Espírito Santo' },
   sp: { label: 'Estado de São Paulo', in: 'no estado de São Paulo', of: 'do estado de São Paulo' },
   rj: { label: 'Estado do Rio de Janeiro', in: 'no estado do Rio de Janeiro', of: 'do estado do Rio de Janeiro' },
 };
@@ -31,7 +33,7 @@ export function placeLabel(place: Place): string {
 }
 
 /** Prefixo do código do IBGE → sigla do estado (os do produto e o Rio de Janeiro). */
-const IBGE_PREFIXES: Readonly<Record<string, string>> = { '23': 'ce', '33': 'rj', '35': 'sp' };
+const IBGE_PREFIXES: Readonly<Record<string, string>> = { '23': 'ce', '32': 'es', '33': 'rj', '35': 'sp', '53': 'df' };
 
 /** Estado de um município pelo código do IBGE (7 dígitos); nulo se não for um código conhecido. */
 export function stateOfMunicipality(code: string): string | null {

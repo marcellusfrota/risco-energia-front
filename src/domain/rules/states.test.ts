@@ -13,6 +13,19 @@ describe('frases do estado', () => {
     expect(statePhrases({ code: 'rj', name: 'Rio de Janeiro' }).in).toBe('no estado do Rio de Janeiro');
   });
 
+  it('Espírito Santo e Distrito Federal levam o artigo, sem "estado"', () => {
+    expect(statePhrases({ code: 'es', name: 'Espírito Santo' })).toEqual({
+      label: 'Espírito Santo',
+      in: 'no Espírito Santo',
+      of: 'do Espírito Santo',
+    });
+    expect(statePhrases({ code: 'df', name: 'Distrito Federal' })).toEqual({
+      label: 'Distrito Federal',
+      in: 'no Distrito Federal',
+      of: 'do Distrito Federal',
+    });
+  });
+
   it('estado fora da tabela usa "em" e "de" com o nome', () => {
     expect(statePhrases({ code: 'pe', name: 'Pernambuco' })).toEqual({ label: 'Pernambuco', in: 'em Pernambuco', of: 'de Pernambuco' });
   });
@@ -29,6 +42,8 @@ describe('estado de um endereço', () => {
     expect(stateOfMunicipality('2304400')).toBe('ce');
     expect(stateOfMunicipality('3550308')).toBe('sp');
     expect(stateOfMunicipality('3304557')).toBe('rj');
+    expect(stateOfMunicipality('3205309')).toBe('es');
+    expect(stateOfMunicipality('5300108')).toBe('df');
     expect(stateOfMunicipality('9999999')).toBeNull();
     expect(stateOfMunicipality('35503')).toBeNull();
     expect(stateOfMunicipality('sp')).toBeNull();
