@@ -8,14 +8,13 @@ import {
 import { AccordionItem } from '../components/AccordionItem.tsx';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
-import type { TopBarAction } from '../layout/TopBar.tsx';
+import { changeDistributor } from '../layout/topBarActions.ts';
 import { ChannelButton } from '../outage/ChannelButton.tsx';
 import { OfflineNote } from '../outage/OfflineNote.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
 
-const CHANGE_CITY: TopBarAction = { href: outageHash(), text: 'Trocar cidade', icon: 'trocar' };
 const HEADING = 'font-title text-[1.5rem] leading-[1.2] font-semibold';
 
 interface Props {
@@ -33,7 +32,7 @@ export function OutageGuideView({ guide, moveFocus, navigationId }: Props) {
       title={guideTitle(guide.name)}
       documentTitle={guidePageTitle(guide.name)}
       barTitle={guide.name}
-      action={CHANGE_CITY}
+      action={changeDistributor(outageHash())}
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

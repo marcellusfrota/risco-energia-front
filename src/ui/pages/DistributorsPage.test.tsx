@@ -41,6 +41,17 @@ describe('listagem das distribuidoras', () => {
     expect(document.title).toBe(`${TITLE} · Luzômetro`);
   });
 
+  it('leva à lista dos outros estados: no Ceará, com uma só, é o jeito de trocar de distribuidora', async () => {
+    open('#distribuidoras=ce');
+    await screen.findByRole('heading', { level: 1, name: 'A distribuidora do Ceará' });
+    const main = within(screen.getByRole('main'));
+    expect(main.getByRole('link', { name: 'Distribuidoras do estado de São Paulo' })).toHaveAttribute('href', '#distribuidoras=sp');
+    expect(main.queryByRole('link', { name: 'Distribuidoras do Ceará' })).not.toBeInTheDocument();
+    const bar = within(screen.getByRole('banner'));
+    expect(bar.getByRole('link', { name: 'Página inicial' })).toHaveAttribute('href', '#inicio');
+    expect(bar.queryByRole('link', { name: 'Trocar cidade' })).not.toBeInTheDocument();
+  });
+
   it('estado desconhecido volta à busca', async () => {
     const { gateway } = open('#distribuidoras=rj');
     expect(await screen.findByText(UNKNOWN)).toBeInTheDocument();

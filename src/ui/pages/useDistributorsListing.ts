@@ -6,6 +6,8 @@ import type { Loaded } from './combineQueries.ts';
 
 export interface DistributorsListing {
   readonly state: StateSummary;
+  /** Os outros estados com dados, para trocar de lista. */
+  readonly otherStates: readonly StateSummary[];
   readonly list: DistributorList;
 }
 
@@ -23,5 +25,5 @@ export function useDistributorsListing(state: string): DistributorsLoad {
   if (list.error instanceof NotFoundError) return { status: 'unknown' };
   if (list.isError) return { status: 'error', retry: () => { void list.refetch(); } };
   if (list.data === undefined) return { status: 'loading' };
-  return { status: 'ready', data: { state: ref, list: list.data } };
+  return { status: 'ready', data: { state: ref, otherStates: states.data.filter((s) => s !== ref), list: list.data } };
 }

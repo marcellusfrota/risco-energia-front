@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { formatDate } from '../../domain/format/dates.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
-import { distributorHash } from '../../domain/rules/distributor/addresses.ts';
+import { distributorHash, distributorsHash } from '../../domain/rules/distributor/addresses.ts';
 import { distributorsTitle, servedLine, sizeLine } from '../../domain/rules/distributor/list.ts';
 import { DISTRIBUTOR_NOTICE } from '../../domain/rules/distributor/opening.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
@@ -10,6 +10,7 @@ import { Note, Paragraph } from '../components/text.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
+import { GO_HOME } from '../layout/topBarActions.ts';
 import type { DistributorsListing } from './useDistributorsListing.ts';
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
 
 /** As distribuidoras de um estado: o nome, as cidades e o tamanho de cada uma, sem desempenho. */
 export function DistributorsContent({ data, moveFocus, navigationId }: Props) {
-  const { state, list } = data;
+  const { state, otherStates, list } = data;
   const title = distributorsTitle(state, list.items.length);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${title} · Luzômetro`);
@@ -33,7 +34,7 @@ export function DistributorsContent({ data, moveFocus, navigationId }: Props) {
 
   return (
     <>
-      <TopBar placeName={title} />
+      <TopBar placeName={title} action={GO_HOME} />
       <Main>
         <section
           aria-labelledby="titulo-distribuidoras"
@@ -67,6 +68,11 @@ export function DistributorsContent({ data, moveFocus, navigationId }: Props) {
             <a href={placeHash(state.code)} className="inline-block py-[0.55rem] font-bold">
               {`Ver a página ${statePhrases(state).of}`}
             </a>
+            {otherStates.map((other) => (
+              <a key={other.code} href={distributorsHash(other.code)} className="inline-block py-[0.55rem] font-bold">
+                {`Distribuidoras ${statePhrases(other).of}`}
+              </a>
+            ))}
           </div>
         </section>
       </Main>

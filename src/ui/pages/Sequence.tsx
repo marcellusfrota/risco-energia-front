@@ -8,6 +8,7 @@ import { useSequenceArrival } from '../hooks/useSequenceArrival.ts';
 import { Main } from '../layout/Main.tsx';
 import { ProgressNav } from '../layout/ProgressNav.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
+import { CHANGE_CITY } from '../layout/topBarActions.ts';
 import type { SequenceData } from '../screens/sequenceData.ts';
 import { goToScreen } from './goToScreen.ts';
 import { SequenceScreen } from './SequenceScreen.tsx';
@@ -38,7 +39,7 @@ export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProp
 
   return (
     <>
-      <TopBar placeName={label} progress={(order.indexOf(current) + 1) / order.length} />
+      <TopBar placeName={label} progress={(order.indexOf(current) + 1) / order.length} action={CHANGE_CITY} />
       <ProgressNav
         hrefOf={(id) => placeHash(place.code, id)}
         placeName={label}

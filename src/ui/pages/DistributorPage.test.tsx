@@ -38,6 +38,9 @@ describe('página da distribuidora', () => {
     expect(links).toHaveLength(8);
     expect(links[1]).toHaveAttribute('href', '#d=enel-ce&tela=anos');
     expect(screen.getByRole('status')).toHaveTextContent('Enel CE: 8 telas. Role para avançar.');
+    const bar = within(screen.getByRole('banner'));
+    expect(bar.getByRole('link', { name: 'Trocar distribuidora' })).toHaveAttribute('href', '#distribuidoras=ce');
+    expect(bar.queryByRole('link', { name: 'Trocar cidade' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver a página do Ceará' })).toHaveAttribute('href', '#m=ce');
     expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
   });

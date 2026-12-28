@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { distributorHash } from '../../domain/rules/distributor/addresses.ts';
+import { distributorHash, distributorsHash } from '../../domain/rules/distributor/addresses.ts';
 import {
   DISTRIBUTOR_SCREEN_IDS,
   DISTRIBUTOR_SCREEN_NAMES,
@@ -12,6 +12,7 @@ import { useSequenceArrival } from '../hooks/useSequenceArrival.ts';
 import { Main } from '../layout/Main.tsx';
 import { ProgressNav } from '../layout/ProgressNav.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
+import { changeDistributor } from '../layout/topBarActions.ts';
 import type { DistributorData } from '../screens/distributor/distributorData.ts';
 import { DistributorScreen } from '../screens/distributor/DistributorScreen.tsx';
 import { goToScreen } from './goToScreen.ts';
@@ -27,7 +28,7 @@ const FIRST: DistributorScreenId = 'abertura';
 
 /** As nove telas de uma distribuidora, com a barra e o progresso, como as de um lugar. */
 export function DistributorSequence({ data, screen, moveFocus, navigationId }: DistributorSequenceProps) {
-  const { page } = data;
+  const { page, state } = data;
   const order = DISTRIBUTOR_SCREEN_IDS;
   const containerRef = useRef<HTMLDivElement>(null);
   const hashOf = (id: DistributorScreenId) => distributorHash(page.code, id);
@@ -39,7 +40,11 @@ export function DistributorSequence({ data, screen, moveFocus, navigationId }: D
 
   return (
     <>
-      <TopBar placeName={page.name} progress={(order.indexOf(current) + 1) / order.length} />
+      <TopBar
+        placeName={page.name}
+        progress={(order.indexOf(current) + 1) / order.length}
+        action={changeDistributor(distributorsHash(state.code))}
+      />
       <ProgressNav
         hrefOf={hashOf}
         placeName={page.name}
