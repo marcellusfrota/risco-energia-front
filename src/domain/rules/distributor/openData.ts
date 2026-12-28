@@ -48,12 +48,18 @@ export function hasShortCut(quality: DataQuality): boolean {
   return quality.byYear.some((y) => y.shortSegments !== null);
 }
 
+/** "1 era quase repetido", "14 eram quase repetidos": só o 1 escrito pede o singular ("menos de 1 eram"). */
+function counted(part: number, total: number, one: string, many: string): string {
+  const written = formatPer100(part, total);
+  return `${written} ${written === '1' ? one : many}`;
+}
+
 /** O que sobrou dos registros lidos num ano, de cada 100, escrito como na tabela (`formatPer100`). */
 export function qualitySentence(year: YearQuality): string {
   const out = formatList([
-    `${formatPer100(year.nearDuplicates, year.read)} eram quase repetidos`,
-    ...(year.shortSegments === null ? [] : [`${formatPer100(year.shortSegments, year.read)} duravam menos de 3 minutos`]),
-    `${formatPer100(year.withoutSingleCircuit, year.read)} não chegavam a um único circuito`,
+    counted(year.nearDuplicates, year.read, 'era quase repetido', 'eram quase repetidos'),
+    ...(year.shortSegments === null ? [] : [counted(year.shortSegments, year.read, 'durava menos de 3 minutos', 'duravam menos de 3 minutos')]),
+    counted(year.withoutSingleCircuit, year.read, 'não chegava a um único circuito', 'não chegavam a um único circuito'),
   ]);
   return `Em ${year.year}, de cada 100 registros lidos, ${out}; ficaram ${formatPer100(year.kept, year.read)}.`;
 }

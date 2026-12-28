@@ -11,6 +11,13 @@ describe('dados abertos da distribuidora', () => {
     expect(per100(1, 0)).toBe(0);
   });
 
+  it('com 1 em cada 100, a frase fica no singular', () => {
+    const year = { year: 2026, read: 100, nearDuplicates: 0, withoutSingleCircuit: 1, shortSegments: 1, kept: 98, causesWithoutGroup: 0, repeatedCodes: 0 };
+    expect(qualitySentence(year)).toBe(
+      'Em 2026, de cada 100 registros lidos, 0 eram quase repetidos, 1 durava menos de 3 minutos e 1 não chegava a um único circuito; ficaram 98.',
+    );
+  });
+
   it('de cada 100, escrito: nem zero nem cem quando o arredondamento esconderia registros', () => {
     expect(formatPer100(140, 1000)).toBe('14');
     expect(formatPer100(0, 950)).toBe('0');
@@ -28,7 +35,7 @@ describe('dados abertos da distribuidora', () => {
 
   it('com a duração mínima, a frase conta também as interrupções curtas', () => {
     expect(qualitySentence({ year: 2026, read: 1000, nearDuplicates: 10, withoutSingleCircuit: 40, shortSegments: 120, kept: 830, causesWithoutGroup: 0, repeatedCodes: 0 }))
-      .toBe('Em 2026, de cada 100 registros lidos, 1 eram quase repetidos, 12 duravam menos de 3 minutos e 4 não chegavam a um único circuito; ficaram 83.');
+      .toBe('Em 2026, de cada 100 registros lidos, 1 era quase repetido, 12 duravam menos de 3 minutos e 4 não chegavam a um único circuito; ficaram 83.');
     expect(hasShortCut(neoenergiaBrasiliaPage.dataQuality)).toBe(true);
     expect(hasShortCut(quality)).toBe(false);
   });
