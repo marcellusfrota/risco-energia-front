@@ -6,6 +6,8 @@ interface Props {
   readonly state: StateSummary;
   /** Código da única cidade do estado; nulo nos estados com mais cidades. */
   readonly soleCity: string | null;
+  /** `id` da frase que explica a cidade única, lida junto com o link. */
+  readonly noteId: string;
 }
 
 /**
@@ -13,9 +15,13 @@ interface Props {
  * estado vai só para o leitor de tela, para o link não ficar ambíguo. No Distrito Federal, que os dados
  * tratam como uma cidade só, o botão leva a ela e diz a sigla.
  */
-export function StateHistoryLink({ state, soleCity }: Props) {
+export function StateHistoryLink({ state, soleCity, noteId }: Props) {
   return (
-    <a href={placeHash(soleCity ?? state.code)} className={OUTLINE_BUTTON}>
+    <a
+      href={placeHash(soleCity ?? state.code)}
+      aria-describedby={soleCity === null ? undefined : noteId}
+      className={OUTLINE_BUTTON}
+    >
       {soleCity === null ? (
         <>
           Ver histórico do estado<span className="sr-only">: {state.name}</span>

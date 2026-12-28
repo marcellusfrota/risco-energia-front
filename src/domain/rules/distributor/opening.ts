@@ -10,7 +10,7 @@ export const DISTRIBUTOR_NOTICE =
   'oficiais de continuidade (DEC e FEC) e não têm relação com a distribuidora nem com a ANEEL.';
 
 function sheetSentence(withSheet: number, without: number): string {
-  if (withSheet + without === 1) return `Ela ${without === 0 ? 'tem' : 'não tem'} ficha própria no Luzômetro.`;
+  if (withSheet + without === 1) return `A cidade ${without === 0 ? 'tem' : 'não tem'} ficha própria no Luzômetro.`;
   if (without === 0) return 'Todas têm ficha própria no Luzômetro.';
   if (withSheet === 0) return 'Nenhuma tem ficha própria no Luzômetro.';
   return (

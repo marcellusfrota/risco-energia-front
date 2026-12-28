@@ -36,12 +36,12 @@ describe('abertura da página da distribuidora', () => {
     const DF = { code: 'df', name: 'Distrito Federal' };
     expect(openingParagraphs(neoenergiaBrasiliaPage, DF)).toEqual([
       'A Neoenergia Brasília distribui energia em 1 cidade do Distrito Federal.',
-      'Ela tem ficha própria no Luzômetro.',
+      'A cidade tem ficha própria no Luzômetro.',
     ]);
     const without = {
       ...neoenergiaBrasiliaPage,
       header: { ...neoenergiaBrasiliaPage.header, municipalitiesWithSheet: 0, municipalitiesWithoutSheet: 1 },
     };
-    expect(openingParagraphs(without, DF)[1]).toBe('Ela não tem ficha própria no Luzômetro.');
+    expect(openingParagraphs(without, DF)[1]).toBe('A cidade não tem ficha própria no Luzômetro.');
   });
 });

@@ -6,7 +6,7 @@ export function ShareMenuInvite() {
   return (
     <aside
       aria-labelledby="titulo-instalar"
-      className="flex items-center gap-4 rounded-[0.9rem] border border-line bg-white px-4 py-3 text-note sm:gap-5 sm:px-6"
+      className="flex flex-wrap items-center gap-4 rounded-[0.9rem] border border-line bg-white px-4 py-3 text-note sm:gap-5 sm:px-6"
     >
       <Icon name="telefone" className="mx-1 size-7 text-data sm:mx-[0.375rem] sm:size-9" />
       <div className="grid flex-1 gap-[0.15rem]">

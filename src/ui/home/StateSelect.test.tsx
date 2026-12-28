@@ -74,8 +74,11 @@ describe('escolha do estado', () => {
       ),
     ).toBeVisible();
     expect(screen.queryByRole('combobox', { name: SEARCH })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver histórico do DF' })).toHaveAttribute('href', '#m=5300108');
+    const link = screen.getByRole('link', { name: 'Ver histórico do DF' });
+    expect(link).toHaveAttribute('href', '#m=5300108');
+    expect(link).toHaveAccessibleDescription(/^Os dados tratam o Distrito Federal como uma cidade só\./);
     await user.selectOptions(field, option(field, 'Ceará'));
+    expect(screen.getByRole('link', { name: /^Ver histórico do estado/ })).not.toHaveAttribute('aria-describedby');
     expect(screen.getByRole('combobox', { name: SEARCH })).toBeInTheDocument();
     expect(screen.queryByText(/Taguatinga/)).not.toBeInTheDocument();
   });

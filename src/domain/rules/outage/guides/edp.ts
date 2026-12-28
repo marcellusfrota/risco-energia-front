@@ -40,5 +40,5 @@ export const EDP_SP: OutageGuide = {
     { label: 'EDP, central de atendimento', url: 'https://solucoes.edp.com.br/central-de-atendimento/' },
     { label: 'EDP São Paulo, guia de atendimento', url: 'https://www.edp.com.br/media/uhpmkjkx/guia-digital-sp.pdf' },
   ],
-  checkedOn: '2026-12-27',
+  checkedOn: '2026-12-28',
 };

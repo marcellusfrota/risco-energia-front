@@ -20,6 +20,8 @@ interface Props extends HomePageProps, SearchData {
   readonly showcase: Showcase;
 }
 
+const SOLE_CITY_NOTE_ID = 'nota-cidade-unica';
+
 const openCity = (city: SearchCity) => {
   window.location.hash = placeHash(city.code);
 };
@@ -46,7 +48,7 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
       aria-labelledby="titulo-inicio"
       className="relative grid min-h-svh items-center bg-paper px-page py-12"
     >
-      <div className="mx-auto grid w-full max-w-[46rem] gap-6">
+      <div className="mx-auto grid w-full max-w-[46rem] grid-cols-1 gap-6">
         <p className="grid gap-[0.15rem]">
           <span className="font-title text-brand font-bold tracking-[-0.02em] after:mt-[0.35rem] after:block after:h-[0.35rem] after:w-14 after:rounded-full after:bg-sun after:content-['']">
             <span className="inline-flex items-center gap-[0.3em]">
@@ -66,7 +68,7 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         </h1>
         {chosen && <StateSelect choices={choices} value={chosen.code} onChange={setPicked} />}
         {chosen && soleCity !== null ? (
-          <p className="text-rot">{soleCityNote(chosen.code)}</p>
+          <p id={SOLE_CITY_NOTE_ID} className="text-rot">{soleCityNote(chosen.code)}</p>
         ) : (
           <CitySearch
             key={navigationId}
@@ -79,7 +81,7 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
           />
         )}
         <div className="flex flex-wrap gap-3">
-          {chosen && <StateHistoryLink state={chosen} soleCity={soleCity} />}
+          {chosen && <StateHistoryLink state={chosen} soleCity={soleCity} noteId={SOLE_CITY_NOTE_ID} />}
           <OutageButton />
         </div>
         <AssistantNews />

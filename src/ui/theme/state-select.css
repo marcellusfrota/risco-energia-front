@@ -1,6 +1,7 @@
 /* Seletor de estados da tela inicial: a mesma altura, a mesma borda e os mesmos cantos do campo da cidade.
    É um <select> nativo. Onde o navegador aceita `appearance: base-select` (Chrome, Edge e Safari recentes),
-   a lista ganha as bandeiras; nos outros, abre a lista do próprio sistema, só com os nomes. */
+   a lista ganha as bandeiras; nos outros, abre a lista do próprio sistema, só com os nomes.
+   Bandeira, seta e recuos ficam em px: com a letra do navegador aumentada, o espaço vai para o nome. */
 
 @layer components {
   .state-field {
@@ -9,21 +10,23 @@
 
   .state-select {
     inline-size: 100%;
+    min-inline-size: 0;
     /* Botão "Ver" do campo da cidade (3rem), mais o respiro e a borda dele. */
     min-block-size: calc(3.7rem + 4px);
-    padding-inline: 4rem 2.75rem;
+    padding-inline: 64px 44px;
     border: 2px solid var(--color-ink);
     border-radius: 1rem;
     background: var(--color-white);
     color: var(--color-ink);
     font-size: var(--text-txt);
+    text-overflow: ellipsis;
     cursor: pointer;
     appearance: none;
   }
 
   .state-flag {
-    inline-size: 2.25rem;
-    block-size: 1.55rem;
+    inline-size: 36px;
+    block-size: 25px;
     flex: none;
     border-radius: 0.2rem;
     box-shadow: 0 0 0 1px var(--color-line);
@@ -33,7 +36,7 @@
   .state-field > .state-flag {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-start: 1rem;
+    inset-inline-start: 16px;
     transform: translateY(-50%);
     pointer-events: none;
   }
@@ -42,9 +45,9 @@
   .state-field::after {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: 1.2rem;
-    inline-size: 0.7rem;
-    block-size: 0.7rem;
+    inset-inline-end: 19px;
+    inline-size: 11px;
+    block-size: 11px;
     border: solid var(--color-data);
     border-width: 0 3px 3px 0;
     transform: translateY(-70%) rotate(45deg);
@@ -58,9 +61,12 @@
       appearance: base-select;
     }
 
+    /* Aqui o nome pode quebrar de linha, em vez de alargar o campo para fora da tela. */
     .state-select {
       display: flex;
       align-items: center;
+      padding-block: 0.25rem;
+      white-space: normal;
     }
 
     .state-select::picker-icon {
