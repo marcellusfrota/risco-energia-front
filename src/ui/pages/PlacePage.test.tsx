@@ -43,6 +43,9 @@ describe('página de um lugar', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: `As ${state.municipalityCount} cidades com ficha própria no Ceará` }),
     ).toBeInTheDocument();
+    const bar = within(screen.getByRole('banner'));
+    expect(bar.getByRole('link', { name: 'Trocar estado' })).toHaveAttribute('href', '#inicio');
+    expect(bar.queryByRole('link', { name: 'Trocar cidade' })).not.toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Telas de Ceará' });
     expect(within(nav).getByRole('link', { name: 'Cidades' })).toHaveAttribute('href', '#m=ce&tela=posicao');
     expect(within(nav).getByRole('link', { name: 'Tabela' })).toHaveAttribute('href', '#m=ce&tela=circuitos');

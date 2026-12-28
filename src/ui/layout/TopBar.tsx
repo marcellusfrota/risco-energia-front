@@ -6,7 +6,7 @@ export interface TopBarAction {
   readonly href: string;
   readonly text: string;
   readonly icon: IconName;
-  /** Texto comprido: no celular o botão fica sem o ícone, para o nome ao lado caber. */
+  /** Texto ou nome ao lado comprido: no celular o botão fica sem o ícone, para o nome caber. */
   readonly long?: true;
 }
 
