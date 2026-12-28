@@ -9,7 +9,7 @@ import { Main } from '../layout/Main.tsx';
 import { ProgressNav } from '../layout/ProgressNav.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
 import { CHANGE_CITY, CHANGE_STATE } from '../layout/topBarActions.ts';
-import type { SequenceData } from '../screens/sequenceData.ts';
+import { isSoleCity, type SequenceData } from '../screens/sequenceData.ts';
 import { goToScreen } from './goToScreen.ts';
 import { SequenceScreen } from './SequenceScreen.tsx';
 
@@ -26,7 +26,12 @@ export interface SequenceProps {
  */
 export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProps) {
   const { meta, place, showcase } = data;
-  const order = screenOrder(meta.season !== null, showcase.products.length > 0, place.kind === 'state');
+  const order = screenOrder({
+    hasSeason: meta.season !== null,
+    hasProducts: showcase.products.length > 0,
+    isState: place.kind === 'state',
+    sole: isSoleCity(data),
+  });
   const target = screen && order.includes(screen) ? screen : null;
   const first = order[0] ?? 'horas';
   const containerRef = useRef<HTMLDivElement>(null);

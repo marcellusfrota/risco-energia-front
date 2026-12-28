@@ -9,11 +9,27 @@ export function isScreenId(value: string | null): value is ScreenId {
   return value !== null && (SCREEN_IDS as readonly string[]).includes(value);
 }
 
-/** Sem perspectiva da quadra, sem a tela; sem produtos, sem a aba; o mapa só no estado (D-044). */
-export function screenOrder(hasSeason: boolean, hasProducts: boolean, isState: boolean): ScreenId[] {
-  return SCREEN_IDS.filter(
-    (id) => (id !== 'quadra' || hasSeason) && (id !== 'produtos' || hasProducts) && (id !== 'mapa' || isState),
-  );
+/** O que decide as telas de um lugar. */
+export interface ScreenConditions {
+  readonly hasSeason: boolean;
+  readonly hasProducts: boolean;
+  readonly isState: boolean;
+  /** Única cidade do estado. */
+  readonly sole: boolean;
+}
+
+/**
+ * Sem perspectiva da quadra, sem a tela; sem produtos, sem a aba; o mapa só no estado (D-044); a posição
+ * só onde há outras cidades para comparar.
+ */
+export function screenOrder({ hasSeason, hasProducts, isState, sole }: ScreenConditions): ScreenId[] {
+  const shown: Partial<Record<ScreenId, boolean>> = {
+    quadra: hasSeason,
+    produtos: hasProducts,
+    mapa: isState,
+    posicao: !sole,
+  };
+  return SCREEN_IDS.filter((id) => shown[id] ?? true);
 }
 
 const NAMES: Readonly<Record<ScreenId, string>> = {

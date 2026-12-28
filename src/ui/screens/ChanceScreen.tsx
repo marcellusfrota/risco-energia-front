@@ -7,9 +7,12 @@ import { ChanceMeter } from '../charts/ChanceMeter.tsx';
 import { RichText } from '../components/RichText.tsx';
 import { Screen } from '../components/Screen.tsx';
 import { BigNumber, Note, Paragraph } from '../components/text.tsx';
-import type { SequenceData } from './sequenceData.ts';
+import { isSoleCity, type SequenceData } from './sequenceData.ts';
 
-/** Chance na próxima semana ou no mês; no município, com a marca do estado e as notas da distribuidora. */
+/**
+ * Chance na próxima semana ou no mês; no município, com as notas da distribuidora e, se o estado tiver
+ * outras cidades, a marca dele.
+ */
 export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceData }) {
   const { place, state, meta } = data;
   const isState = place.kind === 'state';
@@ -17,7 +20,7 @@ export function ChanceScreen({ kind, data }: { kind: ChanceKind; data: SequenceD
   const phrases = statePhrases(meta.state);
   const texts = chanceTexts(kind, meta.forecast, place.name, isState, phrases.of);
   const value = week ? place.chances.week : place.chances.month;
-  const stateValue = isState ? null : week ? state.chances.week : state.chances.month;
+  const stateValue = isState || isSoleCity(data) ? null : week ? state.chances.week : state.chances.month;
   // Notas do teste final (D-053): só no município, pelas distribuidoras que atendem a cidade.
   const notes =
     place.kind === 'state' ? [] : chanceNotes(kind, meta.distributors, place.distributors.map((d) => d.code));

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { neoenergiaBrasiliaPage } from '../../../test/fixtures-df.ts';
 import { enelCePage, piratiningaPage } from '../../../test/fixtures-distributors.ts';
 import { openingParagraphs } from './opening.ts';
 
@@ -29,5 +30,18 @@ describe('abertura da página da distribuidora', () => {
       'A Enel CE distribui energia em 168 cidades do Ceará.',
       'Todas têm ficha própria no Luzômetro.',
     ]);
+  });
+
+  it('uma cidade só', () => {
+    const DF = { code: 'df', name: 'Distrito Federal' };
+    expect(openingParagraphs(neoenergiaBrasiliaPage, DF)).toEqual([
+      'A Neoenergia Brasília distribui energia em 1 cidade do Distrito Federal.',
+      'Ela tem ficha própria no Luzômetro.',
+    ]);
+    const without = {
+      ...neoenergiaBrasiliaPage,
+      header: { ...neoenergiaBrasiliaPage.header, municipalitiesWithSheet: 0, municipalitiesWithoutSheet: 1 },
+    };
+    expect(openingParagraphs(without, DF)[1]).toBe('Ela não tem ficha própria no Luzômetro.');
   });
 });

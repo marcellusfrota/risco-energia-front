@@ -1,5 +1,5 @@
 import { formatPercent } from '../format/numbers.ts';
-import { capitalize } from '../format/text.ts';
+import { capitalize, formatList } from '../format/text.ts';
 import type { Meta } from '../models/meta.ts';
 import { sheetStartQuestion } from './aboutSheetStart.ts';
 import { damagedAppliances } from './damagedAppliances.ts';
@@ -28,10 +28,14 @@ function sourcesAnswer(meta: Meta): string {
   );
 }
 
-/** Período da ficha; com mês de fora (D-051) ou menos de 12 meses, diz por quê e como os meses se somam. */
+/**
+ * Período da ficha; com mês de fora (D-051) ou menos de 12 meses, diz por quê e como os meses se somam.
+ * Com uma cidade só no estado, não há posição para citar.
+ */
 function periodAnswer(meta: Meta): string {
   const { sheet } = meta;
-  const parts = [`Horas, interrupções, posição e causas: de ${periodLabel(sheet)}.`];
+  const numbers = formatList(['Horas', 'interrupções', ...(meta.coverage.municipalities > 1 ? ['posição'] : []), 'causas']);
+  const parts = [`${numbers}: de ${periodLabel(sheet)}.`];
   if (sheet.excludedLabel !== null) {
     const many = sheet.excludedMonths.length > 1;
     parts.push(
