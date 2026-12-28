@@ -97,9 +97,9 @@ export const piratiningaPage: DistributorPage = {
     delayDays: 44,
     missingMonths: ['2022-06-01', '2024-10-01', '2026-09-01'],
     byYear: [
-      { year: 2024, read: 900, nearDuplicates: 90, withoutSingleCircuit: 30, kept: 780, causesWithoutGroup: null, repeatedCodes: null },
-      { year: 2025, read: 950, nearDuplicates: 100, withoutSingleCircuit: 35, kept: 815, causesWithoutGroup: 2, repeatedCodes: 0 },
-      { year: 2026, read: 1000, nearDuplicates: 140, withoutSingleCircuit: 40, kept: 820, causesWithoutGroup: 0, repeatedCodes: 0 },
+      { year: 2024, read: 900, nearDuplicates: 90, withoutSingleCircuit: 30, shortSegments: null, kept: 780, causesWithoutGroup: null, repeatedCodes: null },
+      { year: 2025, read: 950, nearDuplicates: 100, withoutSingleCircuit: 35, shortSegments: null, kept: 815, causesWithoutGroup: 2, repeatedCodes: 0 },
+      { year: 2026, read: 1000, nearDuplicates: 140, withoutSingleCircuit: 40, shortSegments: null, kept: 820, causesWithoutGroup: 0, repeatedCodes: 0 },
     ],
     municipalityAccuracy: { year: 2026, hits: 92, total: 100 },
   },

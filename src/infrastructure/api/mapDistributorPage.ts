@@ -51,7 +51,7 @@ function qualityOf(dto: DataQualityDto): DataQuality {
   return {
     ...dto,
     missingMonths: [...dto.missingMonths],
-    byYear: dto.byYear.map((y) => ({ ...y })),
+    byYear: dto.byYear.map((y) => ({ ...y, shortSegments: y.shortSegments ?? null })),
     municipalityAccuracy: dto.municipalityAccuracy === null ? null : { ...dto.municipalityAccuracy },
   };
 }

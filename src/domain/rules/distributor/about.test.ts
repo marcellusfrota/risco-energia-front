@@ -3,7 +3,7 @@ import { distributorQuestions } from './about.ts';
 import { EXCLUSION_CAVEAT, EXCLUSION_EXPLAINED } from './extremes.ts';
 
 describe('perguntas da página da distribuidora', () => {
-  const questions = distributorQuestions('Enel CE');
+  const questions = distributorQuestions('Enel CE', false);
 
   it('sete perguntas, a primeira sobre os indicadores oficiais', () => {
     expect(questions).toHaveLength(7);
@@ -20,6 +20,12 @@ describe('perguntas da página da distribuidora', () => {
   it('o expurgo é explicado como declarado pela distribuidora', () => {
     const answer = questions.find((q) => q.question === 'O que é o motivo de expurgo?')?.answer;
     expect(answer).toBe(`${EXCLUSION_EXPLAINED} ${EXCLUSION_CAVEAT}`);
+  });
+
+  it('com a duração mínima, diz que as interrupções curtas ficam de fora', () => {
+    const inAccount = (list: typeof questions) => list.find((q) => q.question === 'O que entra na conta?')?.answer;
+    expect(inAccount(distributorQuestions('EDP ES', true))).toMatch(/Interrupções com menos de 3 minutos ficam de fora, como nos indicadores oficiais\.$/);
+    expect(inAccount(questions)).not.toContain('3 minutos');
   });
 
   it('não é ranking', () => {

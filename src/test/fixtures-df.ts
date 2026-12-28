@@ -22,7 +22,7 @@ export const dfMeta: Meta = {
   ...spMeta,
   sheet: {
     start: '2025-11-01', endExclusive: '2026-11-01', label: 'novembro de 2025 a outubro de 2026', withheldLabel: null,
-    months: 12, excludedMonths: [], excludedLabel: null,
+    months: 12, excludedMonths: [], excludedLabel: null, minimumMinutes: 3,
   },
   coverage: { municipalities: 1, circuits: 2, customers: 7000, minCustomersPerCircuit: 50 },
   state: { code: 'df', abbreviation: 'DF', name: 'Distrito Federal' },
@@ -88,6 +88,13 @@ export const neoenergiaBrasiliaPage: DistributorPage = {
     meanHours: 5.8,
     withSheet: [{ code: brasilia.code, name: brasilia.name, divided: false, hidden: false, hours: 5.8, ratio: 1, band: 'near' }],
     withoutSheet: [],
+  },
+  dataQuality: {
+    ...piratiningaPage.dataQuality,
+    byYear: [
+      { year: 2025, read: 900, nearDuplicates: 0, withoutSingleCircuit: 9, shortSegments: 90, kept: 801, causesWithoutGroup: 0, repeatedCodes: 0 },
+      { year: 2026, read: 1000, nearDuplicates: 10, withoutSingleCircuit: 40, shortSegments: 120, kept: 830, causesWithoutGroup: 0, repeatedCodes: 0 },
+    ],
   },
 };
 

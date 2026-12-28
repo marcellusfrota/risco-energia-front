@@ -116,6 +116,8 @@ export interface MetaDto {
     months: number;
     excludedMonths: string[];
     excludedLabel: string | null;
+    /** Chegou com o Espírito Santo e o Distrito Federal (2026-12-28); a API anterior não o envia. */
+    minimumMinutes?: number | null;
   };
   monthProfile: { years: number; label: string };
   causes: { key: string; name: string; examples: string; origin: string }[];

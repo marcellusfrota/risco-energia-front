@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { neoenergiaBrasiliaPage } from '../../../test/fixtures-df.ts';
 import { piratiningaPage } from '../../../test/fixtures-distributors.ts';
-import { accuracySentence, formatPer100, freshnessSentences, per100, qualitySentence } from './openData.ts';
+import { accuracySentence, formatPer100, freshnessSentences, hasShortCut, per100, qualitySentence } from './openData.ts';
 
 const quality = piratiningaPage.dataQuality;
 
@@ -21,8 +22,15 @@ describe('dados abertos da distribuidora', () => {
   });
 
   it('qualidade dos registros de um ano', () => {
-    expect(qualitySentence({ year: 2026, read: 1000, nearDuplicates: 140, withoutSingleCircuit: 40, kept: 820, causesWithoutGroup: 0, repeatedCodes: 0 }))
+    expect(qualitySentence({ year: 2026, read: 1000, nearDuplicates: 140, withoutSingleCircuit: 40, shortSegments: null, kept: 820, causesWithoutGroup: 0, repeatedCodes: 0 }))
       .toBe('Em 2026, de cada 100 registros lidos, 14 eram quase repetidos e 4 não chegavam a um único circuito; ficaram 82.');
+  });
+
+  it('com a duração mínima, a frase conta também as interrupções curtas', () => {
+    expect(qualitySentence({ year: 2026, read: 1000, nearDuplicates: 10, withoutSingleCircuit: 40, shortSegments: 120, kept: 830, causesWithoutGroup: 0, repeatedCodes: 0 }))
+      .toBe('Em 2026, de cada 100 registros lidos, 1 eram quase repetidos, 12 duravam menos de 3 minutos e 4 não chegavam a um único circuito; ficaram 83.');
+    expect(hasShortCut(neoenergiaBrasiliaPage.dataQuality)).toBe(true);
+    expect(hasShortCut(quality)).toBe(false);
   });
 
   it('acerto do município informado', () => {
@@ -32,7 +40,7 @@ describe('dados abertos da distribuidora', () => {
   });
 
   it('as frases também não arredondam registros para zero nem para cem (Enel CE, 2026)', () => {
-    expect(qualitySentence({ year: 2026, read: 326207, nearDuplicates: 12, withoutSingleCircuit: 373, kept: 325822, causesWithoutGroup: 0, repeatedCodes: 0 }))
+    expect(qualitySentence({ year: 2026, read: 326207, nearDuplicates: 12, withoutSingleCircuit: 373, shortSegments: null, kept: 325822, causesWithoutGroup: 0, repeatedCodes: 0 }))
       .toBe('Em 2026, de cada 100 registros lidos, menos de 1 eram quase repetidos e menos de 1 não chegavam a um único circuito; ficaram mais de 99.');
     expect(accuracySentence({ year: 2026, hits: 996, total: 1000 }))
       .toBe('Em 2026, o município informado no registro bate com o do circuito em mais de 99 de cada 100 registros.');

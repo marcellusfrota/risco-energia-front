@@ -72,6 +72,9 @@ const responses: Record<string, unknown> = {
   } satisfies MetaDto,
 };
 
+const spMetaDto = responses['/v1/states/sp/meta'] as MetaDto;
+responses['/v1/states/es/meta'] = { ...spMetaDto, sheet: { ...spMetaDto.sheet, minimumMinutes: 3 } } satisfies MetaDto;
+
 const fetchFn = vi.fn<typeof fetch>((input) => {
   const path = (input instanceof Request ? input.url : input.toString()).replace(API, '');
   const body = responses[path];
@@ -118,6 +121,11 @@ describe('adaptador da API', () => {
     expect(meta.sheet).toMatchObject({ months: 9, excludedMonths: ['2026-09-01'], excludedLabel: 'setembro de 2026' });
     expect(meta.distributors[0]?.notes.month).toEqual([{ criterion: 'ece', value: 0.052, limit: 0.05 }]);
     expect(meta.season?.scenarios[0]?.mechanisms).toEqual({ raios: -0.1 });
+  });
+
+  it('duração mínima: o valor da API; nula na API anterior, que não a manda', async () => {
+    expect((await gateway.getMeta('sp')).sheet.minimumMinutes).toBeNull();
+    expect((await gateway.getMeta('es')).sheet.minimumMinutes).toBe(3);
   });
 
   it('vitrine: foto com o endereço da API e só links https', async () => {

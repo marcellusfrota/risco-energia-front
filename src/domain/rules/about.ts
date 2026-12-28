@@ -50,6 +50,21 @@ function periodAnswer(meta: Meta): string {
   return parts.join(' ');
 }
 
+/** Onde há duração mínima, a conta segue o DEC nesse critério, e só nele. */
+function officialAnswer({ sheet: { minimumMinutes } }: Meta): string {
+  const account =
+    minimumMinutes === null
+      ? 'A conta é parecida com o DEC da ANEEL, mas não aplica os critérios oficiais, como expurgos e duração mínima.'
+      : `A conta é parecida com o DEC da ANEEL. Como no DEC, só entram interrupções de ${minimumMinutes} minutos ou mais, ` +
+        'mas os outros critérios oficiais, como os expurgos, não são aplicados.';
+  return `Não. ${account} Por isso os valores são diferentes dos oficiais.`;
+}
+
+function relevantAnswer({ sheet: { minimumMinutes } }: Meta): string {
+  const duration = minimumMinutes === null ? '' : ` de ${minimumMinutes} minutos ou mais`;
+  return `Um dia em que interrupções não programadas${duration} atingiram 100 ou mais consumidores do mesmo circuito.`;
+}
+
 function chanceAnswer(meta: Meta): string {
   const f = meta.forecast;
   const test = f.finalTest;
@@ -103,8 +118,8 @@ export function aboutQuestions(
   const list: (Question | null)[] = [
     q('Isso é oficial?', `Não. ${meta.notice}`),
     q('De onde vêm os números?', sourcesAnswer(meta)),
-    q('As horas são o DEC oficial?', 'Não. A conta é parecida com o DEC da ANEEL, mas não aplica os critérios oficiais, como expurgos e duração mínima. Por isso os valores são diferentes dos oficiais.'),
-    q('O que é uma interrupção relevante?', 'Um dia em que interrupções não programadas atingiram 100 ou mais consumidores do mesmo circuito.'),
+    q('As horas são o DEC oficial?', officialAnswer(meta)),
+    q('O que é uma interrupção relevante?', relevantAnswer(meta)),
     q('Como a chance é calculada?', chanceAnswer(meta)),
     seasonQuestion(meta),
     q('Por que cidades com mais consumidores têm chance maior?', 'Porque é mais fácil uma interrupção atingir 100 consumidores num circuito grande. Para comparar, prefira cidades de tamanho parecido.'),

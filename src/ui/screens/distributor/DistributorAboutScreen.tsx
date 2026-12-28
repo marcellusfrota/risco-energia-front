@@ -1,13 +1,15 @@
+import type { DistributorPage } from '../../../domain/models/distributorPage.ts';
 import { distributorQuestions } from '../../../domain/rules/distributor/about.ts';
+import { hasShortCut } from '../../../domain/rules/distributor/openData.ts';
 import { AccordionItem } from '../../components/AccordionItem.tsx';
 import { Screen } from '../../components/Screen.tsx';
 
 /** Perguntas e respostas da distribuidora, em acordeão, e as fontes dos dados. */
-export function DistributorAboutScreen({ name }: { name: string }) {
+export function DistributorAboutScreen({ page }: { page: DistributorPage }) {
   return (
     <Screen id="sobre" label="Sobre estes números" icon="sobre" title="Perguntas e respostas">
       <div className="border-t border-line">
-        {distributorQuestions(name).map((q) => (
+        {distributorQuestions(page.name, hasShortCut(page.dataQuality)).map((q) => (
           <AccordionItem key={q.question} question={q.question}>
             <p>{q.answer}</p>
           </AccordionItem>

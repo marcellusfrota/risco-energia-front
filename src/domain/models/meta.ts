@@ -37,6 +37,8 @@ export interface SheetPeriod {
   /** Meses sem dado de alguma distribuidora, fora da ficha (ISO, dia 1). */
   readonly excludedMonths: readonly string[];
   readonly excludedLabel: string | null;
+  /** Só entram interrupções com esta duração ou mais, em minutos; nula onde entram as de qualquer duração. */
+  readonly minimumMinutes: number | null;
 }
 
 export interface MonthProfile {

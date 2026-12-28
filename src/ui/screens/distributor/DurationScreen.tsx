@@ -1,5 +1,6 @@
 import { formatInteger } from '../../../domain/format/numbers.ts';
 import { durationSentences, plannedSentence } from '../../../domain/rules/distributor/character.ts';
+import { hasShortCut } from '../../../domain/rules/distributor/openData.ts';
 import { Screen } from '../../components/Screen.tsx';
 import { BigNumber, Chip, Note, Paragraph } from '../../components/text.tsx';
 import type { DistributorData } from './distributorData.ts';
@@ -16,6 +17,7 @@ export function DurationScreen({ data }: { data: DistributorData }) {
       ))}
       {planned !== null && <Chip centered>{planned}</Chip>}
       <Note>Os outros números desta página contam só as interrupções não programadas.</Note>
+      {hasShortCut(data.page.dataQuality) && <Note>Só entram interrupções de 3 minutos ou mais.</Note>}
       <Note>{`De ${periodLabel}.`}</Note>
     </Screen>
   );

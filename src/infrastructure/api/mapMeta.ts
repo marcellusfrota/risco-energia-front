@@ -28,7 +28,11 @@ export function mapMeta(dto: MetaDto): Meta {
     generatedLabel: dto.generatedLabel,
     notice: dto.notice,
     forecast: { ...dto.forecast },
-    sheet: { ...dto.sheet, excludedMonths: [...dto.sheet.excludedMonths] },
+    sheet: {
+      ...dto.sheet,
+      excludedMonths: [...dto.sheet.excludedMonths],
+      minimumMinutes: dto.sheet.minimumMinutes ?? null,
+    },
     monthProfile: { ...dto.monthProfile },
     causes: dto.causes.map((c) => ({ ...c })),
     coverage: { ...dto.coverage },

@@ -27,6 +27,6 @@ export function DistributorScreen({ id, data }: { id: DistributorScreenId; data:
     case 'modelo':
       return <ModelScreen data={data} />;
     case 'sobre':
-      return <DistributorAboutScreen name={data.page.name} />;
+      return <DistributorAboutScreen page={data.page} />;
   }
 }

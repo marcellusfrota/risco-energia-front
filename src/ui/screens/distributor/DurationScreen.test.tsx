@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { dfSummary, neoenergiaBrasiliaPage } from '../../../test/fixtures-df.ts';
 import { nullPage, piratiningaPage, spSummary as SP } from '../../../test/fixtures-distributors.ts';
 import { renderWithProviders } from '../../../test/render.tsx';
 import { DurationScreen } from './DurationScreen.tsx';
@@ -20,6 +21,14 @@ describe('tela da duração', () => {
     renderWithProviders(<DurationScreen data={{ state: SP, page: piratiningaPage }} />);
     const chip = screen.getByText('25% das horas sem energia vieram de desligamentos programados, com aviso prévio.');
     expect(chip.className.split(/\s+/)).toContain('justify-self-center');
+  });
+
+  it('com a duração mínima, a tela diz que as curtas ficam de fora', () => {
+    const { unmount } = renderWithProviders(<DurationScreen data={{ state: dfSummary, page: neoenergiaBrasiliaPage }} />);
+    expect(screen.getByText('Só entram interrupções de 3 minutos ou mais.')).toBeInTheDocument();
+    unmount();
+    renderWithProviders(<DurationScreen data={{ state: SP, page: piratiningaPage }} />);
+    expect(screen.queryByText(/3 minutos/)).not.toBeInTheDocument();
   });
 
   it('sem duração, a frase de falta de dado', () => {

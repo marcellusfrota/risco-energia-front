@@ -17,7 +17,7 @@ export const spMeta: Meta = {
   forecast: { ...forecast, dataUntil: '2026-10-31', dataUntilLabel: '31 de outubro de 2026' },
   sheet: {
     start: '2026-01-01', endExclusive: '2026-11-01', label: 'janeiro a outubro de 2026', withheldLabel: null,
-    months: 9, excludedMonths: ['2026-09-01'], excludedLabel: 'setembro de 2026',
+    months: 9, excludedMonths: ['2026-09-01'], excludedLabel: 'setembro de 2026', minimumMinutes: null,
   },
   monthProfile: { years: 8, label: '2018 a 2025' },
   coverage: { municipalities: 2, circuits: 3, customers: 5000, minCustomersPerCircuit: 50 },

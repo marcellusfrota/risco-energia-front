@@ -1,6 +1,12 @@
 import { formatInteger } from '../../../domain/format/numbers.ts';
 import type { YearQuality } from '../../../domain/models/distributorData.ts';
-import { accuracySentence, formatPer100, freshnessSentences, qualitySentence } from '../../../domain/rules/distributor/openData.ts';
+import {
+  accuracySentence,
+  formatPer100,
+  freshnessSentences,
+  hasShortCut,
+  qualitySentence,
+} from '../../../domain/rules/distributor/openData.ts';
 import { Screen } from '../../components/Screen.tsx';
 import { type Column, SortableTable } from '../../components/SortableTable.tsx';
 import { Paragraph } from '../../components/text.tsx';
@@ -22,10 +28,11 @@ function shareColumn(label: string, pick: (y: YearQuality) => number | null): Co
   };
 }
 
-const COLUMNS: readonly Column<YearQuality>[] = [
+const columnsOf = (withShort: boolean): readonly Column<YearQuality>[] => [
   { label: 'Ano', numeric: true, value: (y) => y.year },
   { label: 'Lidos', numeric: true, value: (y) => y.read, render: (y) => formatInteger(y.read) },
   shareColumn('Quase repetidos', (y) => y.nearDuplicates),
+  ...(withShort ? [shareColumn('Menos de 3 minutos', (y) => y.shortSegments)] : []),
   shareColumn('Sem circuito único', (y) => y.withoutSingleCircuit),
   shareColumn('Mantidos', (y) => y.kept),
   shareColumn('Causas sem grupo', (y) => y.causesWithoutGroup),
@@ -46,7 +53,7 @@ export function OpenDataScreen({ data }: { data: DistributorData }) {
     quality.byYear.length === 0 ? undefined : (
       <SortableTable
         caption="Os registros de cada ano, de cada 100 lidos"
-        columns={COLUMNS}
+        columns={columnsOf(hasShortCut(quality))}
         rows={quality.byYear}
         rowKey={(y) => String(y.year)}
         initialSort={{ column: 0, direction: 'ascending' }}

@@ -1,11 +1,13 @@
 /** Quanto confiar nos dados abertos da distribuidora e como o modelo foi no teste final. */
 
-/** Os registros de um ano: lidos = quase repetidos + sem circuito único + mantidos. */
+/** Os registros de um ano: lidos = quase repetidos + sem circuito único + curtos + mantidos. */
 export interface YearQuality {
   readonly year: number;
   readonly read: number;
   readonly nearDuplicates: number;
   readonly withoutSingleCircuit: number;
+  /** Abaixo da duração mínima; nulo onde não há corte. */
+  readonly shortSegments: number | null;
   readonly kept: number;
   readonly causesWithoutGroup: number | null;
   readonly repeatedCodes: number | null;

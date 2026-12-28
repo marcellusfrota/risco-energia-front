@@ -50,7 +50,7 @@ export const meta: Meta = {
   forecast,
   sheet: {
     start: '2025-10-01', endExclusive: '2026-10-01', label: 'outubro de 2025 a setembro de 2026', withheldLabel: null,
-    months: 12, excludedMonths: [], excludedLabel: null,
+    months: 12, excludedMonths: [], excludedLabel: null, minimumMinutes: null,
   },
   monthProfile: { years: 7, label: '2019 a 2025' },
   causes: [

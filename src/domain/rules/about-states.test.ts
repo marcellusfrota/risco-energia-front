@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { meta } from '../../test/fixtures.ts';
+import { dfMeta } from '../../test/fixtures-df.ts';
 import { spMeta } from '../../test/fixtures-sp.ts';
 import { aboutQuestions, type Question } from './about.ts';
 import { damagedAppliances } from './damagedAppliances.ts';
@@ -33,6 +34,27 @@ describe('Sobre com o estado como dado', () => {
     expect(answer(list, START)).toContain('mais de um terço dos registros de interrupção da Neoenergia Elektro');
     expect(answer(list, START)).toContain('feito com os anos de 2018 a 2025');
     expect(answer(list, START)).toContain('cerca de 60% do total');
+  });
+
+  it('duração mínima: o texto diz a regra só onde ela vale', () => {
+    const DEC = 'As horas são o DEC oficial?';
+    const RELEVANT = 'O que é uma interrupção relevante?';
+    const df = aboutQuestions(dfMeta, false, 'p', ['Neoenergia Brasília']);
+    expect(answer(df, DEC)).toBe(
+      'Não. A conta é parecida com o DEC da ANEEL. Como no DEC, só entram interrupções de 3 minutos ou mais, ' +
+        'mas os outros critérios oficiais, como os expurgos, não são aplicados. Por isso os valores são diferentes dos oficiais.',
+    );
+    expect(answer(df, RELEVANT)).toBe(
+      'Um dia em que interrupções não programadas de 3 minutos ou mais atingiram 100 ou mais consumidores do mesmo circuito.',
+    );
+    const ce = aboutQuestions(meta, false, 'p', ['Enel CE']);
+    expect(answer(ce, DEC)).toBe(
+      'Não. A conta é parecida com o DEC da ANEEL, mas não aplica os critérios oficiais, como expurgos e duração mínima. ' +
+        'Por isso os valores são diferentes dos oficiais.',
+    );
+    expect(answer(ce, RELEVANT)).toBe(
+      'Um dia em que interrupções não programadas atingiram 100 ou mais consumidores do mesmo circuito.',
+    );
   });
 
   it('sem a Elektro, ou com a ficha começando depois de janeiro de 2026, a pergunta sai', () => {

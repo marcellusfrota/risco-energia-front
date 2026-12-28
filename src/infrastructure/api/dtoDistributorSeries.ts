@@ -56,6 +56,8 @@ export interface YearQualityDto {
   readonly read: number;
   readonly nearDuplicates: number;
   readonly withoutSingleCircuit: number;
+  /** Chegou com o Espírito Santo e o Distrito Federal (2026-12-28); a API anterior não o envia. */
+  readonly shortSegments?: number | null;
   readonly kept: number;
   readonly causesWithoutGroup: number | null;
   readonly repeatedCodes: number | null;

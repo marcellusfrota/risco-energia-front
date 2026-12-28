@@ -3,8 +3,11 @@ import { EXCLUSION_CAVEAT, EXCLUSION_EXPLAINED } from './extremes.ts';
 
 const q = (question: string, answer: string): Question => ({ question, answer });
 
-/** Perguntas e respostas da página da distribuidora: método, ressalvas e quem faz. */
-export function distributorQuestions(name: string): Question[] {
+/**
+ * Perguntas e respostas da página da distribuidora: método, ressalvas e quem faz. `shortCut`: as
+ * interrupções curtas ficam de fora dos números dela.
+ */
+export function distributorQuestions(name: string, shortCut: boolean): Question[] {
   return [
     q(
       'Estes números são os indicadores oficiais?',
@@ -20,7 +23,8 @@ export function distributorQuestions(name: string): Question[] {
     q(
       'O que entra na conta?',
       'As horas e as interrupções contam só as interrupções não programadas. As programadas, avisadas com ' +
-        'antecedência, aparecem só na tela da duração, como parte das horas.',
+        'antecedência, aparecem só na tela da duração, como parte das horas.' +
+        (shortCut ? ' Interrupções com menos de 3 minutos ficam de fora, como nos indicadores oficiais.' : ''),
     ),
     q(
       'Por que os anos antigos são aproximados?',

@@ -25,6 +25,22 @@ const pageDto = {
   model: { week: { model: 'J1D', criteria: model.week }, month: { model: 'J1D', criteria: model.month } },
 } satisfies DistributorPageDto;
 
+/** Como a API anterior manda: sem o campo das interrupções curtas. */
+const previousPageDto = {
+  ...pageDto,
+  code: 'enel_sp',
+  dataQuality: {
+    ...dataQuality,
+    byYear: [{ year: 2026, read: 10, nearDuplicates: 1, withoutSingleCircuit: 1, kept: 8, causesWithoutGroup: 0, repeatedCodes: 0 }],
+  },
+} satisfies DistributorPageDto;
+
+const shortPageDto = {
+  ...pageDto,
+  code: 'edp_es',
+  dataQuality: { ...dataQuality, byYear: dataQuality.byYear.map((y) => ({ ...y, shortSegments: 7 })) },
+} satisfies DistributorPageDto;
+
 const listDto = {
   dataUntil: '2026-10-31',
   items: [
@@ -36,6 +52,8 @@ const listDto = {
 const responses: Record<string, unknown> = {
   '/v1/states/sp/distributors': listDto,
   '/v1/states/sp/distributors/cpfl_piratininga': pageDto,
+  '/v1/states/sp/distributors/enel_sp': previousPageDto,
+  '/v1/states/es/distributors/edp_es': shortPageDto,
 };
 
 const fetchFn = vi.fn<typeof fetch>((input) => {
@@ -60,6 +78,11 @@ describe('adaptador da API: distribuidoras', () => {
     expect(page.character.duration?.shareOver4h).toBe(0.05);
     expect(page.dataQuality.snapshot).toBe('2026-12-14');
     expect(page.series).toEqual(piratiningaPage.series);
+  });
+
+  it('interrupções curtas: o número da API; nulo na API anterior, que não o manda', async () => {
+    expect((await gateway.getDistributor('es', 'edp_es')).dataQuality.byYear.map((y) => y.shortSegments)).toEqual([7, 7, 7]);
+    expect((await gateway.getDistributor('sp', 'enel_sp')).dataQuality.byYear.map((y) => y.shortSegments)).toEqual([null]);
   });
 
   it('cidade sem ficha ganha o estado e a distribuidora', async () => {
