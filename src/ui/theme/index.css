@@ -10,6 +10,8 @@
 @import '@fontsource/atkinson-hyperlegible/400.css';
 @import '@fontsource/atkinson-hyperlegible/700.css';
 
+@import './state-select.css';
+
 @theme {
   --color-*: initial;
   --color-ink: #1e1b18;

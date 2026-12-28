@@ -1,0 +1,114 @@
+/* Seletor de estados da tela inicial: a mesma altura, a mesma borda e os mesmos cantos do campo da cidade.
+   É um <select> nativo. Onde o navegador aceita `appearance: base-select` (Chrome, Edge e Safari recentes),
+   a lista ganha as bandeiras; nos outros, abre a lista do próprio sistema, só com os nomes. */
+
+@layer components {
+  .state-field {
+    position: relative;
+  }
+
+  .state-select {
+    inline-size: 100%;
+    /* Botão "Ver" do campo da cidade (3rem), mais o respiro e a borda dele. */
+    min-block-size: calc(3.7rem + 4px);
+    padding-inline: 4rem 2.75rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 1rem;
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-size: var(--text-txt);
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .state-flag {
+    inline-size: 2.25rem;
+    block-size: 1.55rem;
+    flex: none;
+    border-radius: 0.2rem;
+    box-shadow: 0 0 0 1px var(--color-line);
+    object-fit: cover;
+  }
+
+  .state-field > .state-flag {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 1rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* A seta, igual em todos os navegadores. */
+  .state-field::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1.2rem;
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    border: solid var(--color-data);
+    border-width: 0 3px 3px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+    content: '';
+  }
+
+  @supports (appearance: base-select) {
+    .state-select,
+    .state-select::picker(select) {
+      appearance: base-select;
+    }
+
+    .state-select {
+      display: flex;
+      align-items: center;
+    }
+
+    .state-select::picker-icon {
+      display: none;
+    }
+
+    /* `normal`: abre para baixo sempre que couber, e não para o lado com mais espaço. */
+    .state-select::picker(select) {
+      inline-size: anchor-size(inline);
+      margin-block: 0.5rem;
+      padding-block: 0.25rem;
+      border: 2px solid var(--color-line);
+      border-radius: 1rem;
+      background: var(--color-white);
+      position-try-order: normal;
+    }
+
+    .state-select option {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+    }
+
+    .state-select option:hover {
+      background: var(--color-track);
+    }
+
+    .state-select option:focus-visible {
+      border-radius: 0.8rem;
+      outline-offset: -3px;
+    }
+
+    /* O marcado: fundo, negrito e a marca no fim da linha; não depende só da cor. */
+    .state-select option:checked {
+      background: var(--color-data);
+      color: var(--color-white);
+      font-weight: 700;
+    }
+
+    .state-select option:checked:focus-visible {
+      outline-color: var(--color-sun);
+    }
+
+    .state-select option::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+    }
+  }
+}

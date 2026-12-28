@@ -1,31 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { chosenState, stateChoices } from './stateChoice.ts';
+import type { StateSummary } from './states.ts';
 
-const CE = { code: 'ce', name: 'Ceará' };
-const SP = { code: 'sp', name: 'São Paulo' };
+const summary = (code: string, name: string): StateSummary => ({
+  code, name, abbreviation: code.toUpperCase(), municipalityCount: 1, dataUntil: '2026-10-31',
+});
+const CE = summary('ce', 'Ceará');
+const DF = summary('df', 'Distrito Federal');
+const ES = summary('es', 'Espírito Santo');
+const SP = summary('sp', 'São Paulo');
 
 describe('estados do seletor', () => {
-  it('Ceará, São Paulo e Rio de Janeiro, nessa ordem; disponível quem tem dados', () => {
-    expect(stateChoices([CE, SP])).toEqual([
-      { code: 'ce', name: 'Ceará', available: true },
-      { code: 'sp', name: 'São Paulo', available: true },
-      { code: 'rj', name: 'Rio de Janeiro', available: false },
+  it('só os estados com dados, em ordem alfabética, em qualquer ordem que a API mande', () => {
+    expect(stateChoices([SP, ES, CE, DF]).map((s) => s.name)).toEqual([
+      'Ceará', 'Distrito Federal', 'Espírito Santo', 'São Paulo',
     ]);
+    expect(stateChoices([SP, CE])).toEqual([CE, SP]);
   });
 
-  it('estado com dados fora da lista entra no fim', () => {
-    expect(stateChoices([{ code: 'pe', name: 'Pernambuco' }]).map((c) => [c.code, c.available])).toEqual([
-      ['ce', false],
-      ['sp', false],
-      ['rj', false],
-      ['pe', true],
-    ]);
+  it('marcado: o escolhido; sem escolha, o Ceará, mesmo que não seja o primeiro da lista', () => {
+    const acre = summary('ac', 'Acre');
+    expect(chosenState(stateChoices([CE, SP]), 'sp')).toEqual(SP);
+    expect(chosenState(stateChoices([acre, CE, SP]), null)).toEqual(CE);
+    expect(chosenState(stateChoices([CE, SP]), 'rj')).toEqual(CE);
   });
 
-  it('marcado: o escolhido, se tiver dados; senão o primeiro com dados', () => {
-    expect(chosenState(stateChoices([CE, SP]), null).code).toBe('ce');
-    expect(chosenState(stateChoices([CE, SP]), 'sp').code).toBe('sp');
-    expect(chosenState(stateChoices([SP]), 'rj').code).toBe('sp');
-    expect(chosenState(stateChoices([]), null).code).toBe('ce');
+  it('sem o Ceará, o primeiro da lista; sem estados, nenhum', () => {
+    expect(chosenState(stateChoices([SP, ES]), null)).toEqual(ES);
+    expect(chosenState(stateChoices([]), null)).toBeNull();
   });
 });

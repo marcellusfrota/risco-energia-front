@@ -1,24 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Showcase } from '../../domain/models/showcase.ts';
 import { chosenState, stateChoices } from '../../domain/models/stateChoice.ts';
-import type { StateSummary } from '../../domain/models/states.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { privacyText } from '../../domain/rules/privacy/notice.ts';
+import { soleCityNote } from '../../domain/rules/soleCity.ts';
 import { Icon } from '../components/Icon.tsx';
 import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { HomeNotice } from '../home/HomeNotice.tsx';
 import { InstallInvite } from '../home/InstallInvite.tsx';
 import { OutageButton } from '../home/OutageButton.tsx';
-import { StateChooser } from '../home/StateChooser.tsx';
 import { StateHistoryLink } from '../home/StateHistoryLink.tsx';
+import { StateSelect } from '../home/StateSelect.tsx';
 import type { HomePageProps } from './HomePage.tsx';
+import type { SearchData } from './useSearchCities.ts';
 
-interface Props extends HomePageProps {
-  readonly states: readonly StateSummary[];
-  /** Cidades de todos os estados com dados, em ordem alfabética. */
-  readonly cities: readonly SearchCity[];
+interface Props extends HomePageProps, SearchData {
   readonly showcase: Showcase;
 }
 
@@ -30,6 +28,7 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
   const [picked, setPicked] = useState<string | null>(null);
   const choices = stateChoices(data.states);
   const chosen = chosenState(choices, picked);
+  const soleCity = (chosen && data.soleCities.get(chosen.code)) ?? null;
   const searchRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -65,18 +64,22 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         >
           Como é a energia na sua cidade?
         </h1>
-        <StateChooser choices={choices} value={chosen.code} onChange={setPicked} />
-        <CitySearch
-          key={navigationId}
-          label="Escolha sua cidade ou veja o histórico do estado"
-          cities={data.cities}
-          preferredState={chosen.code}
-          initialError={errorMessage}
-          inputRef={searchRef}
-          onPick={openCity}
-        />
+        {chosen && <StateSelect choices={choices} value={chosen.code} onChange={setPicked} />}
+        {chosen && soleCity !== null ? (
+          <p className="text-rot">{soleCityNote(chosen.code)}</p>
+        ) : (
+          <CitySearch
+            key={navigationId}
+            label="Escolha sua cidade ou veja o histórico do estado"
+            cities={data.cities}
+            preferredState={chosen?.code ?? null}
+            initialError={errorMessage}
+            inputRef={searchRef}
+            onPick={openCity}
+          />
+        )}
         <div className="flex flex-wrap gap-3">
-          <StateHistoryLink choice={chosen} />
+          {chosen && <StateHistoryLink state={chosen} soleCity={soleCity} />}
           <OutageButton />
         </div>
         <AssistantNews />

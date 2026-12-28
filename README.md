@@ -85,3 +85,5 @@ Os contornos das cidades no mapa (`src/ui/charts/maps/ceara.json` e `src/ui/char
 - o IBGE disponibiliza a malha municipal e os produtos derivados dela sob licença compatível com a Creative Commons BY 4.0;
 - crédito: IBGE, Malha Municipal 2022;
 - a malha não é a divisão político-administrativa oficial.
+
+As bandeiras dos estados (`src/assets/bandeiras/`) são símbolos oficiais e estão em domínio público. Os desenhos vêm do Wikimedia Commons: [Ceará](https://commons.wikimedia.org/wiki/File:Bandeira_do_Cear%C3%A1.svg) (Srfortes), [Distrito Federal](https://commons.wikimedia.org/wiki/File:Bandeira_do_Distrito_Federal_(Brasil).svg), [Espírito Santo](https://commons.wikimedia.org/wiki/File:Bandeira_do_Esp%C3%ADrito_Santo.svg) (E2m) e [São Paulo](https://commons.wikimedia.org/wiki/File:Bandeira_do_estado_de_S%C3%A3o_Paulo.svg) (Felipe Micaroni Lalli e Giro720).

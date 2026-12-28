@@ -11,6 +11,15 @@ import { HomePage } from './HomePage.tsx';
 const props = { errorMessage: null, focusSearch: false, moveFocus: false, navigationId: 0 };
 const SEARCH = 'Escolha sua cidade ou veja o histórico do estado';
 
+const stateField = () => screen.findByRole('combobox', { name: 'Escolha seu estado' });
+/** O `selectOptions` só acha pelo texto as opções sem imagem; por isso, o elemento. */
+const saoPaulo = (field: HTMLElement) => within(field).getByRole('option', { name: 'São Paulo' });
+/** As sugestões da busca; as opções do seletor de estados ficam de fora. */
+function suggestions() {
+  const list = screen.queryByRole('listbox', { name: 'Cidades' });
+  return list ? within(list).getAllByRole('option').map((o) => o.textContent) : [];
+}
+
 describe('tela inicial', () => {
   it('mostra o seletor, a busca e o aviso, sem os números do estado', async () => {
     const gateway = fakeGateway();
@@ -23,17 +32,6 @@ describe('tela inicial', () => {
     );
     expect(document.title).toBe('Luzômetro · a energia da sua cidade, mês a mês');
     expect(gateway.getState).not.toHaveBeenCalled();
-  });
-
-  it('seletor de estado: Ceará marcado; São Paulo disponível; Rio de Janeiro desativado', async () => {
-    renderWithProviders(<HomePage {...props} />);
-    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
-    expect(within(group).getAllByRole('radio')).toHaveLength(3);
-    expect(within(group).getByRole('radio', { name: 'Ceará' })).toBeChecked();
-    expect(within(group).getByRole('radio', { name: 'São Paulo' })).toBeEnabled();
-    const rj = within(group).getByRole('radio', { name: 'Rio de Janeiro' });
-    expect(rj).toBeDisabled();
-    expect(rj).not.toBeChecked();
   });
 
   it('quem está sem luz tem o botão e o link do aviso', async () => {
@@ -54,23 +52,14 @@ describe('tela inicial', () => {
     expect(news.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('escolher São Paulo leva o botão do histórico ao estado de São Paulo', async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<HomePage {...props} />);
-    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
-    await user.click(within(group).getByRole('radio', { name: 'São Paulo' }));
-    expect(within(group).getByRole('radio', { name: 'São Paulo' })).toBeChecked();
-    expect(screen.getByRole('link', { name: 'Ver histórico do estado: São Paulo' })).toHaveAttribute('href', '#m=sp');
-  });
-
   it('ordem: seletor, busca e o botão do histórico do estado escolhido', async () => {
     renderWithProviders(<HomePage {...props} />);
-    const group = await screen.findByRole('group', { name: 'Escolha seu estado' });
+    const field = await stateField();
     const search = screen.getByLabelText(SEARCH);
     const history = screen.getByRole('link', { name: 'Ver histórico do estado: Ceará' });
     expect(history).toHaveAttribute('href', '#m=ce');
     expect(history).toHaveTextContent(/^Ver histórico do estado/);
-    expect(group.compareDocumentPosition(search)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field.compareDocumentPosition(search)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(search.compareDocumentPosition(history)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
@@ -86,24 +75,25 @@ describe('tela inicial', () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
     const input = await screen.findByRole('combobox', { name: SEARCH });
-    const options = () => screen.queryAllByRole('option').map((o) => o.textContent);
     expect(input).toHaveAttribute('aria-expanded', 'false');
     await user.type(input, 'a');
     expect(input).toHaveAttribute('aria-expanded', 'true');
-    expect(options()).toEqual(['Abaiara (CE)', 'Aratuba (CE)']);
-    await user.click(screen.getByRole('radio', { name: 'São Paulo' }));
+    expect(suggestions()).toEqual(['Abaiara (CE)', 'Aratuba (CE)']);
+    const field = await stateField();
+    await user.selectOptions(field, saoPaulo(field));
     await user.clear(input);
     await user.type(input, 'SAO');
-    expect(options()).toEqual(['São Paulo (SP)']);
+    expect(suggestions()).toEqual(['São Paulo (SP)']);
     await user.clear(input);
     await user.type(input, 'ca');
-    expect(options()).toEqual(['Caçapava (SP)', 'Campinas (SP)']);
+    expect(suggestions()).toEqual(['Caçapava (SP)', 'Campinas (SP)']);
   });
 
   it('teclado: as setas escolhem a sugestão, Enter abre a cidade e Esc fecha a lista', async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomePage {...props} />);
-    await user.click(await screen.findByRole('radio', { name: 'São Paulo' }));
+    const field = await stateField();
+    await user.selectOptions(field, saoPaulo(field));
     const input = screen.getByRole('combobox', { name: SEARCH });
     await user.type(input, 'ca');
     await user.keyboard('{Escape}');

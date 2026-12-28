@@ -39,7 +39,7 @@ export function HomePage(props: HomePageProps) {
   }
   return (
     <Main>
-      <HomeContent {...props} states={loaded.data.states} cities={loaded.data.cities} showcase={showcase} />
+      <HomeContent {...props} {...loaded.data} showcase={showcase} />
     </Main>
   );
 }
