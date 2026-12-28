@@ -4,9 +4,9 @@ import type { StateSummary } from './states.ts';
 /** Estado marcado quando a pessoa chega. */
 const FIRST = 'ce';
 
-/** Os estados do seletor: os que a API tem, em ordem alfabética. */
-export function stateChoices(withData: readonly StateSummary[]): StateSummary[] {
-  return [...withData].sort((a, b) => compareNames(a.name, b.name));
+/** Os estados em ordem alfabética, como o site os lista; a API devolve na ordem em que entraram. */
+export function statesByName(states: readonly StateSummary[]): StateSummary[] {
+  return [...states].sort((a, b) => compareNames(a.name, b.name));
 }
 
 /** O estado marcado: o escolhido; sem escolha, o Ceará; sem ele, o primeiro da lista; nulo sem estados. */

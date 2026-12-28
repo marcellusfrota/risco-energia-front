@@ -4,6 +4,7 @@ import { NotFoundError } from '../../application/errors.ts';
 import { App } from '../../app/App.tsx';
 import { DISTRIBUTOR_NOTICE } from '../../domain/rules/distributor/opening.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
+import { dfGateway } from '../../test/fixtures-df.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
 const UNKNOWN = 'Não achamos as distribuidoras desse estado. Escolha uma cidade na lista.';
@@ -50,6 +51,13 @@ describe('listagem das distribuidoras', () => {
     const bar = within(screen.getByRole('banner'));
     expect(bar.getByRole('link', { name: 'Página inicial' })).toHaveAttribute('href', '#inicio');
     expect(bar.queryByRole('link', { name: 'Trocar cidade' })).not.toBeInTheDocument();
+  });
+
+  it('os outros estados vêm em ordem alfabética, e não na ordem da API', async () => {
+    open('#distribuidoras=ce', dfGateway());
+    await screen.findByRole('heading', { level: 1, name: 'A distribuidora do Ceará' });
+    const links = within(screen.getByRole('main')).getAllByRole('link', { name: /^Distribuidoras d/ });
+    expect(links.map((a) => a.textContent)).toEqual(['Distribuidoras do Distrito Federal', 'Distribuidoras do estado de São Paulo']);
   });
 
   it('estado desconhecido volta à busca', async () => {

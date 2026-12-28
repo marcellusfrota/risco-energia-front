@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Showcase } from '../../domain/models/showcase.ts';
-import { chosenState, stateChoices } from '../../domain/models/stateChoice.ts';
+import { chosenState, statesByName } from '../../domain/models/stateChoice.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { privacyText } from '../../domain/rules/privacy/notice.ts';
@@ -26,7 +26,7 @@ const openCity = (city: SearchCity) => {
 
 export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId, ...data }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
-  const choices = stateChoices(data.states);
+  const choices = statesByName(data.states);
   const chosen = chosenState(choices, picked);
   const soleCity = (chosen && data.soleCities.get(chosen.code)) ?? null;
   const searchRef = useRef<HTMLInputElement>(null);
