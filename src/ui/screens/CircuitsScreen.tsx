@@ -33,6 +33,7 @@ export function CircuitsScreen({ place, minCustomers }: { place: Municipality; m
           rowKey={(c) => c.code}
           muted={(c) => c.hidden}
           initialSort={{ column: 2, direction: 'descending' }}
+          limit={{ rows: 10, showAllLabel: 'Mostrar todos os circuitos' }}
         />
       }
     >

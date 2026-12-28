@@ -58,6 +58,33 @@ describe('causas', () => {
 });
 
 describe('circuitos', () => {
+  it('mostra os 10 com mais horas e um botão para ver todos', async () => {
+    const user = userEvent.setup();
+    const circuits = Array.from({ length: 12 }, (_, i) => ({
+      code: `C${String(i + 1).padStart(2, '0')}`,
+      hidden: false,
+      customers: 100,
+      hours: i + 1,
+      interruptions: 1,
+      relevantDays: 1,
+      chances: { week: 0.1, month: 0.2 },
+    }));
+    renderWithProviders(<CircuitsScreen place={{ ...fortaleza, circuits, circuitCount: 12 }} minCustomers={50} />);
+    expect(heading()).toHaveTextContent('12 circuitos atendem Fortaleza');
+    expect(firstColumn()).toHaveLength(10);
+    expect(firstColumn()[0]).toBe('C12');
+    await user.click(screen.getByRole('button', { name: 'Mostrar todos os circuitos' }));
+    expect(firstColumn()).toHaveLength(12);
+    expect(screen.getByRole('rowheader', { name: 'C02' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Mostrar todos os circuitos' })).toBeNull();
+  });
+
+  it('com 10 circuitos ou menos, sem botão', () => {
+    renderWithProviders(<CircuitsScreen place={fortaleza} minCustomers={50} />);
+    expect(firstColumn()).toHaveLength(fortaleza.circuits.length);
+    expect(screen.queryByRole('button', { name: 'Mostrar todos os circuitos' })).toBeNull();
+  });
+
   it('começa por horas decrescentes; o oculto fica no fim, sem números, com a nota', () => {
     renderWithProviders(<CircuitsScreen place={fortaleza} minCustomers={50} />);
     expect(heading()).toHaveTextContent('3 circuitos atendem Fortaleza');
