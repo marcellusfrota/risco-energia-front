@@ -45,7 +45,7 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
     <section
       id="tela-inicio"
       aria-labelledby="titulo-inicio"
-      className="relative grid min-h-svh snap-start items-center bg-paper px-page py-12"
+      className="relative grid min-h-svh items-center bg-paper px-page py-12"
     >
       <div className="mx-auto grid w-full max-w-[46rem] gap-6">
         <p className="grid gap-[0.15rem]">

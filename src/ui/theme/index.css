@@ -93,6 +93,12 @@
     scroll-padding-block-start: var(--bar-height);
   }
 
+  /* Nas páginas em telas, o rodapé também é ponto de encaixe. Sem isso, no celular a página volta
+     sozinha para a última tela e esconde o rodapé, que é mais baixo que o alcance do encaixe. */
+  main:has(section[data-screen]) ~ footer {
+    scroll-snap-align: end;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
