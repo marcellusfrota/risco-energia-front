@@ -44,7 +44,7 @@ describe('páginas estáticas: coleta na API', () => {
 
   it('junta a escolha e o guia de cada distribuidora para quem está sem luz', async () => {
     const pages = (await collectSite(fakeGateway({ getMunicipality }))).pages.filter((p) => p.kind === 'outage');
-    expect(pages).toHaveLength(9);
+    expect(pages).toHaveLength(12);
     expect(pages[0]).toMatchObject({ attribute: 'data-sem-luz', code: '', path: '/sem-luz', name: 'Estou sem luz' });
     expect(pages.find((p) => p.path === '/sem-luz/enel-ce')).toMatchObject({
       attribute: 'data-sem-luz', code: 'enel-ce', name: 'Sem luz na área da Enel CE',

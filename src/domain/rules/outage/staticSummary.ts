@@ -15,7 +15,8 @@ export function outageChoiceSummary(): StaticSummary {
   return {
     title: `${OUTAGE_PAGE_TITLE} · Luzômetro`,
     description:
-      'Faltou luz no Ceará ou no estado de São Paulo? Ache a sua distribuidora e veja o WhatsApp, o telefone e os outros canais oficiais para avisar.',
+      'Faltou luz no Ceará, no Distrito Federal, no Espírito Santo ou em São Paulo? Veja o WhatsApp, o telefone e ' +
+      'os outros canais da sua distribuidora.',
     heading: OUTAGE_TITLE,
     intro: [OUTAGE_LEAD, BILL_HINT],
     paragraphs: [SAFETY_LINE, OUTAGE_NOTICE],

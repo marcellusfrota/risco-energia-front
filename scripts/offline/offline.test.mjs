@@ -67,7 +67,7 @@ describe('o que entra na cópia', () => {
     expect(pages['/sem-luz']).toBe(' data-sem-luz=""');
     expect(pages['/sem-luz/enel-ce']).toBe(' data-sem-luz="enel-ce"');
     expect(pages['/direitos']).toBe(' data-pagina="direitos"');
-    expect(Object.keys(pages)).toHaveLength(1 + 1 + 8 + 3);
+    expect(Object.keys(pages)).toHaveLength(1 + 1 + 11 + 3);
   });
 });
 

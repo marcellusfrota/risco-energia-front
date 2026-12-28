@@ -5,7 +5,8 @@ export const OUTAGE_TITLE = 'Estou sem luz';
 /** Título da aba e da página estática de escolha. */
 export const OUTAGE_PAGE_TITLE = 'Estou sem luz: como avisar a distribuidora';
 export const OUTAGE_LEAD =
-  'Descubra qual é a sua distribuidora e avise pelos canais oficiais dela. Por enquanto, só no Ceará e em São Paulo.';
+  'Descubra qual é a sua distribuidora e avise pelos canais oficiais dela. Por enquanto, só no Ceará, no Distrito ' +
+  'Federal, no Espírito Santo e em São Paulo.';
 export const OUTAGE_SEARCH = 'Qual é a sua cidade?';
 export const OUTAGE_SEARCH_OFF = 'A busca por cidade não está disponível agora. Escolha a distribuidora na lista.';
 export const OUTAGE_SEARCH_OFFLINE = 'Sem internet, a busca por cidade não funciona. Escolha a distribuidora na lista.';

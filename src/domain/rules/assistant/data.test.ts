@@ -38,7 +38,7 @@ describe('arquivo de dados para assistentes', () => {
     );
   });
 
-  it('os oito guias, com os canais, os passos e a data; e os oito assuntos', () => {
+  it('todos os guias, com os canais, os passos e a data; e os oito assuntos', () => {
     expect(data.outage.guides.map((g) => g.code)).toEqual(OUTAGE_GUIDES.map((g) => g.code));
     const enel = data.outage.guides.find((g) => g.code === 'enel_ce');
     expect(enel).toMatchObject({ name: 'Enel CE', state: 'ce', path: '/sem-luz/enel-ce', checkedOn: '2026-12-27' });

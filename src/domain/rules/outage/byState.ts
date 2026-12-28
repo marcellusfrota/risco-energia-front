@@ -5,6 +5,8 @@ import { OUTAGE_GUIDES } from './guides/index.ts';
 /** Escritos aqui, e não lidos da API: a lista precisa abrir mesmo com ela fora do ar. */
 const STATES: readonly StateRef[] = [
   { code: 'ce', name: 'Ceará' },
+  { code: 'df', name: 'Distrito Federal' },
+  { code: 'es', name: 'Espírito Santo' },
   { code: 'sp', name: 'São Paulo' },
 ];
 

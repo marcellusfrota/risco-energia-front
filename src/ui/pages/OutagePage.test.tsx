@@ -7,6 +7,7 @@ import { OUTAGE_GUIDES } from '../../domain/rules/outage/guides/index.ts';
 import { BILL_HINT, guideNotice, SAFETY } from '../../domain/rules/outage/texts.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { ceCities } from '../../test/fixtures.ts';
+import { dfGateway } from '../../test/fixtures-df.ts';
 import { cacapava, spCities, spMunicipalities } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
@@ -38,10 +39,11 @@ afterEach(() => {
 });
 
 describe('Estou sem luz: escolha da distribuidora', () => {
-  it('lista as 8 distribuidoras por estado, com a dica da conta e o aviso de segurança', async () => {
+  it('lista as 11 distribuidoras por estado, com a dica da conta e o aviso de segurança', async () => {
     open('#sem-luz');
     expect(screen.getByRole('heading', { level: 1, name: 'Estou sem luz' })).toBeInTheDocument();
-    expect(guideLinks()).toHaveLength(8);
+    expect(guideLinks()).toHaveLength(11);
+    expect(within(screen.getByRole('list', { name: 'Espírito Santo' })).getAllByRole('link').map((a) => a.textContent)).toEqual(['EDP ES', 'Santa Maria']);
     expect(within(screen.getByRole('list', { name: 'Ceará' })).getAllByRole('link').map((a) => a.textContent)).toEqual(['Enel CE']);
     expect(within(screen.getByRole('list', { name: 'São Paulo' })).getAllByRole('link')).toHaveLength(7);
     expect(screen.getByRole('link', { name: 'Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
@@ -57,6 +59,12 @@ describe('Estou sem luz: escolha da distribuidora', () => {
     const title = await screen.findByRole('heading', { level: 1, name: 'Sem luz na área da Enel CE' });
     expect(window.location.hash).toBe('#sem-luz=enel-ce');
     await waitFor(() => { expect(title).toHaveFocus(); });
+  });
+
+  it('Brasília abre o guia da Neoenergia Brasília', async () => {
+    open('#sem-luz', dfGateway());
+    await searchCity('brasilia');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sem luz na área da Neoenergia Brasília' })).toBeInTheDocument();
   });
 
   it('cidade com duas distribuidoras mostra as duas e pede para olhar a conta', async () => {
@@ -92,7 +100,7 @@ describe('Estou sem luz: escolha da distribuidora', () => {
     open('#sem-luz', fakeGateway({ listStates: () => Promise.reject(new DataUnavailableError('x')) }));
     expect(await screen.findByText(NO_SEARCH)).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
-    expect(guideLinks()).toHaveLength(8);
+    expect(guideLinks()).toHaveLength(11);
   });
 
   it('se a lista de cidades falhar, dá para tentar de novo sem sair da página', async () => {

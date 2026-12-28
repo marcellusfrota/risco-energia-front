@@ -3,7 +3,7 @@ import { guidesByState } from './byState.ts';
 import { cityGuides } from './cityGuides.ts';
 import { guideByCode, OUTAGE_GUIDES } from './guides/index.ts';
 import { outageHash, outageLinks, outagePath } from './links.ts';
-import { appLine, complaintSteps, guideNotice, guideTitle, OUTAGE_NOTICE, SAFETY } from './texts.ts';
+import { appLine, complaintSteps, guideNotice, guideTitle, OUTAGE_LEAD, OUTAGE_NOTICE, SAFETY } from './texts.ts';
 
 const enelCe = guideByCode('enel_ce') ?? OUTAGE_GUIDES[0];
 
@@ -17,6 +17,10 @@ describe('textos do guia', () => {
       'Se não resolver, fale com a ouvidoria da Enel CE: 0800\u00a0280\u00a04100, de segunda a sexta, das 8h às 18h, menos feriados.',
       'Se ainda assim não resolver, reclame na ANEEL: telefone 167, de segunda a sábado, das 8h às 20h.',
     ]);
+  });
+
+  it('a abertura diz os estados cobertos', () => {
+    expect(OUTAGE_LEAD).toMatch(/Por enquanto, só no Ceará, no Distrito Federal, no Espírito Santo e em São Paulo\.$/);
   });
 
   it('sem telefone conferido da ouvidoria, aponta só a ouvidoria', () => {
@@ -54,9 +58,11 @@ describe('WhatsApp da Enel', () => {
 });
 
 describe('lista por estado', () => {
-  it('Ceará e São Paulo, cada guia uma vez só', () => {
+  it('os quatro estados em ordem alfabética, cada guia uma vez só', () => {
     const groups = guidesByState();
-    expect(groups.map((g) => [g.name, g.guides.length])).toEqual([['Ceará', 1], ['São Paulo', 7]]);
+    expect(groups.map((g) => [g.name, g.guides.length])).toEqual([
+      ['Ceará', 1], ['Distrito Federal', 1], ['Espírito Santo', 2], ['São Paulo', 7],
+    ]);
     expect(groups.flatMap((g) => g.guides)).toHaveLength(OUTAGE_GUIDES.length);
   });
 });

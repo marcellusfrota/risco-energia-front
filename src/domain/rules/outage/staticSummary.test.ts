@@ -11,6 +11,9 @@ describe('resumo das páginas de quem está sem luz (sem JavaScript)', () => {
     expect(summary.links).toHaveLength(OUTAGE_GUIDES.length);
     expect(summary.links).toContainEqual({ href: '/sem-luz/enel-ce', text: 'Enel CE (Ceará)' });
     expect(summary.links).toContainEqual({ href: '/sem-luz/elektro', text: 'Neoenergia Elektro (São Paulo)' });
+    expect(summary.links).toContainEqual({ href: '/sem-luz/neoenergia-brasilia', text: 'Neoenergia Brasília (Distrito Federal)' });
+    expect(summary.description).toMatch(/^Faltou luz no Ceará, no Distrito Federal, no Espírito Santo ou em São Paulo\?/);
+    expect(summary.description.length).toBeLessThanOrEqual(160);
     expect(summary.intro).toEqual([OUTAGE_LEAD, BILL_HINT]);
     expect(summary.paragraphs).toContain(OUTAGE_NOTICE);
     expect(summary.link).toEqual({ href: '/', text: 'Ver como é a energia na sua cidade' });
