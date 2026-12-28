@@ -8,6 +8,7 @@ export interface Geometry {
 /** Uma malha por estado, cada uma num pedaço do build: a página do Ceará não baixa a de São Paulo. */
 const LOADERS: Readonly<Record<string, () => Promise<Geometry>>> = {
   ce: () => import('./ceara.json').then((m) => m.default),
+  es: () => import('./espirito-santo.json').then((m) => m.default),
   sp: () => import('./sao-paulo.json').then((m) => m.default),
 };
 
@@ -24,14 +25,14 @@ export function loadGeometry(state: string): Promise<Geometry | null> {
   return promise;
 }
 
-/** Período da hachura em unidades da malha: cerca de 92 listras na largura do mapa (452 no CE, 972 em SP). */
+/** Período da hachura em unidades da malha: cerca de 92 listras na largura do mapa (452 no CE, 240 no ES, 972 em SP). */
 export function hatchSize(viewBox: string): number {
   const width = Number(viewBox.split(' ')[2]);
   return Math.round((width * 10000) / 92);
 }
 
 /** Proporção da caixa de espera, parecida com a do mapa. Classes inteiras, para o Tailwind achá-las. */
-const ASPECTS: Readonly<Record<string, string>> = { ce: 'aspect-[4/5]', sp: 'aspect-[8/5]' };
+const ASPECTS: Readonly<Record<string, string>> = { ce: 'aspect-[4/5]', es: 'aspect-[2/3]', sp: 'aspect-[8/5]' };
 
 export function mapAspect(state: string): string {
   return ASPECTS[state] ?? 'aspect-[4/5]';

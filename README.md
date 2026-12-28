@@ -80,7 +80,7 @@ O `sw.js` é gravado depois do build por `scripts/offline.mjs`, com a lista de a
 
 O código está sob a licença MIT com a condição Commons Clause: pode ser usado, copiado e modificado, mas não vendido (ver [LICENSE](LICENSE)). As fotos e os nomes dos produtos da vitrine pertencem às lojas e não fazem parte do código.
 
-Os contornos das cidades no mapa (`src/ui/charts/maps/ceara.json` e `src/ui/charts/maps/sao-paulo.json`) não fazem parte do código nem estão sob a licença dele. Eles vêm da Malha Municipal 2022 do IBGE, na versão simplificada da [API de malhas](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3), convertida por `scripts/malha.mjs`:
+Os contornos das cidades no mapa (`ceara.json`, `espirito-santo.json` e `sao-paulo.json`, em `src/ui/charts/maps/`) não fazem parte do código nem estão sob a licença dele. Eles vêm da Malha Municipal 2022 do IBGE, na versão simplificada da [API de malhas](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3), convertida por `scripts/malha.mjs`:
 - é dado público federal, de livre utilização (Decreto 8.777/2016, art. 4º);
 - o IBGE disponibiliza a malha municipal e os produtos derivados dela sob licença compatível com a Creative Commons BY 4.0;
 - crédito: IBGE, Malha Municipal 2022;
