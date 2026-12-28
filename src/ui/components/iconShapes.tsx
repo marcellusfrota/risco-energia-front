@@ -149,6 +149,14 @@ export const ICON_SHAPES = {
       <path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z" />
     </>
   ),
+  /** Compartilhar no iPhone: a caixa aberta com a seta para cima. */
+  compartilhar: (
+    <>
+      <Accent d="M5 10h14v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" />
+      <path d="M8.5 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5" />
+      <path d="M12 15V3M8.5 6.2 12 2.8l3.5 3.4" />
+    </>
+  ),
   /** Copiar: duas folhas sobrepostas. */
   copiar: (
     <>

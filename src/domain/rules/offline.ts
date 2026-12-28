@@ -10,3 +10,11 @@ export const INSTALL_INVITE = {
   detail: 'Os contatos da distribuidora abrem mesmo sem internet.',
   action: 'Instalar',
 } as const;
+
+/** O caminho no iPhone e no iPad, com os nomes do manual da Apple em português (conferido em 2026-12-27, support.apple.com/pt-br/guide/iphone/iphea86e5236/ios). */
+export const INSTALL_SHARE_STEPS = {
+  before: 'No menu do navegador, toque em',
+  share: 'Compartilhar',
+  then: 'e depois em',
+  add: '“Adicionar à Tela de Início”',
+} as const;

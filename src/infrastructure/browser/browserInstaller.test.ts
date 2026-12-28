@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBrowserInstaller } from './browserInstaller.ts';
 
 const offer = (prompt = vi.fn(() => Promise.resolve())) => {
@@ -7,14 +7,16 @@ const offer = (prompt = vi.fn(() => Promise.resolve())) => {
   return { event, prompt };
 };
 
+afterEach(() => { vi.restoreAllMocks(); });
+
 describe('instalação pelo navegador', () => {
   it('só dá para instalar depois que o navegador oferece, e o convite dele não aparece sozinho', () => {
     const installer = createBrowserInstaller(window);
     const listener = vi.fn();
     installer.subscribe(listener);
-    expect(installer.canInstall()).toBe(false);
+    expect(installer.way()).toBeNull();
     const { event } = offer();
-    expect(installer.canInstall()).toBe(true);
+    expect(installer.way()).toBe('offer');
     expect(event.defaultPrevented).toBe(true);
     expect(listener).toHaveBeenCalledOnce();
   });
@@ -25,14 +27,21 @@ describe('instalação pelo navegador', () => {
     await installer.install();
     await installer.install();
     expect(prompt).toHaveBeenCalledOnce();
-    expect(installer.canInstall()).toBe(false);
+    expect(installer.way()).toBeNull();
   });
 
   it('instalado pelo menu do navegador: a oferta some', () => {
     const installer = createBrowserInstaller(window);
     offer();
     window.dispatchEvent(new Event('appinstalled'));
-    expect(installer.canInstall()).toBe(false);
+    expect(installer.way()).toBeNull();
+  });
+
+  it('no iPhone, que nunca oferece, o caminho é o menu Compartilhar', () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1',
+    );
+    expect(createBrowserInstaller(window).way()).toBe('share-menu');
   });
 
   it('quem deixa de ouvir não é mais avisado', () => {

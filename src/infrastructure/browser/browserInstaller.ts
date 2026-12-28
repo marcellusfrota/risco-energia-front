@@ -1,4 +1,5 @@
 import type { AppInstaller } from '../../application/ports/appInstaller.ts';
+import { installsByShareMenu } from './appleShareMenu.ts';
 
 /** O evento do Chrome, do Edge e do Samsung Internet; fora da biblioteca de tipos do TypeScript. */
 interface InstallOffer extends Event {
@@ -6,10 +7,11 @@ interface InstallOffer extends Event {
 }
 
 /**
- * Guarda a oferta de instalação do navegador até a pessoa tocar no nosso botão. Sem ela (iPhone,
- * Firefox, site já instalado), `canInstall` fica falso.
+ * Guarda a oferta de instalação do navegador até a pessoa tocar no nosso botão. Sem ela, resta o menu
+ * Compartilhar do iPhone e do iPad, ou nada (Firefox, site já instalado).
  */
 export function createBrowserInstaller(browser: Window): AppInstaller {
+  const withoutOffer = installsByShareMenu(browser.navigator) ? 'share-menu' : null;
   let offer: InstallOffer | null = null;
   const listeners = new Set<() => void>();
   const change = (next: InstallOffer | null) => {
@@ -29,7 +31,7 @@ export function createBrowserInstaller(browser: Window): AppInstaller {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    canInstall: () => offer !== null,
+    way: () => (offer === null ? withoutOffer : 'offer'),
     install: async () => {
       const current = offer;
       if (current === null) return;

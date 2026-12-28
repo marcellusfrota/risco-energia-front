@@ -2,15 +2,17 @@ import { useSyncExternalStore } from 'react';
 import { useInstaller } from '../../application/InstallerContext.tsx';
 import { INSTALL_INVITE } from '../../domain/rules/offline.ts';
 import { Icon } from '../components/Icon.tsx';
+import { ShareMenuInvite } from './ShareMenuInvite.tsx';
 
 /**
- * Faixa para instalar o site, só quando o navegador oferece (D-071). No formato da faixa do assistente,
- * abaixo dela e mais discreta: borda fina, sem cor de fundo.
+ * Faixa para instalar o site, só quando dá (D-071): com o botão, se o navegador oferece, ou com o caminho,
+ * no iPhone. No formato da faixa do assistente, abaixo dela e mais discreta: borda fina, sem cor de fundo.
  */
 export function InstallInvite() {
   const installer = useInstaller();
-  const available = useSyncExternalStore(installer.subscribe, installer.canInstall);
-  if (!available) return null;
+  const way = useSyncExternalStore(installer.subscribe, installer.way);
+  if (way === null) return null;
+  if (way === 'share-menu') return <ShareMenuInvite />;
   return (
     <button
       type="button"

@@ -4,7 +4,7 @@ import type { AppInstaller } from './ports/appInstaller.ts';
 /** Sem navegador que ofereça instalação: o convite nunca aparece. */
 const NO_INSTALLER: AppInstaller = {
   subscribe: () => () => undefined,
-  canInstall: () => false,
+  way: () => null,
   install: () => Promise.resolve(),
 };
 
