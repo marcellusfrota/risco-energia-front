@@ -7,8 +7,10 @@ export interface AssistantState {
   readonly code: string;
   readonly abbreviation: string;
   readonly name: string;
-  /** Endereço da página, a partir de `site`. */
+  /** Endereço da página, a partir de `site`; no estado com uma cidade só, a página dela. */
   readonly path: string;
+  /** Por que o estado aparece como uma cidade só; nulo nos outros. */
+  readonly note: string | null;
 }
 
 export interface AssistantCity {

@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Luzômetro",
   "short_name": "Luzômetro",
-  "description": "Quanto, quando e por que falta luz nas cidades do Ceará e do estado de São Paulo, e como avisar a distribuidora.",
+  "description": "Quanto, quando e por que falta luz nas cidades do Ceará, do Distrito Federal, do Espírito Santo e de São Paulo, e como avisar a distribuidora.",
   "lang": "pt-BR",
   "start_url": "/",
   "scope": "/",

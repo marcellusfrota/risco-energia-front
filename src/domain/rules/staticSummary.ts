@@ -7,6 +7,7 @@ import { statePath } from './addresses.ts';
 import { causeLead } from './causes.ts';
 import { periodLabel } from './period.ts';
 import { rankFromEnd } from './position.ts';
+import { soleCityNote } from './soleCity.ts';
 import { statePhrases } from './states.ts';
 
 /** Item da lista de links de um resumo; `note` vem depois do link, como texto. */
@@ -32,7 +33,8 @@ export interface StaticSummary {
 
 const CHANCE =
   'A chance de uma interrupção relevante na próxima semana e no próximo mês é recalculada toda semana e aparece na página interativa.';
-const TAIL = 'Posição no estado, meses e causas mais comuns, com dados públicos da ANEEL.';
+const TAIL = 'meses e causas mais comuns, com dados públicos da ANEEL.';
+const TO_SEARCH = { href: '/', text: 'Buscar outra cidade no Luzômetro' };
 
 function hoursParagraph(place: Place, meta: Meta, of: string): string {
   if (place.hours === null) {
@@ -74,21 +76,23 @@ function causeParagraph(place: Place, meta: Meta): string | null {
 
 /**
  * Resumo da página estática (sem a chance, que muda toda semana; o resumo só muda quando o front é
- * publicado). Os números são os da publicação usada no build, com o período escrito.
+ * publicado). Os números são os da publicação usada no build, com o período escrito. `sole`: a única
+ * cidade do estado, que não tem posição nem outras cidades para ver.
  */
-export function staticSummary(place: Place, meta: Meta): StaticSummary {
+export function staticSummary(place: Place, meta: Meta, { sole = false }: { readonly sole?: boolean } = {}): StaticSummary {
   const phrases = statePhrases(meta.state);
   const isState = place.kind === 'state';
   const where = isState ? phrases.in : `em ${place.name}`;
   const of = isState ? phrases.of : `de ${place.name}`;
+  const tail = sole ? TAIL : `posição no estado, ${TAIL}`;
   const description =
     place.hours === null
-      ? `Falta de energia ${where}: posição no estado, meses e causas mais comuns, com dados públicos da ANEEL.`
+      ? `Falta de energia ${where}: ${tail}`
       : `${capitalize(where)}, cada consumidor ficou em média ${formatNumber(place.hours)} horas sem energia de ` +
-        `${periodLabel(meta.sheet)}. ${TAIL}`;
+        `${periodLabel(meta.sheet)}. ${capitalize(tail)}`;
   const paragraphs = [
     hoursParagraph(place, meta, of),
-    positionParagraph(place, meta),
+    sole ? soleCityNote(meta.state.code) : positionParagraph(place, meta),
     monthParagraph(place),
     causeParagraph(place, meta),
     CHANCE,
@@ -99,8 +103,8 @@ export function staticSummary(place: Place, meta: Meta): StaticSummary {
     description,
     heading: `Falta de energia ${where}`,
     paragraphs,
-    link: isState
-      ? { href: '/', text: 'Buscar outra cidade no Luzômetro' }
+    link: isState || sole
+      ? TO_SEARCH
       : { href: statePath(meta.state.name), text: `Ver as outras cidades ${phrases.of} no Luzômetro` },
   };
 }

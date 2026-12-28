@@ -1,6 +1,6 @@
 # Luzômetro · interface
 
-A interface do [Luzômetro](https://luzometro.com.br), que estima com dados públicos a chance de interrupções **não programadas** de energia no Ceará e no estado de São Paulo. Para cada estado e para 588 municípios com ficha própria (168 no Ceará e 420 em São Paulo), ela mostra:
+A interface do [Luzômetro](https://luzometro.com.br), que estima com dados públicos a chance de interrupções **não programadas** de energia no Ceará, no Distrito Federal, no Espírito Santo e em São Paulo. Para cada estado e para 655 municípios com ficha própria (168 no Ceará, 1 no Distrito Federal, 75 no Espírito Santo e 411 em São Paulo), ela mostra:
 
 - as horas sem energia por consumidor no ano;
 - a posição do lugar no estado;
@@ -10,7 +10,7 @@ A interface do [Luzômetro](https://luzometro.com.br), que estima com dados púb
 - a perspectiva da quadra chuvosa, só no Ceará;
 - a probabilidade de uma interrupção relevante na próxima semana e no próximo mês.
 
-As outras 241 cidades (16 no Ceará e 225 em São Paulo) têm uma página que explica por que não têm ficha própria.
+As outras 253 cidades (16 no Ceará, 3 no Espírito Santo e 234 em São Paulo) têm uma página que explica por que não têm ficha própria. Os dados tratam o Distrito Federal como uma cidade só: a página de Brasília responde pelos dois endereços.
 
 Os dados vêm só da API, que está em [risco-energia-api](https://github.com/marcellusfrota/risco-energia-api), junto com a pesquisa e o modelo.
 

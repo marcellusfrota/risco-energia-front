@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AssistantData } from '../../models/assistantData.ts';
 import { ceCities, meta } from '../../../test/fixtures.ts';
+import { dfCities, dfMeta } from '../../../test/fixtures-df.ts';
 import { spCities, spMeta } from '../../../test/fixtures-sp.ts';
 import { placePath } from '../addresses.ts';
 import { OUTAGE_GUIDES } from '../outage/guides/index.ts';
@@ -19,8 +20,20 @@ describe('arquivo de dados para assistentes', () => {
   it('versão, data, endereço e os estados', () => {
     expect(data).toMatchObject({ schema: 1, generatedOn: '2026-12-27', site: 'https://luzometro.com.br' });
     expect(data.states).toEqual([
-      { code: 'ce', abbreviation: 'CE', name: 'Ceará', path: '/estado/ceara' },
-      { code: 'sp', abbreviation: 'SP', name: 'São Paulo', path: '/estado/sao-paulo' },
+      { code: 'ce', abbreviation: 'CE', name: 'Ceará', path: '/estado/ceara', note: null },
+      { code: 'sp', abbreviation: 'SP', name: 'São Paulo', path: '/estado/sao-paulo', note: null },
+    ]);
+  });
+
+  it('estado com uma cidade só: o endereço é o da cidade, com a explicação', () => {
+    const { states } = buildAssistantData({
+      states: [{ meta: dfMeta, cities: dfCities }], site: 'https://luzometro.com.br', generatedOn: '2026-12-28',
+    });
+    expect(states).toEqual([
+      {
+        code: 'df', abbreviation: 'DF', name: 'Distrito Federal', path: '/cidade/brasilia',
+        note: 'Os dados tratam o Distrito Federal como uma cidade só. Taguatinga, Ceilândia e as outras regiões entram no mesmo número.',
+      },
     ]);
   });
 

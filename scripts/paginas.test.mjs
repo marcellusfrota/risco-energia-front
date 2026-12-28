@@ -2,14 +2,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { NotFoundError } from '../src/application/errors.ts';
 import { fakeGateway } from '../src/test/fakeGateway.ts';
 import { ceCities, fortaleza } from '../src/test/fixtures.ts';
+import { brasilia, dfGateway } from '../src/test/fixtures-df.ts';
 import { spCities } from '../src/test/fixtures-sp.ts';
-import { collectSite } from './paginas.mjs';
+import { canonicalPages, collectSite } from './paginas.mjs';
 import { planUploads } from './publish-plan.mjs';
 
 // A porta falsa só tem a ficha de três cidades; aqui, toda cidade das listas ganha uma ficha
 // SINTÉTICA com o próprio nome, para as páginas dos estados não pararem a coleta.
 const NAMES = new Map([...ceCities.withSheet, ...spCities.withSheet].map((c) => [c.code, c.name]));
-const getMunicipality = vi.fn((code) => Promise.resolve({ ...fortaleza, code, name: NAMES.get(code) ?? code }));
+const getMunicipality = vi.fn((code) =>
+  Promise.resolve(code === brasilia.code ? brasilia : { ...fortaleza, code, name: NAMES.get(code) ?? code }));
 
 describe('páginas estáticas: coleta na API', () => {
   it('junta as páginas das distribuidoras e das listagens', async () => {
@@ -40,6 +42,27 @@ describe('páginas estáticas: coleta na API', () => {
     expect(enel).toMatchObject({ kind: 'distributor', attribute: 'data-distribuidora', code: 'enel-ce', name: 'Enel CE' });
     expect(pages.find((p) => p.path === '/distribuidoras/sao-paulo')).toMatchObject({ kind: 'distributors', attribute: 'data-distribuidoras', code: 'sp' });
     expect(pages.find((p) => p.path === '/estado/ceara')?.attribute).toBeUndefined();
+  });
+
+  it('estado com uma cidade só: a página da cidade responde pelos dois endereços', async () => {
+    const { pages } = await collectSite(dfGateway({ getMunicipality }));
+    const city = pages.find((p) => p.path === '/cidade/brasilia');
+    const state = pages.find((p) => p.path === '/estado/distrito-federal');
+    expect(city).toMatchObject({ kind: 'city', code: '5300108', name: 'Brasília (DF)' });
+    expect(state).toMatchObject({ kind: 'legacy', code: '5300108', canonical: '/cidade/brasilia' });
+    expect(state.summary).toEqual(city.summary);
+    expect(city.summary.paragraphs.join(' ')).toContain('Taguatinga, Ceilândia');
+    for (const path of ['/distribuidora/neoenergia-brasilia', '/distribuidoras/distrito-federal']) {
+      expect(pages.find((p) => p.path === path).summary.link.href).toBe('/cidade/brasilia');
+    }
+  });
+
+  it('sitemap e llms.txt só com a página da cidade única, não com a do estado dela', async () => {
+    const { pages } = await collectSite(dfGateway({ getMunicipality }));
+    const paths = canonicalPages(pages).map((p) => p.path);
+    expect(paths).toEqual(expect.arrayContaining(['/cidade/brasilia', '/estado/ceara', '/estado/sao-paulo']));
+    expect(paths).not.toContain('/estado/distrito-federal');
+    expect(paths).not.toContain('/cidade/ceara');
   });
 
   it('junta a escolha e o guia de cada distribuidora para quem está sem luz', async () => {

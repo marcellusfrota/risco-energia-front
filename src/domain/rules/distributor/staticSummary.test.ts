@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { brasilia, dfDistributors, neoenergiaBrasiliaPage } from '../../../test/fixtures-df.ts';
 import { ceDistributors, enelCePage, spDistributors } from '../../../test/fixtures-distributors.ts';
 import { DISTRIBUTOR_NOTICE, openingParagraphs } from './opening.ts';
 import { recentSentences } from './series.ts';
 import { distributorSummary, distributorsSummary } from './staticSummary.ts';
 
 const CE = { code: 'ce', abbreviation: 'CE', name: 'Ceará' };
+const DF = { code: 'df', abbreviation: 'DF', name: 'Distrito Federal' };
 const SP = { code: 'sp', abbreviation: 'SP', name: 'São Paulo' };
 
 describe('resumo estático da distribuidora', () => {
@@ -17,6 +19,14 @@ describe('resumo estático da distribuidora', () => {
     expect(summary.heading).toBe('Enel CE: interrupções de energia no Ceará');
     expect(summary.link).toEqual({ href: '/estado/ceara', text: 'Ver as cidades do Ceará no Luzômetro' });
     expect(summary.paragraphs).toEqual(expect.arrayContaining([...recentSentences(enelCePage.series.recent), openingParagraphs(enelCePage, CE)[0], DISTRIBUTOR_NOTICE]));
+  });
+
+  it('única cidade do estado: "a cidade atendida" e o link para a página dela', () => {
+    const summary = distributorSummary(neoenergiaBrasiliaPage, DF, brasilia);
+    expect(summary.description).toContain('quanto duram as interrupções, a cidade atendida e a qualidade dos dados abertos.');
+    const link = { href: '/cidade/brasilia', text: 'Ver a página de Brasília no Luzômetro' };
+    expect(summary.link).toEqual(link);
+    expect(distributorsSummary(dfDistributors, DF, brasilia).link).toEqual(link);
   });
 
   it('listagem', () => {

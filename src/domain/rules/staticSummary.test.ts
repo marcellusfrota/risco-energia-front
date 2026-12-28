@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fortaleza, meta, state } from '../../test/fixtures.ts';
+import { brasilia, dfMeta } from '../../test/fixtures-df.ts';
 import { campinas, holambra, saoPaulo, spMeta, spState } from '../../test/fixtures-sp.ts';
 import { staticSummary } from './staticSummary.ts';
 import { withoutSheetSummary } from './staticSummaryWithoutSheet.ts';
@@ -62,6 +63,23 @@ describe('resumo da página estática', () => {
       href: '/estado/sao-paulo',
       text: 'Ver as outras cidades do estado de São Paulo no Luzômetro',
     });
+  });
+
+  it('única cidade do estado: a frase do Distrito Federal no lugar da posição, e o link para a busca', () => {
+    const summary = staticSummary(brasilia, dfMeta, { sole: true });
+    expect(summary.title).toBe('Falta de energia em Brasília (DF) · Luzômetro');
+    expect(summary.description).toBe(
+      'Em Brasília, cada consumidor ficou em média 5,8 horas sem energia de novembro de 2025 a outubro de 2026. ' +
+        'Meses e causas mais comuns, com dados públicos da ANEEL.',
+    );
+    expect(summary.paragraphs[1]).toBe(
+      'Os dados tratam o Distrito Federal como uma cidade só. Taguatinga, Ceilândia e as outras regiões entram no mesmo número.',
+    );
+    expect(summary.paragraphs.join(' ')).not.toMatch(/ª cidade|ficha própria/);
+    expect(summary.link).toEqual({ href: '/', text: 'Buscar outra cidade no Luzômetro' });
+    expect(staticSummary({ ...brasilia, hours: null }, dfMeta, { sole: true }).description).toBe(
+      'Falta de energia em Brasília: meses e causas mais comuns, com dados públicos da ANEEL.',
+    );
   });
 
   it('sem registros suficientes, não inventa números', () => {

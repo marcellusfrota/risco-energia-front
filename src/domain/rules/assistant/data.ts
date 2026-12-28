@@ -1,5 +1,5 @@
 import { capitalize } from '../../format/text.ts';
-import type { AssistantCity, AssistantData, AssistantGuide } from '../../models/assistantData.ts';
+import type { AssistantCity, AssistantData, AssistantGuide, AssistantState } from '../../models/assistantData.ts';
 import type { Meta } from '../../models/meta.ts';
 import type { StateCities } from '../../models/municipality.ts';
 import type { OutageGuide } from '../../models/outageGuide.ts';
@@ -11,6 +11,7 @@ import { outagePath } from '../outage/links.ts';
 import { appLine, CHANNEL_LABELS, complaintSteps, HAVE_BILL, OUTAGE_NOTICE, SAFETY } from '../outage/texts.ts';
 import { RIGHTS_DISCLAIMER, RIGHTS_OTHER, RIGHTS_OTHER_SOURCE } from '../rights/texts.ts';
 import { RIGHT_TOPICS } from '../rights/topics.ts';
+import { soleCity, soleCityNote } from '../soleCity.ts';
 import { statePhrases } from '../states.ts';
 import { reasonText } from '../withoutSheet.ts';
 
@@ -30,6 +31,17 @@ interface Input {
 function chanceNote(): string {
   const sentence = chanceSentence('da cidade').map((segment) => segment.text).join('');
   return capitalize(sentence.replace(/^de /, ''));
+}
+
+function stateData({ meta: { state }, cities }: StateData): AssistantState {
+  const sole = soleCity(cities);
+  return {
+    code: state.code,
+    abbreviation: state.abbreviation,
+    name: state.name,
+    path: sole === null ? statePath(state.name) : placePath(sole.name),
+    note: sole === null ? null : soleCityNote(state.code),
+  };
 }
 
 function citiesOf({ meta, cities }: StateData): AssistantCity[] {
@@ -69,9 +81,7 @@ export function buildAssistantData({ states, site, generatedOn }: Input): Assist
     notice: INDEPENDENCE,
     chanceNote: chanceNote(),
     cityWideNote: cityWideChance(2) ?? '',
-    states: states.map(({ meta: { state } }) => ({
-      code: state.code, abbreviation: state.abbreviation, name: state.name, path: statePath(state.name),
-    })),
+    states: states.map(stateData),
     cities: states.flatMap(citiesOf),
     outage: {
       path: outagePath(),

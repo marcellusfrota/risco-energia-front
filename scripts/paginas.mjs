@@ -25,6 +25,7 @@ import { guideByCode, OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/in
 import { outagePath } from '../src/domain/rules/outage/links.ts';
 import { outageChoiceSummary, outageGuideSummary } from '../src/domain/rules/outage/staticSummary.ts';
 import { rightsSummary } from '../src/domain/rules/rights/staticSummary.ts';
+import { soleCity } from '../src/domain/rules/soleCity.ts';
 import { statePhrases } from '../src/domain/rules/states.ts';
 import { staticSummary } from '../src/domain/rules/staticSummary.ts';
 import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutSheet.ts';
@@ -63,15 +64,20 @@ function writeLlms(dist, places) {
   writeFileSync(path, base + llmsPlaces(places));
 }
 
-/** As páginas de um estado: a dele (e a do endereço antigo), as das cidades com ficha e as das sem ficha. Devolve também os dados lidos. */
-async function statePages(gateway, ref) {
-  const [meta, state, cities] = await Promise.all([
-    gateway.getMeta(ref.code),
-    gateway.getState(ref),
-    gateway.listMunicipalities(ref.code),
-  ]);
+/** As páginas de um estado: a dele (e a do endereço antigo), as das cidades com ficha e as das sem ficha. Devolve também os metadados. */
+async function statePages(gateway, ref, cities) {
+  const sole = soleCity(cities);
+  const [meta, state] = await Promise.all([gateway.getMeta(ref.code), sole === null ? gateway.getState(ref) : null]);
   const municipalities = await mapLimited(cities.withSheet, PARALLEL, (item) => gateway.getMunicipality(item.code));
   const label = (name) => `${name} (${meta.state.abbreviation})`;
+  if (sole !== null) {
+    // O endereço do estado mostra a cidade, com a canônica na página dela: duas páginas iguais seriam repetição.
+    const [only] = municipalities;
+    const city = {
+      kind: 'city', code: only.code, name: label(only.name), path: placePath(only.name), summary: staticSummary(only, meta, { sole: true }),
+    };
+    return { meta, pages: [city, { ...city, kind: 'legacy', path: statePath(ref.name), canonical: city.path }] };
+  }
   const own = { kind: 'state', code: ref.code, name: statePhrases(meta.state).label, path: statePath(ref.name), summary: staticSummary(state, meta) };
   const legacy = LEGACY_STATE_PATHS[ref.code];
   const pages = [
@@ -84,11 +90,11 @@ async function statePages(gateway, ref) {
       kind: 'city', code: c.code, name: label(c.name), path: placePath(c.name), summary: withoutSheetSummary(c, meta),
     })),
   ];
-  return { pages, meta, cities };
+  return { pages, meta };
 }
 
 /** As distribuidoras de um estado e as páginas delas: a listagem e a de cada uma. */
-async function distributorPages(gateway, ref) {
+async function distributorPages(gateway, ref, sole) {
   let list;
   try {
     list = await gateway.listDistributors(ref.code);
@@ -102,11 +108,11 @@ async function distributorPages(gateway, ref) {
   const listing = [
     {
       kind: 'distributors', attribute: 'data-distribuidoras', code: ref.code,
-      name: distributorsTitle(ref, list.items.length), path: distributorsPath(ref.name), summary: distributorsSummary(list, ref),
+      name: distributorsTitle(ref, list.items.length), path: distributorsPath(ref.name), summary: distributorsSummary(list, ref, sole),
     },
     ...pages.map((page) => ({
       kind: 'distributor', attribute: 'data-distribuidora', code: distributorSlug(page.code),
-      name: page.name, path: distributorPath(page.code), summary: distributorSummary(page, ref),
+      name: page.name, path: distributorPath(page.code), summary: distributorSummary(page, ref, sole),
     })),
   ];
   return { distributors: list.items, pages: listing };
@@ -142,9 +148,10 @@ export async function collectSite(gateway, today = new Date()) {
   const states = [];
   const distributors = [];
   for (const ref of await gateway.listStates()) {
-    const own = await distributorPages(gateway, ref);
+    const cities = await gateway.listMunicipalities(ref.code);
+    const own = await distributorPages(gateway, ref, soleCity(cities));
     distributors.push(...own.distributors);
-    const { pages: places, meta, cities } = await statePages(gateway, ref);
+    const { pages: places, meta } = await statePages(gateway, ref, cities);
     pages.push(...places, ...own.pages);
     states.push({ meta, cities });
   }
@@ -152,6 +159,11 @@ export async function collectSite(gateway, today = new Date()) {
     pages: [...pages, ...outagePages(distributors), ...helpPages()],
     assistant: buildAssistantData({ states, site: SITE, generatedOn: isoDay(today) }),
   };
+}
+
+/** As páginas do sitemap e do llms.txt: sem a antiga do Ceará nem a do estado com uma cidade só. */
+export function canonicalPages(pages) {
+  return pages.filter((page) => page.canonical === undefined);
 }
 
 export async function generatePages({ api = API_URL, dist = 'dist', today = new Date() } = {}) {
@@ -166,8 +178,7 @@ export async function generatePages({ api = API_URL, dist = 'dist', today = new 
   }
   // A de endereço que não existe fica fora das listas: não é um endereço para visitar.
   writeFileSync(join(dist, '404.html'), renderNotFound(template));
-  // Sitemap e llms.txt só com as canônicas: a página antiga do Ceará fica de fora.
-  const canonical = pages.filter((p) => p.kind !== 'legacy');
+  const canonical = canonicalPages(pages);
   const entry = (p) => ({ name: p.name, url: `${SITE}${p.path}` });
   writeFileSync(
     join(dist, 'sitemap.xml'),
