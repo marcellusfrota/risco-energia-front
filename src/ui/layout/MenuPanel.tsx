@@ -1,5 +1,4 @@
 import { MENU_HOME, MENU_ITEMS, MENU_URGENT, type MenuId } from '../../domain/rules/menu.ts';
-import { COMING_SOON } from '../../domain/rules/tools.ts';
 import { Icon } from '../components/Icon.tsx';
 
 interface Props {
@@ -8,7 +7,7 @@ interface Props {
   readonly onPick: () => void;
 }
 
-const ROW = 'flex min-h-12 items-center justify-between gap-3 border-t border-line text-rot';
+const ROW = 'flex min-h-12 items-center border-t border-line text-rot font-bold no-underline aria-[current=true]:text-ink';
 
 /** Os itens do menu do celular, um por linha: o mais urgente primeiro, a página inicial por último. */
 export function MenuPanel({ id, current, onPick }: Props) {
@@ -32,25 +31,13 @@ export function MenuPanel({ id, current, onPick }: Props) {
         </li>
         {MENU_ITEMS.map(({ id: item, text, href }) => (
           <li key={item}>
-            {href === null ? (
-              <span className={`${ROW} text-ink-2`}>
-                {text}{' '}
-                <span className="flex-none rounded-full bg-ink-2 px-2 py-0.5 text-[0.8125rem] leading-tight font-bold text-white">{COMING_SOON}</span>
-              </span>
-            ) : (
-              <a
-                href={href}
-                aria-current={item === current || undefined}
-                onClick={onPick}
-                className={`${ROW} font-bold no-underline aria-[current=true]:text-ink`}
-              >
-                {text}
-              </a>
-            )}
+            <a href={href} aria-current={item === current || undefined} onClick={onPick} className={ROW}>
+              {text}
+            </a>
           </li>
         ))}
         <li>
-          <a href={MENU_HOME.href} onClick={onPick} className={`${ROW} font-bold no-underline`}>
+          <a href={MENU_HOME.href} onClick={onPick} className={ROW}>
             {MENU_HOME.text}
           </a>
         </li>

@@ -16,6 +16,15 @@ describe('Sobre o projeto', () => {
     for (const state of guidesByState()) expect(text).toContain(state.name);
   });
 
+  it('leva às páginas para empresas e para prefeituras, também na página estática', () => {
+    const found = PROJECT_SECTIONS.find((s) => s.title === 'O que você encontra aqui');
+    expect(found?.links?.map((l) => l.href)).toEqual(['#empresas', '#prefeituras']);
+    expect(projectSummary().links).toEqual([
+      { href: '/empresas', text: 'Para empresas' },
+      { href: '/prefeituras', text: 'Para prefeituras' },
+    ]);
+  });
+
   it('separa a estimativa do indicador oficial e do aviso, e diz o atraso dos dados', () => {
     expect(text).toMatch(/são estimativas\. Não são os indicadores oficiais nem um aviso de que vai faltar luz/);
     expect(text).toMatch(/cerca de dois meses de atraso/);

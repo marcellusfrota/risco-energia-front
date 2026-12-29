@@ -1,6 +1,7 @@
-import { COMING_SOON, type Tool } from '../../domain/rules/tools.ts';
+import type { Tool } from '../../domain/rules/tools.ts';
 import { Icon } from '../components/Icon.tsx';
 import type { IconName } from '../components/iconShapes.tsx';
+import { SoonTag } from '../components/SoonTag.tsx';
 
 const ICONS: Readonly<Record<Tool['id'], IconName>> = { outage: 'raio', duration: 'relogio', solar: 'solar' };
 
@@ -13,9 +14,7 @@ const TILE =
 const ICON = 'size-7 @min-[34rem]:size-11';
 
 // Em cima da borda: não tira espaço do texto.
-const TAG =
-  'absolute top-0 right-3 -translate-y-2/3 rounded-full bg-ink-2 px-2 py-0.5 text-[0.8125rem] leading-tight text-white ' +
-  '@min-[20.5rem]:right-auto';
+const TAG = 'absolute top-0 right-3 -translate-y-2/3 @min-[20.5rem]:right-auto';
 
 /** Botão quadrado de uma ferramenta; a que ainda não existe aparece tracejada e não clica. */
 export function ToolTile({ tool }: { tool: Tool }) {
@@ -24,7 +23,7 @@ export function ToolTile({ tool }: { tool: Tool }) {
       <button type="button" disabled className={`${TILE} border-dashed border-ink-2/50 text-ink-2`}>
         <Icon name={ICONS[tool.id]} className={ICON} />
         <span>{tool.title}</span>{' '}
-        <span className={TAG}>{COMING_SOON}</span>
+        <SoonTag className={TAG} />
       </button>
     );
   }

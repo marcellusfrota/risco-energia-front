@@ -31,7 +31,7 @@ export function Footer() {
   const columns = footerColumns(useShowcase().data?.advertiserFormUrl ?? null);
   return (
     <footer className="relative z-9 bg-ink px-page pt-12 pb-8 text-note text-paper">
-      <div className="mx-auto grid max-w-[72rem] gap-10">
+      <div className="mx-auto grid max-w-site gap-10">
         <div className="grid gap-10 wide:grid-cols-[2fr_3fr]">
           <FooterBrand />
           <nav aria-label="Rodapé" className="@container">

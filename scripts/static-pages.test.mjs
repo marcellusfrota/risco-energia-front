@@ -173,7 +173,7 @@ describe('sitemap e llms.txt', () => {
     const text = llmsPlaces({ states: [], cities: [], outage: [{ name: 'Estou sem luz', url: 'https://luzometro.com.br/sem-luz' }] });
     expect(text.endsWith('\n## Falta de luz: como avisar a distribuidora\n\n- [Estou sem luz](https://luzometro.com.br/sem-luz)\n')).toBe(true);
     const help = llmsPlaces({ states: [], cities: [], help: [{ name: 'Seus direitos', url: 'https://luzometro.com.br/direitos' }] });
-    expect(help.endsWith('\n## Tempo sem luz, direitos, assistentes e o projeto\n\n- [Seus direitos](https://luzometro.com.br/direitos)\n')).toBe(true);
+    expect(help.endsWith('\n## Tempo sem luz, direitos, assistentes, empresas, prefeituras e o projeto\n\n- [Seus direitos](https://luzometro.com.br/direitos)\n')).toBe(true);
   });
 
   it('para se dois lugares teriam o mesmo endereço, citando os dois', () => {

@@ -21,7 +21,6 @@ export function RightsPage({ moveFocus, navigationId }: Props) {
       title={RIGHTS_TITLE}
       documentTitle={RIGHTS_TITLE}
       eyebrow="Direitos e regras"
-      current="rights"
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

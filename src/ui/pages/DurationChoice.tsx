@@ -25,7 +25,6 @@ export function DurationChoice({ errorMessage, moveFocus, navigationId }: Props)
     <OutageSection
       title={DURATION_TITLE}
       documentTitle={DURATION_TITLE}
-      current="duration"
       moveFocus={moveFocus && errorMessage === null}
       navigationId={navigationId}
     >

@@ -75,6 +75,8 @@ describe('endereços da v1', () => {
     ['#direitos', { kind: 'rights' }],
     ['#mcp', { kind: 'assistant' }],
     ['#privacidade', { kind: 'privacy' }],
+    ['#empresas', { kind: 'companies' }],
+    ['#prefeituras', { kind: 'cityHalls' }],
     ['#sobre', { kind: 'project' }],
     ['#distribuidoras', { kind: 'distributors', state: null }],
   ] as const)('página fixa: %s, também sem # na página estática dela', (hash, route) => {

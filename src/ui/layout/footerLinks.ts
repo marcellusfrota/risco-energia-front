@@ -1,6 +1,7 @@
 import {
   ASSISTANT_HASH, DURATION_HASH, PRIVACY_HASH, PROJECT_HASH, RIGHTS_HASH, SEARCH_HASH,
 } from '../../domain/rules/addresses.ts';
+import { AUDIENCES } from '../../domain/rules/audience/audiences.ts';
 import { distributorsHash } from '../../domain/rules/distributor/addresses.ts';
 import { outageHash } from '../../domain/rules/outage/links.ts';
 import { API_CODE_URL, INSTAGRAM_URL } from '../../domain/rules/project/links.ts';
@@ -52,6 +53,7 @@ export function footerColumns(advertiserFormUrl: string | null): FooterColumn[] 
       links: [
         { href: SEARCH_HASH, text: 'Cidades' },
         { href: distributorsHash(), text: 'Distribuidoras' },
+        ...AUDIENCES.map(({ hash, name }) => ({ href: hash, text: name })),
       ],
     },
     {

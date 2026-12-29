@@ -22,7 +22,7 @@ const bar = (navigationId = 1) => (
 
 const menuButton = () => screen.getByRole('button', { name: 'Menu' });
 const menu = () => screen.getByRole('navigation', { name: 'Principal' });
-/** [texto, endereço] de cada item; sem endereço, o item ainda não existe. */
+/** [texto, endereço] de cada item. */
 const items = () => within(menu()).getAllByRole('listitem').map((li) => [li.textContent, li.querySelector('a')?.getAttribute('href') ?? null]);
 
 describe('barra do topo', () => {
@@ -59,10 +59,8 @@ describe('menu na janela larga', () => {
     render(<TopBar />);
     expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
     expect(items()).toEqual([
-      ['Tempo sem luz', '#quanto-tempo-sem-luz'],
-      ['Seus direitos', '#direitos'],
-      ['Para empresas (em breve)', null],
-      ['Para prefeituras (em breve)', null],
+      ['Para empresas', '#empresas'],
+      ['Para prefeituras', '#prefeituras'],
       ['Sobre o projeto', '#sobre'],
       ['Estou sem luz', '#sem-luz'],
     ]);
@@ -70,8 +68,8 @@ describe('menu na janela larga', () => {
 
   it('marca o item da página aberta', () => {
     wideWindow();
-    render(<TopBar current="rights" />);
-    expect(within(menu()).getAllByRole('link', { current: true }).map((a) => a.textContent)).toEqual(['Seus direitos']);
+    render(<TopBar current="companies" />);
+    expect(within(menu()).getAllByRole('link', { current: true }).map((a) => a.textContent)).toEqual(['Para empresas']);
   });
 });
 
@@ -86,10 +84,8 @@ describe('menu na janela estreita', () => {
     expect(menuButton()).toHaveAttribute('aria-controls', menu().id);
     expect(items()).toEqual([
       ['Estou sem luz', '#sem-luz'],
-      ['Tempo sem luz', '#quanto-tempo-sem-luz'],
-      ['Seus direitos', '#direitos'],
-      ['Para empresas Em breve', null],
-      ['Para prefeituras Em breve', null],
+      ['Para empresas', '#empresas'],
+      ['Para prefeituras', '#prefeituras'],
       ['Sobre o projeto', '#sobre'],
       ['Página inicial', '#inicio'],
     ]);
@@ -118,7 +114,7 @@ describe('menu na janela estreita', () => {
     );
     const closed = () => { expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument(); };
     await user.click(menuButton());
-    await user.click(screen.getByRole('link', { name: 'Seus direitos' }));
+    await user.click(screen.getByRole('link', { name: 'Para empresas' }));
     closed();
     await user.click(menuButton());
     await user.click(document.body);

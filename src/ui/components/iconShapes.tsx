@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
+import { CONTROL_SHAPES } from './controlShapes.tsx';
+import { Accent } from './iconAccent.tsx';
 
-/** Traço dos ícones da v1 (24×24) e a mancha de sol atrás de cada um. */
-const Accent = ({ d }: { d: string }) => <path d={d} className="fill-sun" stroke="none" opacity={0.55} />;
-
+/** Traços dos ícones (24×24): os dos assuntos do site, aqui, e os dos controles e das marcas de fora. */
 export const ICON_SHAPES = {
+  ...CONTROL_SHAPES,
   /** Lâmpada da marca (2026-12-13). */
   lampada: (
     <>
@@ -111,7 +112,6 @@ export const ICON_SHAPES = {
       <path d="m15.5 15.5 5 5" />
     </>
   ),
-  trocar: <path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5" />,
   nuvem: (
     <>
       <Accent d="M7 15h10a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 6.6 8.6 3.2 3.2 0 0 0 7 15z" />
@@ -155,29 +155,6 @@ export const ICON_SHAPES = {
       <path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z" />
     </>
   ),
-  /** Compartilhar no iPhone: a caixa aberta com a seta para cima. */
-  compartilhar: (
-    <>
-      <Accent d="M5 10h14v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" />
-      <path d="M8.5 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5" />
-      <path d="M12 15V3M8.5 6.2 12 2.8l3.5 3.4" />
-    </>
-  ),
-  /** Câmera, para o Instagram, no traço da casa. Sem a mancha de sol: ela só aparece sobre o fundo escuro. */
-  instagram: (
-    <>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <path d="M16.8 7.2h.01" strokeWidth={2.5} />
-    </>
-  ),
-  /** Gato de rosto redondo, para o GitHub, também só no traço. */
-  github: (
-    <>
-      <path d="M9 21v-3.3c0-.9.3-1.6.8-2.1-3.2-.4-5.3-2-5.3-5.7 0-1.5.5-2.7 1.3-3.6-.2-1.1-.1-2.3.3-3.3 1.2.1 2.3.6 3.3 1.3a10.6 10.6 0 0 1 5.2 0c1-.7 2.1-1.2 3.3-1.3.4 1 .5 2.2.3 3.3.8.9 1.3 2.1 1.3 3.6 0 3.7-2.1 5.3-5.3 5.7.5.5.8 1.2.8 2.1V21" />
-      <path d="M9 18.4c-2.6.7-3.7-.6-4.3-1.6-.3-.5-.7-.9-1.2-1.1" />
-    </>
-  ),
   /** Painel solar no pé, com o sol nascendo atrás. */
   solar: (
     <>
@@ -186,22 +163,18 @@ export const ICON_SHAPES = {
       <path d="M6 10h12l2.5 8h-17zM12 10v8M4.8 14h14.4M12 18v3.5M8.5 21.5h7" />
     </>
   ),
-  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
-  fechar: <path d="M6 6l12 12M18 6 6 18" />,
-  /** Copiar: duas folhas sobrepostas. */
-  copiar: (
+  /** Loja: o toldo e a porta. */
+  loja: (
     <>
-      <Accent d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" />
-      <path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z" />
-      <path d="M4.5 16A1.5 1.5 0 0 1 3 14.5V5a2 2 0 0 1 2-2h9.5A1.5 1.5 0 0 1 16 4.5" />
+      <Accent d="M5.5 4h13L20 9.5H4z" />
+      <path d="M5.5 4h13L20 9.5a2.67 2.67 0 0 1-5.33 0 2.67 2.67 0 0 1-5.34 0 2.67 2.67 0 0 1-5.33 0zM5.5 12.5V20h13v-7.5M10 20v-4.5h4V20" />
     </>
   ),
-  /** Marca de escolhido (seletor de estado) e de copiado. */
-  marcado: (
+  /** Prefeitura: o prédio com colunas. */
+  prefeitura: (
     <>
-      <circle cx="12" cy="12" r="9" className="fill-sun" stroke="none" opacity={0.55} />
-      <circle cx="12" cy="12" r="9" />
-      <path d="m8 12.4 2.7 2.7L16.2 9.6" />
+      <Accent d="M12 3.5 3.5 9h17z" />
+      <path d="M12 3.5 3.5 9h17zM6 9v8.5M10 9v8.5M14 9v8.5M18 9v8.5M4 17.5h16M3 20.5h18" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

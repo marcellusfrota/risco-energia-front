@@ -1,10 +1,12 @@
 import { useEffect, type ReactNode } from 'react';
+import { CITY_HALLS, COMPANIES } from '../domain/rules/audience/audiences.ts';
 import { useTooltip } from '../ui/components/Tooltip.tsx';
 import { Footer } from '../ui/layout/Footer.tsx';
 import { MenuStateProvider } from '../ui/layout/MenuState.tsx';
 import { SkipLink } from '../ui/layout/SkipLink.tsx';
 import { AllDistributorsPage } from '../ui/pages/AllDistributorsPage.tsx';
 import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
+import { AudiencePage } from '../ui/pages/AudiencePage.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
 import { DurationPage } from '../ui/pages/DurationPage.tsx';
@@ -40,6 +42,10 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'assistant':
       return <AssistantPage moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'companies':
+      return <AudiencePage audience={COMPANIES} moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'cityHalls':
+      return <AudiencePage audience={CITY_HALLS} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'project':
       return <ProjectPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'privacy':
@@ -60,7 +66,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#mcp`, `#sobre`, `#privacidade`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#mcp`, `#empresas`, `#prefeituras`, `#sobre`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

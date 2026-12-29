@@ -9,19 +9,12 @@ const LINK =
 export function MenuBar({ current }: { current: MenuId | undefined }) {
   return (
     <nav aria-label="Principal">
-      <ul className="flex items-center gap-4 text-note min-[90rem]:gap-5 whitespace-nowrap">
+      <ul className="flex items-center gap-5 text-note whitespace-nowrap">
         {MENU_ITEMS.map(({ id, text, href }) => (
           <li key={id}>
-            {href === null ? (
-              <span title="Em breve" className="text-ink-2">
-                {text}
-                <span className="sr-only"> (em breve)</span>
-              </span>
-            ) : (
-              <a href={href} aria-current={id === current || undefined} className={LINK}>
-                {text}
-              </a>
-            )}
+            <a href={href} aria-current={id === current || undefined} className={LINK}>
+              {text}
+            </a>
           </li>
         ))}
         <li>

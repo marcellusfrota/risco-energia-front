@@ -8,7 +8,8 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * As distribuidoras: `#d=<slug>&tela=<id>`, todas em `#distribuidoras` e as de um estado em `#distribuidoras=<sigla>`.
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
  * Quanto tempo a luz demora para voltar: `#quanto-tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
- * Páginas fixas: `#direitos` (regras da ANEEL), `#mcp` (conector para assistentes), `#sobre` (o projeto) e `#privacidade`.
+ * Páginas fixas: `#direitos` (regras da ANEEL), `#mcp` (conector para assistentes), `#empresas`, `#prefeituras`,
+ * `#sobre` (o projeto) e `#privacidade`.
  */
 export type Route =
   | { readonly kind: 'home'; readonly focusSearch: boolean }
@@ -31,15 +32,17 @@ export interface DurationRoute {
   readonly code: string | null;
 }
 
-/** Páginas sem parâmetro: direitos, conector, projeto, política de privacidade e a de endereço que não existe. */
+/** Páginas sem parâmetro: direitos, conector, os dois públicos, projeto, política de privacidade e a de endereço que não existe. */
 export interface FixedPage {
-  readonly kind: 'rights' | 'assistant' | 'project' | 'privacy' | 'notFound';
+  readonly kind: 'rights' | 'assistant' | 'companies' | 'cityHalls' | 'project' | 'privacy' | 'notFound';
 }
 
 export const SEARCH_HASH = '#busca';
 export const RIGHTS_HASH = '#direitos';
 export const DURATION_HASH = '#quanto-tempo-sem-luz';
 export const ASSISTANT_HASH = '#mcp';
+export const COMPANIES_HASH = '#empresas';
+export const CITY_HALLS_HASH = '#prefeituras';
 export const PROJECT_HASH = '#sobre';
 export const PRIVACY_HASH = '#privacidade';
 /** Marca (`data-pagina`) da página servida no lugar de um endereço que não existe. */
@@ -51,6 +54,8 @@ const NAMED_PAGES: ReadonlyMap<string | undefined, FixedPage | DurationRoute> = 
 >([
   ['direitos', { kind: 'rights' }],
   ['mcp', { kind: 'assistant' }],
+  ['empresas', { kind: 'companies' }],
+  ['prefeituras', { kind: 'cityHalls' }],
   ['sobre', { kind: 'project' }],
   ['privacidade', { kind: 'privacy' }],
   [DURATION_HASH.slice(1), { kind: 'duration', code: null }],
@@ -86,6 +91,8 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
       return { kind: 'duration', code: anchor.code };
     case 'rights':
     case 'assistant':
+    case 'companies':
+    case 'cityHalls':
     case 'project':
     case 'privacy':
     case 'notFound':

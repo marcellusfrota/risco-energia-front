@@ -1,6 +1,8 @@
+import { AUDIENCES } from '../audience/audiences.ts';
 import { INDEPENDENCE } from '../independence.ts';
 import { outageHash } from '../outage/links.ts';
 import { CONTACT_EMAIL } from '../privacy/policy.ts';
+import type { TextSection } from '../textSection.ts';
 import { API_CODE_URL, FRONT_CODE_URL, INSTAGRAM_URL } from './links.ts';
 
 export const PROJECT_TITLE = 'Sobre o projeto';
@@ -8,26 +10,17 @@ export const PROJECT_TITLE = 'Sobre o projeto';
 export const PROJECT_LEAD =
   'O Luzômetro mostra quanto, quando e por que falta luz em cada cidade, em linguagem simples e de graça.';
 
-export interface ProjectLink {
-  readonly href: string;
-  readonly text: string;
-}
-
-export interface ProjectSection {
-  readonly title: string;
-  readonly text: readonly string[];
-  readonly links?: readonly ProjectLink[];
-}
-
 /** "Sobre o projeto" (`#sobre`): o único lugar do site que diz quem faz (pedido do usuário em 2026-12-29). */
-export const PROJECT_SECTIONS: readonly ProjectSection[] = [
+export const PROJECT_SECTIONS: readonly TextSection[] = [
   {
     title: 'O que você encontra aqui',
     text: [
       'Nas cidades com dados suficientes: quantas horas elas ficaram sem energia, em que meses, por quais causas e em quanto tempo a luz costuma voltar. E a chance estimada de uma interrupção na próxima semana e no próximo mês.',
       'Para quem está sem luz, os canais de cada distribuidora e os direitos do consumidor.',
       'Por enquanto, só no Ceará, no Distrito Federal, no Espírito Santo e em São Paulo.',
+      'Empresas e prefeituras têm páginas próprias, que vão receber novas ferramentas.',
     ],
+    links: AUDIENCES.map(({ hash, name }) => ({ href: hash, text: name })),
   },
   {
     title: 'De onde vêm os números',

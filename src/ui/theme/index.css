@@ -68,6 +68,7 @@
   --text-hero--line-height: 1.05;
 
   --radius-card: 1rem;
+  --container-site: 72rem; /* a largura do cabeçalho e do rodapé */
   --breakpoint-wide: 56.25rem; /* barra lateral de progresso e duas colunas */
 
   --animate-appear: appear linear both;

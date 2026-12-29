@@ -39,7 +39,6 @@ export function DurationAnswer({
       title={resultTitle(city)}
       documentTitle={resultPageTitle(city, meta.state.abbreviation)}
       place={changeCity(city, durationHash())}
-      current="duration"
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

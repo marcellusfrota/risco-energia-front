@@ -2,7 +2,7 @@
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
 // (distribuidora/<slug>/index.html), das listagens (distribuidoras/index.html e distribuidoras/<slug>/index.html) e de
 // quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
-// (quanto-tempo-sem-luz/index.html, direitos/index.html, mcp/index.html, sobre/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
+// (quanto-tempo-sem-luz/index.html, direitos/index.html, mcp/index.html, empresas/index.html, prefeituras/index.html, sobre/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
 // o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
@@ -26,6 +26,8 @@ import { allDistributorsSummary, distributorSummary, distributorsSummary } from 
 import { guideByCode, OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
 import { outagePath } from '../src/domain/rules/outage/links.ts';
 import { outageChoiceSummary, outageGuideSummary } from '../src/domain/rules/outage/staticSummary.ts';
+import { AUDIENCES } from '../src/domain/rules/audience/audiences.ts';
+import { audienceSummary } from '../src/domain/rules/audience/staticSummary.ts';
 import { projectSummary } from '../src/domain/rules/project/staticSummary.ts';
 import { rightsSummary } from '../src/domain/rules/rights/staticSummary.ts';
 import { soleCity } from '../src/domain/rules/soleCity.ts';
@@ -151,7 +153,7 @@ function requireDuration({ meta, duration }) {
   return { meta, duration };
 }
 
-/** As páginas de um endereço só, tempo de volta, direitos, conector, projeto e privacidade: o nome é o do hash e o de `data-pagina`. */
+/** As páginas de um endereço só, tempo de volta, direitos, conector, os dois públicos, projeto e privacidade: o nome é o do hash e o de `data-pagina`. */
 function helpPages(states) {
   const page = (hash, summary) => ({
     kind: 'help', attribute: 'data-pagina', code: hash.slice(1), name: summary.heading, path: `/${hash.slice(1)}`, summary,
@@ -160,6 +162,7 @@ function helpPages(states) {
     page(DURATION_HASH, durationSummary(states.map(requireDuration))),
     page(RIGHTS_HASH, rightsSummary()),
     page(ASSISTANT_HASH, assistantSummary()),
+    ...AUDIENCES.map((audience) => page(audience.hash, audienceSummary(audience))),
     page(PROJECT_HASH, projectSummary()),
     page(PRIVACY_HASH, policySummary()),
   ];
