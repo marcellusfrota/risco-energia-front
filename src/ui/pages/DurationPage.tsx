@@ -3,7 +3,7 @@ import { soleCity } from '../../domain/rules/soleCity.ts';
 import type { AnswerFocus } from '../duration/DurationAnswer.tsx';
 import { CityDuration } from '../duration/CityDuration.tsx';
 import { CityWithoutSheetDuration } from '../duration/CityWithoutSheetDuration.tsx';
-import { Main } from '../layout/Main.tsx';
+import { PlainPage } from '../layout/PlainPage.tsx';
 import { DurationChoice } from './DurationChoice.tsx';
 import { ErrorState } from './ErrorState.tsx';
 import { LoadingState } from './LoadingState.tsx';
@@ -14,9 +14,9 @@ function CityResult({ code, ...focus }: AnswerFocus & { readonly code: string })
   const load = usePlaceBase(code);
   switch (load.status) {
     case 'loading':
-      return <Main><LoadingState /></Main>;
+      return <PlainPage><LoadingState /></PlainPage>;
     case 'error':
-      return <Main><ErrorState onRetry={load.retry} /></Main>;
+      return <PlainPage><ErrorState onRetry={load.retry} /></PlainPage>;
     case 'withoutSheet':
       return <CityWithoutSheetDuration {...load.data} {...focus} />;
     case 'unknown':

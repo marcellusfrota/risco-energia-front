@@ -1,7 +1,6 @@
 import { PROJECT_LEAD, PROJECT_SECTIONS, PROJECT_TITLE } from '../../domain/rules/project/project.ts';
 import { TextLink } from '../components/TextLink.tsx';
 import { Paragraph } from '../components/text.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 
 interface Props {
@@ -15,10 +14,9 @@ export function ProjectPage({ moveFocus, navigationId }: Props) {
     <OutageSection
       title={PROJECT_TITLE}
       documentTitle={PROJECT_TITLE}
-      barTitle={PROJECT_TITLE}
       eyebrow="Luzômetro"
       icon="lampada"
-      action={GO_HOME}
+      current="project"
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

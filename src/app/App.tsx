@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { useTooltip } from '../ui/components/Tooltip.tsx';
 import { Footer } from '../ui/layout/Footer.tsx';
+import { MenuStateProvider } from '../ui/layout/MenuState.tsx';
 import { SkipLink } from '../ui/layout/SkipLink.tsx';
 import { AllDistributorsPage } from '../ui/pages/AllDistributorsPage.tsx';
 import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
@@ -71,10 +72,10 @@ export function App() {
   }, [navigationId, tooltip]);
 
   return (
-    <>
+    <MenuStateProvider navigationId={navigationId}>
       <SkipLink />
       {pageOf(routeState)}
       <Footer />
-    </>
+    </MenuStateProvider>
   );
 }

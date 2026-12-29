@@ -8,7 +8,6 @@ import {
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { DurationLink } from '../duration/DurationLink.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { CityAnswer } from '../outage/CityAnswer.tsx';
 import { GuidesByState } from '../outage/GuidesByState.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
@@ -38,8 +37,7 @@ export function OutageChoice({ moveFocus, navigationId }: Props) {
     <OutageSection
       title={OUTAGE_TITLE}
       documentTitle={OUTAGE_PAGE_TITLE}
-      barTitle={OUTAGE_TITLE}
-      action={GO_HOME}
+      current="outage"
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

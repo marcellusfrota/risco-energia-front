@@ -3,7 +3,6 @@ import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Paragraph } from '../components/text.tsx';
 import { OutageButton } from '../home/OutageButton.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 
 interface Props {
@@ -17,9 +16,7 @@ export function NotFoundPage({ moveFocus, navigationId }: Props) {
     <OutageSection
       title={NOT_FOUND.title}
       documentTitle={NOT_FOUND.documentTitle}
-      barTitle={NOT_FOUND.barTitle}
       eyebrow="Endereço não encontrado"
-      action={GO_HOME}
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

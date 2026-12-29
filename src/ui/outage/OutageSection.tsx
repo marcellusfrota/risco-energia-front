@@ -1,19 +1,23 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import type { MenuId } from '../../domain/rules/menu.ts';
 import { Icon } from '../components/Icon.tsx';
 import type { IconName } from '../components/iconShapes.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
-import { TopBar, type TopBarAction } from '../layout/TopBar.tsx';
+import type { BarPlace } from '../layout/barPlace.ts';
+import { TopBar } from '../layout/TopBar.tsx';
 
 interface Props {
   readonly title: string;
   /** Título da aba do navegador, sem o nome do site. */
   readonly documentTitle: string;
-  readonly barTitle: string;
   /** Linha curta acima do título. */
   readonly eyebrow?: string;
   readonly icon?: IconName;
-  readonly action: TopBarAction;
+  /** A cidade ou a distribuidora da página, que vira o botão de trocar. */
+  readonly place?: BarPlace;
+  /** O item do menu a que a página pertence. */
+  readonly current?: MenuId;
   readonly moveFocus: boolean;
   readonly navigationId: number;
   readonly children: ReactNode;
@@ -21,7 +25,7 @@ interface Props {
 
 /** Moldura das páginas de apoio (falta de luz, direitos, distribuidoras, conector, projeto e privacidade): barra, título e o foco nele depois de navegar. Sem publicidade. */
 export function OutageSection({
-  title, documentTitle, barTitle, eyebrow = 'Falta de luz', icon = 'raio', action, moveFocus, navigationId, children,
+  title, documentTitle, eyebrow = 'Falta de luz', icon = 'raio', place, current, moveFocus, navigationId, children,
 }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${documentTitle} · Luzômetro`);
@@ -34,7 +38,7 @@ export function OutageSection({
 
   return (
     <>
-      <TopBar placeName={barTitle} action={action} />
+      <TopBar {...(place && { place })} {...(current && { current })} />
       <Main>
         <section
           aria-labelledby="titulo-sem-luz"

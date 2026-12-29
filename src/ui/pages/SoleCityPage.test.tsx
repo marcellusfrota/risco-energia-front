@@ -21,8 +21,7 @@ describe('estado com uma cidade só', () => {
     await open(code);
     expect(shownScreens()).toEqual(SCREENS);
     const bar = within(screen.getByRole('banner'));
-    expect(bar.getByText('Brasília')).toBeInTheDocument();
-    expect(bar.getByRole('link', { name: 'Trocar cidade' })).toHaveAttribute('href', '#busca');
+    expect(bar.getByRole('link', { name: 'Brasília: trocar cidade' })).toHaveAttribute('href', '#busca');
     expect(document.title).toBe('Brasília · Luzômetro');
     expect(window.location.hash).toBe(`#m=${BRASILIA}&tela=horas`);
     expect(screen.getByRole('status')).toHaveTextContent('Brasília: 8 telas. Role para avançar.');

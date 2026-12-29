@@ -12,7 +12,7 @@ import { useSequenceArrival } from '../hooks/useSequenceArrival.ts';
 import { Main } from '../layout/Main.tsx';
 import { ProgressNav } from '../layout/ProgressNav.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
-import { changeDistributor } from '../layout/topBarActions.ts';
+import { changeDistributor } from '../layout/barPlace.ts';
 import type { DistributorData } from '../screens/distributor/distributorData.ts';
 import { DistributorScreen } from '../screens/distributor/DistributorScreen.tsx';
 import { goToScreen } from './goToScreen.ts';
@@ -41,9 +41,8 @@ export function DistributorSequence({ data, screen, moveFocus, navigationId }: D
   return (
     <>
       <TopBar
-        placeName={page.name}
+        place={changeDistributor(page.name, distributorsHash(state.code))}
         progress={(order.indexOf(current) + 1) / order.length}
-        action={changeDistributor(distributorsHash(state.code))}
       />
       <ProgressNav
         hrefOf={hashOf}

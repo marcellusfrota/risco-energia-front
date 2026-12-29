@@ -3,7 +3,6 @@ import {
   CONTACT_EMAIL, POLICY_CHANGES, POLICY_LEAD, POLICY_SECTIONS, POLICY_SINCE, POLICY_TITLE,
 } from '../../domain/rules/privacy/policy.ts';
 import { Note, Paragraph } from '../components/text.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 
 interface Props {
@@ -17,9 +16,7 @@ export function PrivacyPage({ moveFocus, navigationId }: Props) {
     <OutageSection
       title={POLICY_TITLE}
       documentTitle={POLICY_TITLE}
-      barTitle="Privacidade"
       eyebrow="Sobre o Luzômetro"
-      action={GO_HOME}
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

@@ -32,6 +32,13 @@ describe('tela inicial', () => {
     expect(gateway.getState).not.toHaveBeenCalled();
   });
 
+  it('a barra e a marca aparecem desde a espera, e a marca fica só nela', async () => {
+    renderWithProviders(<HomePage {...props} />);
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Luzômetro' })).toBeInTheDocument();
+    await screen.findByRole('heading', { level: 1 });
+    expect(within(screen.getByRole('main')).queryByText('Luzômetro')).not.toBeInTheDocument();
+  });
+
   it('as ferramentas ficam num quadro próprio, depois da pesquisa', async () => {
     renderWithProviders(<HomePage {...props} />);
     const tools = await screen.findByRole('region', { name: 'Conheça algumas de nossas ferramentas' });

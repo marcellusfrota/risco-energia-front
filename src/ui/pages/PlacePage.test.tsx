@@ -25,8 +25,7 @@ describe('página de um lugar', () => {
       'horas', 'posicao', 'semana', 'mes', 'quadra', 'meses', 'causas', 'circuitos', 'produtos', 'sobre',
     ]);
     const bar = screen.getByRole('banner');
-    expect(within(bar).getByText('Fortaleza')).toBeInTheDocument();
-    expect(within(bar).getByRole('link', { name: 'Trocar cidade' })).toHaveAttribute('href', '#busca');
+    expect(within(bar).getByRole('link', { name: 'Fortaleza: trocar cidade' })).toHaveAttribute('href', '#busca');
     const nav = screen.getByRole('navigation', { name: 'Telas de Fortaleza' });
     expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual([
       'Horas', 'Posição', 'Semana', 'Mês', 'Quadra', 'Meses', 'Causas', 'Circuitos', 'Produtos', 'F.A.Q.',
@@ -44,8 +43,8 @@ describe('página de um lugar', () => {
       await screen.findByRole('heading', { level: 2, name: `As ${state.municipalityCount} cidades com ficha própria no Ceará` }),
     ).toBeInTheDocument();
     const bar = within(screen.getByRole('banner'));
-    expect(bar.getByRole('link', { name: 'Trocar estado' })).toHaveAttribute('href', '#inicio');
-    expect(bar.queryByRole('link', { name: 'Trocar cidade' })).not.toBeInTheDocument();
+    expect(bar.getByRole('link', { name: 'Ceará: trocar estado' })).toHaveAttribute('href', '#inicio');
+    expect(bar.queryByRole('link', { name: /trocar cidade/ })).not.toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Telas de Ceará' });
     expect(within(nav).getByRole('link', { name: 'Cidades' })).toHaveAttribute('href', '#m=ce&tela=posicao');
     expect(within(nav).getByRole('link', { name: 'Tabela' })).toHaveAttribute('href', '#m=ce&tela=circuitos');

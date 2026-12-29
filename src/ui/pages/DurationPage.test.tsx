@@ -52,7 +52,7 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     expect(window.location.hash).toBe('#cidade=2304400');
     // Fora do rodapé, que leva a esta página em todo lugar.
     const others = screen.getAllByRole('link').filter((link) => link.closest('footer') === null && link.getAttribute('href') === '#quanto-tempo-sem-luz');
-    expect(others.map((link) => link.textContent)).toEqual(['Trocar cidade']);
+    expect(others.map((link) => link.textContent)).toEqual(['Fortaleza: trocar cidade']);
     await waitFor(() => { expect(title).toHaveFocus(); });
   });
 
@@ -102,7 +102,7 @@ describe('Quanto tempo a luz demora: resultado', () => {
     expect(notice.getByText('Esta página conta o passado e não diz quando a sua luz volta.')).toBeInTheDocument();
     expect(notice.getByRole('link', { name: 'Veja como avisar a Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
     expect(screen.getByRole('link', { name: 'Ver a ficha de Fortaleza' })).toHaveAttribute('href', '#m=2304400');
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Trocar cidade' })).toHaveAttribute('href', '#quanto-tempo-sem-luz');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Fortaleza: trocar cidade' })).toHaveAttribute('href', '#quanto-tempo-sem-luz');
   });
 
   it('São Paulo, a cidade, não se confunde com o estado; o período diz o mês que ficou de fora', async () => {

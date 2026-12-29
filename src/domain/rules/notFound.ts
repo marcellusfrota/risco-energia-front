@@ -7,8 +7,6 @@ import type { StaticSummary } from './staticSummary.ts';
 export const NOT_FOUND = {
   title: 'Não encontramos esta página',
   documentTitle: 'Página não encontrada',
-  /** Curto, para caber na barra do celular. */
-  barTitle: 'Não encontrada',
   text: 'O endereço pode ter mudado ou ter sido digitado com algum erro.',
   search: { href: SEARCH_HASH, text: 'Buscar a sua cidade' },
 } as const;

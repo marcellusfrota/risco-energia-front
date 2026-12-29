@@ -9,7 +9,7 @@ import { AccordionItem } from '../components/AccordionItem.tsx';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { DurationLink } from '../duration/DurationLink.tsx';
-import { changeDistributor } from '../layout/topBarActions.ts';
+import { changeDistributor } from '../layout/barPlace.ts';
 import { ChannelButton } from '../outage/ChannelButton.tsx';
 import { OfflineNote } from '../outage/OfflineNote.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
@@ -32,8 +32,8 @@ export function OutageGuideView({ guide, moveFocus, navigationId }: Props) {
     <OutageSection
       title={guideTitle(guide.name)}
       documentTitle={guidePageTitle(guide.name)}
-      barTitle={guide.name}
-      action={changeDistributor(outageHash())}
+      place={changeDistributor(guide.name, outageHash())}
+      current="outage"
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

@@ -6,7 +6,6 @@ import {
 import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 import { CopyField } from '../components/CopyField.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { ConnectSteps } from './ConnectSteps.tsx';
 import { WidgetSection } from './WidgetSection.tsx';
@@ -24,9 +23,7 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
     <OutageSection
       title={ASSISTANT_TITLE}
       documentTitle={ASSISTANT_TITLE}
-      barTitle="Luzômetro no Claude"
       eyebrow="Assistentes"
-      action={GO_HOME}
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

@@ -1,6 +1,6 @@
 import { UNKNOWN_CITY } from '../../domain/rules/citySearch.ts';
 import type { ScreenId } from '../../domain/rules/screens.ts';
-import { Main } from '../layout/Main.tsx';
+import { PlainPage } from '../layout/PlainPage.tsx';
 import { ErrorState } from './ErrorState.tsx';
 import { HomePage } from './HomePage.tsx';
 import { LoadingState } from './LoadingState.tsx';
@@ -33,15 +33,15 @@ export function PlacePage({ code, screen, moveFocus, navigationId }: PlacePagePr
       );
     case 'error':
       return (
-        <Main>
+        <PlainPage>
           <ErrorState onRetry={load.retry} />
-        </Main>
+        </PlainPage>
       );
     case 'loading':
       return (
-        <Main>
+        <PlainPage>
           <LoadingState />
-        </Main>
+        </PlainPage>
       );
     case 'ready':
       return <Sequence key={code} data={load.data} screen={screen} moveFocus={moveFocus} navigationId={navigationId} />;

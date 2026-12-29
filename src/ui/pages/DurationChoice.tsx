@@ -1,9 +1,8 @@
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { durationHash } from '../../domain/rules/duration/links.ts';
-import { DURATION_BAR, DURATION_LEAD, DURATION_SEARCH, DURATION_TITLE } from '../../domain/rules/duration/texts.ts';
+import { DURATION_LEAD, DURATION_SEARCH, DURATION_TITLE } from '../../domain/rules/duration/texts.ts';
 import { Paragraph } from '../components/text.tsx';
 import { OutageNow } from '../duration/OutageNow.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { CityLookup } from './CityLookup.tsx';
 import { useSearchCities } from './useSearchCities.ts';
@@ -26,8 +25,7 @@ export function DurationChoice({ errorMessage, moveFocus, navigationId }: Props)
     <OutageSection
       title={DURATION_TITLE}
       documentTitle={DURATION_TITLE}
-      barTitle={DURATION_BAR}
-      action={GO_HOME}
+      current="duration"
       moveFocus={moveFocus && errorMessage === null}
       navigationId={navigationId}
     >

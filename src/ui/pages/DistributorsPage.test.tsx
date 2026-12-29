@@ -81,8 +81,8 @@ describe('listagem das distribuidoras', () => {
     expect(main.getByRole('link', { name: 'Distribuidoras do estado de São Paulo' })).toHaveAttribute('href', '#distribuidoras=sp');
     expect(main.queryByRole('link', { name: 'Distribuidoras do Ceará' })).not.toBeInTheDocument();
     const bar = within(screen.getByRole('banner'));
-    expect(bar.getByRole('link', { name: 'Página inicial' })).toHaveAttribute('href', '#inicio');
-    expect(bar.queryByRole('link', { name: 'Trocar cidade' })).not.toBeInTheDocument();
+    expect(bar.getByRole('link', { name: 'Luzômetro' })).toHaveAttribute('href', '#inicio');
+    expect(bar.queryByRole('link', { name: /trocar/ })).not.toBeInTheDocument();
   });
 
   it('os outros estados vêm em ordem alfabética, e não na ordem da API', async () => {

@@ -10,7 +10,6 @@ import { Note, Paragraph } from '../components/text.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import type { DistributorsListing } from './useDistributorsListing.ts';
 
 interface Props {
@@ -34,7 +33,7 @@ export function DistributorsContent({ data, moveFocus, navigationId }: Props) {
 
   return (
     <>
-      <TopBar placeName={title} action={GO_HOME} />
+      <TopBar />
       <Main>
         <section
           aria-labelledby="titulo-distribuidoras"

@@ -8,7 +8,7 @@ import { useSequenceArrival } from '../hooks/useSequenceArrival.ts';
 import { Main } from '../layout/Main.tsx';
 import { ProgressNav } from '../layout/ProgressNav.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
-import { CHANGE_CITY, CHANGE_STATE } from '../layout/topBarActions.ts';
+import { changeCity, changeState } from '../layout/barPlace.ts';
 import { isSoleCity, type SequenceData } from '../screens/sequenceData.ts';
 import { goToScreen } from './goToScreen.ts';
 import { SequenceScreen } from './SequenceScreen.tsx';
@@ -45,9 +45,8 @@ export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProp
   return (
     <>
       <TopBar
-        placeName={label}
+        place={place.kind === 'state' ? changeState(label) : changeCity(label)}
         progress={(order.indexOf(current) + 1) / order.length}
-        action={place.kind === 'state' ? CHANGE_STATE : CHANGE_CITY}
       />
       <ProgressNav
         hrefOf={(id) => placeHash(place.code, id)}

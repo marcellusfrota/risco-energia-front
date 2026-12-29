@@ -1,5 +1,5 @@
 import type { DistributorScreenId } from '../../domain/rules/distributor/screens.ts';
-import { Main } from '../layout/Main.tsx';
+import { PlainPage } from '../layout/PlainPage.tsx';
 import { DistributorSequence } from './DistributorSequence.tsx';
 import { ErrorState } from './ErrorState.tsx';
 import { HomePage } from './HomePage.tsx';
@@ -23,15 +23,15 @@ export function DistributorPage({ slug, screen, moveFocus, navigationId }: Distr
       return <HomePage errorMessage={UNKNOWN_DISTRIBUTOR} focusSearch={false} moveFocus={false} navigationId={navigationId} />;
     case 'error':
       return (
-        <Main>
+        <PlainPage>
           <ErrorState onRetry={load.retry} />
-        </Main>
+        </PlainPage>
       );
     case 'loading':
       return (
-        <Main>
+        <PlainPage>
           <LoadingState />
-        </Main>
+        </PlainPage>
       );
     case 'ready':
       return <DistributorSequence key={slug} data={load.data} screen={screen} moveFocus={moveFocus} navigationId={navigationId} />;

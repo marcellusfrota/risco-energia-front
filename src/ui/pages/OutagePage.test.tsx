@@ -148,7 +148,7 @@ describe('Estou sem luz: guia de uma distribuidora', () => {
     expect(main.getByText(guideNotice('Enel CE'))).toBeInTheDocument();
     expect(main.getByRole('button', { name: 'O que fazer quando queimar aparelhos eletrônicos?' })).toBeInTheDocument();
     expect(main.getByRole('link', { name: 'Escolher outra distribuidora' })).toHaveAttribute('href', '#sem-luz');
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Trocar distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Enel CE: trocar distribuidora' })).toHaveAttribute('href', '#sem-luz');
   });
 
   it('o aplicativo só aparece quando a distribuidora descreve o caminho', () => {

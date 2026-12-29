@@ -5,7 +5,6 @@ import {
 import { guidesByState } from '../../domain/rules/outage/byState.ts';
 import { DistributorLinks } from '../components/DistributorLinks.tsx';
 import { Paragraph } from '../components/text.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 
 interface Props {
@@ -19,10 +18,8 @@ export function AllDistributorsPage({ moveFocus, navigationId }: Props) {
     <OutageSection
       title={ALL_DISTRIBUTORS_TITLE}
       documentTitle={ALL_DISTRIBUTORS_PAGE_TITLE}
-      barTitle="Distribuidoras"
       eyebrow="Distribuidoras"
       icon="poste"
-      action={GO_HOME}
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

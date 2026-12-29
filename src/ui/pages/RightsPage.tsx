@@ -7,7 +7,6 @@ import { RIGHT_TOPICS } from '../../domain/rules/rights/topics.ts';
 import { AccordionItem } from '../components/AccordionItem.tsx';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
-import { GO_HOME } from '../layout/topBarActions.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 
 interface Props {
@@ -21,9 +20,8 @@ export function RightsPage({ moveFocus, navigationId }: Props) {
     <OutageSection
       title={RIGHTS_TITLE}
       documentTitle={RIGHTS_TITLE}
-      barTitle="Seus direitos"
       eyebrow="Direitos e regras"
-      action={GO_HOME}
+      current="rights"
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

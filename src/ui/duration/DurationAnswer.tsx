@@ -6,7 +6,7 @@ import { periodNote, stateSentence } from '../../domain/rules/duration/phrases.t
 import { resultPageTitle, resultTitle } from '../../domain/rules/duration/texts.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { Note, Paragraph } from '../components/text.tsx';
-import { changeCity } from '../layout/topBarActions.ts';
+import { changeCity } from '../layout/barPlace.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { OutageNow } from './OutageNow.tsx';
 
@@ -38,8 +38,8 @@ export function DurationAnswer({
     <OutageSection
       title={resultTitle(city)}
       documentTitle={resultPageTitle(city, meta.state.abbreviation)}
-      barTitle={city}
-      action={changeCity(durationHash())}
+      place={changeCity(city, durationHash())}
+      current="duration"
       moveFocus={moveFocus}
       navigationId={navigationId}
     >

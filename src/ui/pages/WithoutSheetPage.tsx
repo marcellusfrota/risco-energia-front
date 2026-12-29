@@ -12,7 +12,7 @@ import { Note, Paragraph } from '../components/text.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
-import { CHANGE_CITY } from '../layout/topBarActions.ts';
+import { changeCity } from '../layout/barPlace.ts';
 import { OutageLinks } from '../outage/OutageLinks.tsx';
 
 interface Props {
@@ -38,7 +38,7 @@ export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props)
 
   return (
     <>
-      <TopBar placeName={city.name} progress={1} action={CHANGE_CITY} />
+      <TopBar place={changeCity(city.name)} progress={1} />
       <Main>
         <section
           aria-labelledby="titulo-sem-ficha"

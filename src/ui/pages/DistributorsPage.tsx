@@ -1,4 +1,4 @@
-import { Main } from '../layout/Main.tsx';
+import { PlainPage } from '../layout/PlainPage.tsx';
 import { DistributorsContent } from './DistributorsContent.tsx';
 import { ErrorState } from './ErrorState.tsx';
 import { HomePage } from './HomePage.tsx';
@@ -21,15 +21,15 @@ export function DistributorsPage({ state, moveFocus, navigationId }: Distributor
       return <HomePage errorMessage={UNKNOWN_STATE} focusSearch={false} moveFocus={false} navigationId={navigationId} />;
     case 'error':
       return (
-        <Main>
+        <PlainPage>
           <ErrorState onRetry={load.retry} />
-        </Main>
+        </PlainPage>
       );
     case 'loading':
       return (
-        <Main>
+        <PlainPage>
           <LoadingState />
-        </Main>
+        </PlainPage>
       );
     case 'ready':
       return <DistributorsContent key={state} data={load.data} moveFocus={moveFocus} navigationId={navigationId} />;

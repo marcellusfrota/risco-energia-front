@@ -1,5 +1,5 @@
 import { HOME_TITLE, useDocumentTitle } from '../hooks/useDocumentTitle.ts';
-import { Main } from '../layout/Main.tsx';
+import { PlainPage } from '../layout/PlainPage.tsx';
 import { ErrorState } from './ErrorState.tsx';
 import { HomeContent } from './HomeContent.tsx';
 import { LoadingState } from './LoadingState.tsx';
@@ -22,21 +22,21 @@ export function HomePage(props: HomePageProps) {
 
   if (loaded.status === 'error') {
     return (
-      <Main>
+      <PlainPage>
         <ErrorState onRetry={loaded.retry} />
-      </Main>
+      </PlainPage>
     );
   }
   if (loaded.status === 'loading') {
     return (
-      <Main>
+      <PlainPage>
         <LoadingState />
-      </Main>
+      </PlainPage>
     );
   }
   return (
-    <Main>
+    <PlainPage>
       <HomeContent {...props} {...loaded.data} />
-    </Main>
+    </PlainPage>
   );
 }

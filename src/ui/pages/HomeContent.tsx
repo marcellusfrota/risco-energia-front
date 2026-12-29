@@ -3,7 +3,6 @@ import { chosenState, statesByName } from '../../domain/models/stateChoice.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { soleCityNote } from '../../domain/rules/soleCity.ts';
-import { Icon } from '../components/Icon.tsx';
 import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { InstallInvite } from '../home/InstallInvite.tsx';
@@ -40,23 +39,14 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
     <section
       id="tela-inicio"
       aria-labelledby="titulo-inicio"
-      className="relative grid min-h-svh items-center bg-paper px-page py-12"
+      className="relative grid min-h-svh items-start bg-paper px-page pt-[calc(var(--bar-height)+2rem)] pb-12"
     >
       <div className="mx-auto grid w-full max-w-[46rem] grid-cols-1 gap-6">
-        <p className="grid gap-[0.15rem]">
-          <span className="font-title text-brand font-bold tracking-[-0.02em] after:mt-[0.35rem] after:block after:h-[0.35rem] after:w-14 after:rounded-full after:bg-sun after:content-['']">
-            <span className="inline-flex items-center gap-[0.3em]">
-              <Icon name="lampada" className="size-[0.9em]" />
-              Luzômetro
-            </span>
-          </span>
-          <span className="text-rot text-ink-2">a energia da sua cidade, mês a mês</span>
-        </p>
         <h1
           id="titulo-inicio"
           ref={titleRef}
           tabIndex={-1}
-          className="mt-4 font-title text-hero font-semibold tracking-[-0.02em] text-balance"
+          className="font-title text-hero font-semibold tracking-[-0.02em] text-balance"
         >
           Como é a energia na sua cidade?
         </h1>

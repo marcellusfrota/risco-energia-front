@@ -186,6 +186,8 @@ export const ICON_SHAPES = {
       <path d="M6 10h12l2.5 8h-17zM12 10v8M4.8 14h14.4M12 18v3.5M8.5 21.5h7" />
     </>
   ),
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  fechar: <path d="M6 6l12 12M18 6 6 18" />,
   /** Copiar: duas folhas sobrepostas. */
   copiar: (
     <>
