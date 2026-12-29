@@ -18,9 +18,9 @@ describe('política de privacidade', () => {
     expect(text).not.toMatch(/não guarda nada no seu navegador/);
   });
 
-  it('conta que a lista da calculadora fica só no aparelho, e ensina a apagar', () => {
-    expect(text).toMatch(/calculadora de energia solar guarda no seu aparelho a lista que você montou, a cidade e o preço que você informou/);
-    expect(text).toMatch(/A lista não é enviada/);
+  it('conta tudo o que a calculadora guarda no aparelho, e ensina a apagar', () => {
+    expect(text).toMatch(/calculadora de energia solar guarda no seu aparelho o que você preencheu: a cidade, a distribuidora, os aparelhos, os equipamentos, o preço da energia e o orçamento/);
+    expect(text).toMatch(/A lista, os preços e o orçamento não são enviados/);
     expect(text).toMatch(/Para apagar, limpe os dados do site no navegador/);
   });
 

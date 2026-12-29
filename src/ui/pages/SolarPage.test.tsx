@@ -6,6 +6,7 @@ import { DataUnavailableError } from '../../application/errors.ts';
 import type { SolarDraftStore } from '../../application/ports/solarDraft.ts';
 import { EMPTY_DRAFT } from '../../domain/rules/solar/draft.ts';
 import { ceDistributors } from '../../test/fixtures-distributors.ts';
+import { ceCities } from '../../test/fixtures.ts';
 import { commonHouse, enelCeTariff } from '../../test/fixtures-solar.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { priced, solarGateway } from '../../test/solarGateway.ts';
@@ -150,6 +151,20 @@ describe('Calculadora solar: a cidade e o preço', () => {
     await openResult(FORTALEZA, solarGateway({ listDistributors: () => Promise.resolve(ceDistributors) }));
     expect(await findResult(/Ainda não temos o preço da Enel CE/)).toBeInTheDocument();
     expect(result().getByText('5 painéis solares de 550 W')).toBeInTheDocument();
+  });
+
+  it('sem o sol da cidade, mostra o gasto e diz por que o sistema não aparece', async () => {
+    await openResult(FORTALEZA, solarGateway({ listMunicipalities: () => Promise.resolve(ceCities) }));
+    expect(await findResult('Ainda não temos o sol desta cidade. Sem ele, não dá para calcular o sistema.')).toBeInTheDocument();
+    expect(result().getByText('R$ 216')).toBeInTheDocument();
+  });
+
+  it('com o preço da conta e sem a cidade, pede a cidade para calcular o sistema', async () => {
+    const { user } = await openResult({ ...HOUSE, ownPrice: 1 });
+    expect(await findResult('R$ 307')).toBeInTheDocument();
+    expect(result().getByText('Escolha a cidade para ver o tamanho do sistema.')).toBeInTheDocument();
+    await user.click(result().getByRole('button', { name: 'Escolher a cidade' }));
+    expect(screen.getByRole('heading', { name: 'Escolha a sua cidade' })).toHaveFocus();
   });
 
   it('de 2029 em diante, sem a conta com painéis, e diz por quê', async () => {

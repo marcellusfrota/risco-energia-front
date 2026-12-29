@@ -61,7 +61,7 @@ describe('Passo dos equipamentos', () => {
     await user.clear(watts);
     await user.type(watts, '9');
     await user.tab();
-    expect(watts).toHaveAccessibleDescription(/Digite de 50 a 1\.000\. A conta segue com 400\./);
+    expect(watts).toHaveAccessibleDescription(/Digite um número inteiro, de 50 a 1\.000\. A conta segue com 400\./);
     await user.click(settings.getByRole('radio', { name: /^Chumbo/ }));
     await goToStep(user, 'resultado');
     expect(result().getByText('7 painéis solares de 400 W')).toBeInTheDocument();

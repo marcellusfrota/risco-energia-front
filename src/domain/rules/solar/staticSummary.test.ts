@@ -12,7 +12,7 @@ describe('página pronta da calculadora', () => {
     expect(summary.description.length).toBeLessThanOrEqual(165);
     for (const step of METHOD) expect(text).toContain(step);
     expect(text).toContain('Fontes: ANEEL, tarifas em vigor;');
-    expect(text).toContain('A sua lista fica guardada só neste aparelho. Nada é enviado.');
+    expect(text).toContain('A sua lista fica guardada só neste aparelho e não é enviada.');
   });
 
   it('leva ao artigo, e não indica marca nem loja', () => {

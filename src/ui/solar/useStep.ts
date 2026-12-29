@@ -33,9 +33,9 @@ export function useStep(): StepControl {
 
   // Ao voltar, o navegador poria a página onde ela estava, longe do título do passo, que recebe o foco.
   useEffect(() => {
-    const { scrollRestoration } = window.history;
     window.history.scrollRestoration = 'manual';
-    return () => { window.history.scrollRestoration = scrollRestoration; };
+    // Sempre `auto`, e não o valor da chegada: quem volta à calculadora pelo histórico já a encontra em `manual`.
+    return () => { window.history.scrollRestoration = 'auto'; };
   }, []);
 
   useEffect(() => {

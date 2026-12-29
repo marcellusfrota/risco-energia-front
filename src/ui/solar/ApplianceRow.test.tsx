@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,6 +37,16 @@ describe('Linha da lista', () => {
     vi.mocked(labels.itemConsumption).mockClear();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Mais: Lâmpada LED' }));
     expect(new Set(drawn())).toEqual(new Set(['lampada-led']));
+  });
+
+  it('quantidade quebrada é apontada, em vez de virar outra calada', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<List />);
+    const field = within(screen.getByRole('group', { name: 'Ar-condicionado 9.000 BTU' })).getByRole('textbox', { name: 'Quantidade' });
+    await user.clear(field);
+    await user.type(field, '2,7');
+    await user.tab();
+    expect(field).toHaveAccessibleDescription('Digite um número inteiro, de 1 a 99. A conta segue com 2.');
   });
 
   it('depois de mudar um e remover outro, o foco vai para o vizinho certo', async () => {

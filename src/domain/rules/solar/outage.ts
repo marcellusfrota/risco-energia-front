@@ -1,7 +1,7 @@
 import { formatDecimal } from '../../format/numbers.ts';
 import { capitalize } from '../../format/text.ts';
 import type { OutageDuration } from '../../models/duration.ts';
-import { coverHours, hoursLabel } from '../duration/phrases.ts';
+import { coverHours, hoursLabel, LONGEST_COVER_HOURS } from '../duration/phrases.ts';
 import { tenthsUp } from './labels.ts';
 import { clamp, OUTAGE_HOURS } from './limits.ts';
 import type { Battery } from './result.ts';
@@ -39,18 +39,22 @@ interface OutagePlace {
 
 const timeOf = (hours: number) => (Number.isInteger(hours * 2) ? hoursLabel(hours) : `${formatDecimal(hours)} horas`);
 
+/** Acima de 12 horas, a página do tempo sem luz também não diz o número exato. */
+const LONG_OUTAGES = `mais de 1 em cada 10 quedas passa de ${hoursLabel(LONGEST_COVER_HOURS)}.`;
+const isLong = (hours: number) => hours > LONGEST_COVER_HOURS;
+
 /** O que vale enquanto a pessoa não escolhe as horas: o que `outageBasis` dá sem a escolha dela. */
 export function blankHours({ hours, source }: OutageBasis, place: OutagePlace | null): string {
   if (place === null) return 'Em branco, vale o tempo que a luz costuma faltar na sua cidade.';
   const used = `Em branco, usamos ${timeOf(hours)}`;
-  const mostEnd = '9 de cada 10 quedas acabam até aí.';
+  const mostEnd = isLong(hours) ? LONG_OUTAGES : '9 de cada 10 quedas acabam até aí.';
   if (source === 'city') return `${used}: em ${place.city}, ${mostEnd}`;
   return source === 'state' ? `${used}: ${place.stateIn}, ${mostEnd}` : `${used}.`;
 }
 
 function timeSentence({ hours, source }: OutageBasis, { city, stateIn }: OutagePlace): string {
   const time = timeOf(hours);
-  const mostEnd = `9 de cada 10 quedas acabam em até ${time}.`;
+  const mostEnd = isLong(hours) ? `${LONG_OUTAGES} A conta usa ${time}.` : `9 de cada 10 quedas acabam em até ${time}.`;
   switch (source) {
     case 'own':
       return `Você quer aguentar ${time} sem luz.`;

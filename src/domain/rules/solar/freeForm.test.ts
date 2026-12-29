@@ -31,6 +31,7 @@ describe('aparelho que não está na lista', () => {
     expect(errorsOf({ measure: 'month', amount: 'muito' })).toEqual({ amount: 'Digite o consumo em kWh por mês, de 0,1 a 5.000.' });
     expect(errorsOf({ watts: '0' })).toEqual({ watts: 'Digite a potência em W, de 1 a 20.000.' });
     expect(errorsOf({ amount: '25' })).toEqual({ amount: 'Digite as horas por dia, de 0 a 24.' });
+    expect(errorsOf({ watts: '1,5 kW' })).toEqual({ watts: 'Digite a potência em W, de 1 a 20.000.' });
   });
 
   it('corta o nome comprido demais', () => {

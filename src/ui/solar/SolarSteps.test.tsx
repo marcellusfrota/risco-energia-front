@@ -82,6 +82,13 @@ describe('Passos da calculadora', () => {
     expect(window.history.scrollRestoration).toBe('auto');
   });
 
+  it('ao sair depois de ter voltado à calculadora, a rolagem também é devolvida ao navegador', async () => {
+    window.history.scrollRestoration = 'manual';
+    await open();
+    cleanup();
+    expect(window.history.scrollRestoration).toBe('auto');
+  });
+
   it('ao recarregar a página, abre no passo em que estava', async () => {
     await open({ passo: 'sistema' });
     expect(current()).toHaveAccessibleName('Passo 3: Sistema');

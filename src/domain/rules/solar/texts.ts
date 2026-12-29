@@ -22,7 +22,7 @@ export const CITY_SEARCH = {
 export const LIST_LEAD = 'Deixe a lista como a sua casa: adicione aparelhos, tire os que não tem e diga quanto tempo cada um fica ligado.';
 export const LIST_EMPTY = 'A lista está vazia. Adicione o primeiro aparelho.';
 export const LIST_FULL = 'A lista chegou ao limite de 60 linhas. Remova uma para adicionar outra.';
-export const LIST_PRIVACY = 'A sua lista fica guardada só neste aparelho. Nada é enviado.';
+export const LIST_PRIVACY = 'A sua lista fica guardada só neste aparelho e não é enviada.';
 export const MAXIMUM_NOTE = 'Este valor é o máximo.';
 
 /** Rótulo do campo do uso. */
@@ -53,6 +53,11 @@ export const NO_PRICE = {
   unknown: 'Não temos o preço da energia daqui. Use o da sua conta de luz.',
 };
 export const noPriceOf = (distributor: string) => `Ainda não temos o preço da ${distributor}. Use o da sua conta de luz.`;
+/** Por que o tamanho do sistema não aparece, com o gasto já na tela. */
+export const NO_SYSTEM = {
+  city: 'Escolha a cidade para ver o tamanho do sistema.',
+  sun: 'Ainda não temos o sol desta cidade. Sem ele, não dá para calcular o sistema.',
+};
 export const CITY_UNAVAILABLE = 'Os dados da cidade não estão disponíveis agora.';
 export const OWN_PRICE_HELP = 'Divida o total da conta pelo consumo em kWh. Assim os impostos já entram.';
 

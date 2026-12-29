@@ -23,7 +23,7 @@ export const POLICY_SECTIONS: readonly PolicySection[] = [
     text: [
       'O site não usa cookies nem ferramenta que acompanha visitantes.',
       'Para abrir os contatos das distribuidoras e os seus direitos sem internet, ele guarda no seu aparelho uma cópia das próprias páginas. A cópia não tem dados seus. Para apagar, remova o aplicativo, se instalou, e limpe os dados do site no navegador.',
-      'A calculadora de energia solar guarda no seu aparelho a lista que você montou, a cidade e o preço que você informou, para você continuar depois. A lista não é enviada. Para apagar, limpe os dados do site no navegador.',
+      'A calculadora de energia solar guarda no seu aparelho o que você preencheu: a cidade, a distribuidora, os aparelhos, os equipamentos, o preço da energia e o orçamento. Assim você continua depois. A lista, os preços e o orçamento não são enviados. Para apagar, limpe os dados do site no navegador.',
       'Quando uma página busca números ou fotos, registramos a data, a hora e o que foi buscado, como a cidade. Não registramos quem buscou. Esse registro serve para achar falhas e é apagado depois de 14 dias.',
     ],
   },

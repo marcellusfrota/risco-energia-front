@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { formatDecimal } from '../../domain/format/numbers.ts';
-import { isWithin, type Range } from '../../domain/rules/solar/limits.ts';
-import { parseNumber } from '../../domain/rules/solar/numbers.ts';
+import type { Range } from '../../domain/rules/solar/limits.ts';
+import { readNumber } from '../../domain/rules/solar/numbers.ts';
 
 interface Options {
   /** O valor que a conta usa; nulo no campo opcional vazio. */
@@ -25,8 +25,7 @@ export function useNumberText({ value, range, digits, optional, onChange }: Opti
   /** O número digitado, `null` para o campo opcional vazio ou `undefined` para o que não serve. */
   const read = (typed: string): number | null | undefined => {
     if (optional && typed.trim() === '') return null;
-    const parsed = parseNumber(typed);
-    return parsed !== null && isWithin(parsed, range) ? parsed : undefined;
+    return readNumber(typed, range) ?? undefined;
   };
 
   // O valor mudou por outro caminho (os botões de mais e menos): o que estava digitado sai do campo.
@@ -54,7 +53,7 @@ export function useNumberText({ value, range, digits, optional, onChange }: Opti
 
   const format = (n: number) => formatDecimal(n, digits);
   const error = invalid
-    ? `Digite de ${formatDecimal(range.min)} a ${formatDecimal(range.max)}.${value === null ? '' : ` A conta segue com ${format(value)}.`}`
+    ? `Digite ${range.whole === true ? 'um número inteiro, ' : ''}de ${formatDecimal(range.min)} a ${formatDecimal(range.max)}.${value === null ? '' : ` A conta segue com ${format(value)}.`}`
     : null;
   return { shown: text ?? (value === null ? '' : format(value)), error, type, commit };
 }

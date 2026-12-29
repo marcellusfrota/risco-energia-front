@@ -38,6 +38,11 @@ describe('o que vale com o campo das horas em branco', () => {
     expect(blankHours({ hours: 4, source: 'default' }, place)).toBe('Em branco, usamos 4 horas.');
   });
 
+  it('acima de 12 horas, fala como a página do tempo sem luz', () => {
+    expect(blankHours({ hours: 15, source: 'city' }, place)).toBe('Em branco, usamos 15 horas: em Aratuba, mais de 1 em cada 10 quedas passa de 12 horas.');
+    expect(blankHours({ hours: 12, source: 'city' }, place)).toBe('Em branco, usamos 12 horas: em Aratuba, 9 de cada 10 quedas acabam até aí.');
+  });
+
   it('sem cidade, diz de onde o número virá', () => {
     expect(blankHours({ hours: 4, source: 'default' }, null)).toBe('Em branco, vale o tempo que a luz costuma faltar na sua cidade.');
   });
@@ -57,6 +62,13 @@ describe('frase das horas sem luz', () => {
     expect(outageSentence({ hours: 4, source: 'default' }, place, battery)).toBe(
       'Não temos o tempo das quedas daqui, e a conta usa 4 horas. Você pode mudar no passo Equipamentos. Para isso, bastaria uma bateria de 1,9 kWh.',
     );
+  });
+
+  it('acima de 12 horas, diz isso e o número que a conta usa', () => {
+    expect(outageSentence({ hours: 15.5, source: 'city' }, place, battery)).toBe(
+      'Em Aratuba, mais de 1 em cada 10 quedas passa de 12 horas. A conta usa 15 horas e meia. Para isso, bastaria uma bateria de 1,9 kWh.',
+    );
+    expect(outageSentence({ hours: 15, source: 'own' }, place, null)).toBe('Você quer aguentar 15 horas sem luz.');
   });
 
   it('horas quebradas que a pessoa digitou aparecem como ela digitou', () => {

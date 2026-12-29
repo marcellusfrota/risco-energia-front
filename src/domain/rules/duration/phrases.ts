@@ -6,7 +6,8 @@ import { periodLabel } from '../period.ts';
 /** Acima disto, um dia só explica boa parte do resultado, e a página avisa. */
 const WORST_DAY_LIMIT = 0.3;
 const HALF_HOUR = 30;
-const LONGEST_COVER = 12 * 60;
+/** Acima destas horas, o tempo que cobre 9 de cada 10 quedas vira "mais de 12 horas". */
+export const LONGEST_COVER_HOURS = 12;
 
 /**
  * De cada 10 vezes, em quantas a luz voltou em até 4 horas. Conta para baixo ("pelo menos 8" para 85%) e
@@ -50,7 +51,7 @@ export function hoursLabel(hours: number): string {
 
 /** Tempo arredondado para cima, de meia em meia hora. */
 export function coverLabel(minutes: number): string {
-  return minutes > LONGEST_COVER ? 'mais de 12 horas' : hoursLabel(coverHours(minutes));
+  return minutes > LONGEST_COVER_HOURS * 60 ? `mais de ${hoursLabel(LONGEST_COVER_HOURS)}` : hoursLabel(coverHours(minutes));
 }
 
 export function coverSentence(duration: OutageDuration): readonly Segment[] {

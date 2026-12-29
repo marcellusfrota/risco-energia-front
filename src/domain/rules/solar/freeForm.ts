@@ -1,7 +1,7 @@
 import { MAX_NAME_LENGTH } from './draft.ts';
 import type { FreeAppliance } from './items.ts';
-import { isWithin, MONTHLY_KWH, type Range, USE, WATTS } from './limits.ts';
-import { parseNumber } from './numbers.ts';
+import { MONTHLY_KWH, type Range, USE, WATTS } from './limits.ts';
+import { readNumber } from './numbers.ts';
 
 /** O formulário do aparelho fora da lista, como a pessoa digitou. */
 export interface FreeForm {
@@ -22,17 +22,12 @@ const AMOUNT: Readonly<Record<FreeForm['measure'], { readonly range: Range; read
   month: { range: MONTHLY_KWH, error: 'Digite o consumo em kWh por mês, de 0,1 a 5.000.' },
 };
 
-function numberIn(text: string, range: Range): number | null {
-  const value = parseNumber(text);
-  return value !== null && isWithin(value, range) ? value : null;
-}
-
 /** O aparelho pronto para a lista ou o que falta em cada campo. */
 export function readFreeForm(form: FreeForm): { readonly appliance: FreeAppliance } | { readonly errors: FreeFormErrors } {
   const name = form.name.trim().slice(0, MAX_NAME_LENGTH);
-  const watts = numberIn(form.watts, WATTS);
+  const watts = readNumber(form.watts, WATTS);
   const { range, error } = AMOUNT[form.measure];
-  const amount = numberIn(form.amount, range);
+  const amount = readNumber(form.amount, range);
   if (name === '' || watts === null || amount === null) {
     return {
       errors: {
