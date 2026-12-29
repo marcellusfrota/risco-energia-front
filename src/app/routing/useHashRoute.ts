@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isSamePage, namedPage, parseHash, type PageAnchor, type Route } from '../../domain/rules/addresses.ts';
+import { isAnchorPage, isSamePage, namedPage, parseHash, type PageAnchor, type Route } from '../../domain/rules/addresses.ts';
 
 export interface HashRouteState {
   readonly route: Route;
@@ -21,6 +21,25 @@ function pageAnchor(): PageAnchor | null {
 }
 
 /**
+ * O caminho acompanha a página mostrada: volta para `/` ao sair da página estática e perde o `#` que só a repete
+ * (`/direitos#direitos` vira `/direitos`).
+ */
+function tidyAddress(route: Route, anchor: PageAnchor | null): void {
+  const { pathname, search, hash } = window.location;
+  if (pathname === '/') return;
+  if (!isSamePage(route, anchor)) window.history.replaceState(null, '', `/${hash}`);
+  else if (hash !== '' && isAnchorPage(route, anchor)) window.history.replaceState(null, '', `${pathname}${search}`);
+}
+
+/** A rota do endereço atual. */
+function readRoute(): Route {
+  const anchor = window.location.pathname === '/' ? null : pageAnchor();
+  const route = parseHash(window.location.hash, anchor);
+  tidyAddress(route, anchor);
+  return route;
+}
+
+/**
  * Rota atual. Na página estática de um lugar ou de uma distribuidora, a primeira carga sem `#`
  * abre essa página; ao navegar para outra página ou para o início, o caminho volta para `/`
  * (o endereço não fica `/cidade/fortaleza` mostrando outra cidade). Voltar no navegador até o
@@ -33,13 +52,10 @@ export function useHashRoute(): HashRouteState {
     navigationId: 0,
   }));
   useEffect(() => {
+    readRoute(); // Só arruma o endereço do link aberto; a rota dele já está no estado.
     let path = window.location.pathname;
     const sync = () => {
-      const anchor = window.location.pathname === '/' ? null : pageAnchor();
-      const route = parseHash(window.location.hash, anchor);
-      if (window.location.pathname !== '/' && !isSamePage(route, anchor)) {
-        window.history.replaceState(null, '', `/${window.location.hash}`);
-      }
+      const route = readRoute();
       path = window.location.pathname;
       setState((previous) => ({
         route,

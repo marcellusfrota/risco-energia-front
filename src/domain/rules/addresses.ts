@@ -119,6 +119,13 @@ export function isSamePage(route: Route, anchor: PageAnchor | null): boolean {
   return route.kind === anchor.kind;
 }
 
+/** A rota é a própria página da âncora, sem tela nem cidade escolhida? Aí o caminho já diz tudo, e o `#` sobra. */
+export function isAnchorPage(route: Route, anchor: PageAnchor | null): boolean {
+  if (!isSamePage(route, anchor)) return false;
+  if ('screen' in route) return route.screen === null;
+  return route.kind !== 'duration' || route.code === null;
+}
+
 /** Endereço da página estática de uma cidade (`/cidade/juazeiro-do-norte`). */
 export function placePath(name: string): string {
   return `/cidade/${slugify(name)}`;
