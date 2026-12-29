@@ -63,7 +63,7 @@ function byKey(a, b) {
 // pastas são as dos lugares (cidade, estado), as das distribuidoras (distribuidora, distribuidoras) e a
 // de quem está sem luz, que também tem a própria página: dist/sem-luz/index.html sobe como sem-luz.
 // As páginas de um endereço só (tempo de volta, calculadora solar, taxação do sol, distribuidoras, direitos, mcp, empresas, prefeituras, sobre e privacidade) sobem do mesmo jeito.
-const STATIC_PAGE = /^((?:cidade|estado|distribuidora|distribuidoras|sem-luz)\/[^/]+|sem-luz|distribuidoras|quanto-tempo-sem-luz|calculadora-solar|taxacao-do-sol|direitos|mcp|empresas|prefeituras|sobre|privacidade)\/index\.html$/;
+const STATIC_PAGE = /^((?:cidade|estado|distribuidora|distribuidoras|sem-luz)\/[^/]+|sem-luz|distribuidoras|tempo-sem-luz|calculadora-solar|taxacao-do-sol|direitos|mcp|empresas|prefeituras|sobre|privacidade)\/index\.html$/;
 
 /**
  * Recebe os caminhos dos arquivos de dist/, já com "/", e devolve os envios ({ file, key, ... }):

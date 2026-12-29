@@ -4,13 +4,15 @@ import { placeLabel, resolvePlace, stateOfMunicipality, statePhrases } from './s
 
 describe('frases do estado', () => {
   it('Ceará sem "estado"; São Paulo e Rio de Janeiro com "estado", para não confundir com a capital', () => {
-    expect(statePhrases({ code: 'ce', name: 'Ceará' })).toEqual({ label: 'Ceará', in: 'no Ceará', of: 'do Ceará' });
+    expect(statePhrases({ code: 'ce', name: 'Ceará' })).toEqual({ label: 'Ceará', in: 'no Ceará', of: 'do Ceará', nameOf: 'do Ceará' });
     expect(statePhrases({ code: 'sp', name: 'São Paulo' })).toEqual({
       label: 'Estado de São Paulo',
       in: 'no estado de São Paulo',
       of: 'do estado de São Paulo',
+      nameOf: 'de São Paulo',
     });
     expect(statePhrases({ code: 'rj', name: 'Rio de Janeiro' }).in).toBe('no estado do Rio de Janeiro');
+    expect(statePhrases({ code: 'rj', name: 'Rio de Janeiro' }).nameOf).toBe('do Rio de Janeiro');
   });
 
   it('Espírito Santo e Distrito Federal levam o artigo, sem "estado"', () => {
@@ -18,16 +20,20 @@ describe('frases do estado', () => {
       label: 'Espírito Santo',
       in: 'no Espírito Santo',
       of: 'do Espírito Santo',
+      nameOf: 'do Espírito Santo',
     });
     expect(statePhrases({ code: 'df', name: 'Distrito Federal' })).toEqual({
       label: 'Distrito Federal',
       in: 'no Distrito Federal',
       of: 'do Distrito Federal',
+      nameOf: 'do Distrito Federal',
     });
   });
 
   it('estado fora da tabela usa "em" e "de" com o nome', () => {
-    expect(statePhrases({ code: 'pe', name: 'Pernambuco' })).toEqual({ label: 'Pernambuco', in: 'em Pernambuco', of: 'de Pernambuco' });
+    expect(statePhrases({ code: 'pe', name: 'Pernambuco' })).toEqual({
+      label: 'Pernambuco', in: 'em Pernambuco', of: 'de Pernambuco', nameOf: 'de Pernambuco',
+    });
   });
 
   it('rótulo do lugar: o do estado pela tabela; o do município é o nome', () => {

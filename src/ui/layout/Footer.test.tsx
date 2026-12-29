@@ -20,7 +20,7 @@ describe('rodapé', () => {
     await screen.findByText('Anuncie');
     expect(column('Falta de luz')).toEqual([
       ['Estou sem luz', '#sem-luz'],
-      ['Tempo sem luz', '#quanto-tempo-sem-luz'],
+      ['Tempo sem luz', '#tempo-sem-luz'],
       ['Seus direitos', '#direitos'],
     ]);
     expect(column('Energia solar')).toEqual([
@@ -70,7 +70,7 @@ describe('rodapé', () => {
     const credit = await screen.findByRole('link', { name: /Alpha Pixel Studio/ });
     expect(credit).toHaveAttribute('href', 'https://alphapixelstudio.com.br');
     expect(credit.closest('p')).toHaveTextContent('Desenvolvido por Alpha Pixel Studio');
-    expect(screen.getByText('Dados públicos da ANEEL')).toBeInTheDocument();
+    expect(screen.getByText('Dados públicos da ANEEL, do Inmetro e da NASA')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^Anuncie/ })).not.toBeInTheDocument();
   });
 });

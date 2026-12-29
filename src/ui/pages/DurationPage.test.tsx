@@ -34,7 +34,7 @@ afterEach(() => {
 
 describe('Quanto tempo a luz demora: escolha da cidade', () => {
   it('explica a página, traz a busca e avisa quem está sem luz', async () => {
-    open('#quanto-tempo-sem-luz');
+    open('#tempo-sem-luz');
     expect(screen.getByRole('heading', { level: 1, name: TITLE })).toBeInTheDocument();
     expect(document.title).toBe(`${TITLE} · Luzômetro`);
     expect(await screen.findByRole('combobox', { name: CITY })).toBeInTheDocument();
@@ -45,13 +45,13 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
 
   it('escolher a cidade abre o resultado, com o foco no título', async () => {
     const user = userEvent.setup();
-    open('#quanto-tempo-sem-luz');
+    open('#tempo-sem-luz');
     await user.type(await screen.findByRole('combobox', { name: CITY }), 'fortaleza');
     await user.click(screen.getByRole('button', { name: 'Ver' }));
     const title = await findTitle(resultTitle('Fortaleza'));
     expect(window.location.hash).toBe('#cidade=2304400');
     // Fora do rodapé, que leva a esta página em todo lugar.
-    const others = screen.getAllByRole('link').filter((link) => link.closest('footer') === null && link.getAttribute('href') === '#quanto-tempo-sem-luz');
+    const others = screen.getAllByRole('link').filter((link) => link.closest('footer') === null && link.getAttribute('href') === '#tempo-sem-luz');
     expect(others.map((link) => link.textContent)).toEqual(['Fortaleza: trocar cidade']);
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Quer ter luz quando ela falta? Calcule painéis e baterias' }))
       .toHaveAttribute('href', '#calculadora-solar');
@@ -59,13 +59,13 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
   });
 
   it('na página estática, o endereço sem # abre a escolha', () => {
-    document.documentElement.dataset.pagina = 'quanto-tempo-sem-luz';
+    document.documentElement.dataset.pagina = 'tempo-sem-luz';
     open('');
     expect(screen.getByRole('heading', { level: 1, name: TITLE })).toBeInTheDocument();
   });
 
   it('API fora do ar: aviso e botão de tentar de novo', async () => {
-    open('#quanto-tempo-sem-luz', fakeGateway({ listStates: () => Promise.reject(new DataUnavailableError('x')) }));
+    open('#tempo-sem-luz', fakeGateway({ listStates: () => Promise.reject(new DataUnavailableError('x')) }));
     expect(await screen.findByText('A busca por cidade não está disponível agora.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
@@ -104,7 +104,7 @@ describe('Quanto tempo a luz demora: resultado', () => {
     expect(notice.getByText('Esta página conta o passado e não diz quando a sua luz volta.')).toBeInTheDocument();
     expect(notice.getByRole('link', { name: 'Veja como avisar a Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
     expect(screen.getByRole('link', { name: 'Ver a ficha de Fortaleza' })).toHaveAttribute('href', '#m=2304400');
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Fortaleza: trocar cidade' })).toHaveAttribute('href', '#quanto-tempo-sem-luz');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Fortaleza: trocar cidade' })).toHaveAttribute('href', '#tempo-sem-luz');
   });
 
   it('São Paulo, a cidade, não se confunde com o estado; o período diz o mês que ficou de fora', async () => {
@@ -168,7 +168,7 @@ describe('Quanto tempo a luz demora: resultado', () => {
 describe('Quanto tempo a luz demora: como se chega', () => {
   it('pela tela inicial', async () => {
     open('');
-    expect(await screen.findByRole('link', { name: 'Quanto tempo sem luz?' })).toHaveAttribute('href', '#quanto-tempo-sem-luz');
+    expect(await screen.findByRole('link', { name: 'Quanto tempo sem luz?' })).toHaveAttribute('href', '#tempo-sem-luz');
   });
 
   it('pela tela de horas da cidade, já com ela escolhida', async () => {
@@ -178,6 +178,6 @@ describe('Quanto tempo a luz demora: como se chega', () => {
 
   it('pelas páginas de falta de luz', () => {
     open('#sem-luz=enel-ce');
-    expect(screen.getByRole('link', { name: 'Quanto tempo a luz costuma demorar para voltar?' })).toHaveAttribute('href', '#quanto-tempo-sem-luz');
+    expect(screen.getByRole('link', { name: 'Quanto tempo a luz costuma demorar para voltar?' })).toHaveAttribute('href', '#tempo-sem-luz');
   });
 });

@@ -33,7 +33,8 @@ export function AccordionItem({ question, children }: Props) {
         </button>
       </h3>
       <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!open} className="pb-6">
-        <div className="grid max-w-[48rem] gap-3">{children}</div>
+        {/* A resposta vai até a mesma borda da pergunta, sem o limite que o texto tem no resto da tela. */}
+        <div className="grid gap-3 [&_:is(p,ul,ol)]:max-w-none!">{children}</div>
       </div>
     </div>
   );

@@ -44,8 +44,8 @@ describe('tela inicial', () => {
     const tools = await screen.findByRole('region', { name: 'Conheça algumas de nossas ferramentas' });
     expect(within(tools).getAllByRole('listitem')).toHaveLength(3);
     expect(within(tools).getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
-    expect(within(tools).getByRole('link', { name: 'Quanto tempo sem luz?' })).toHaveAttribute('href', '#quanto-tempo-sem-luz');
-    const history = screen.getByRole('link', { name: 'Ver histórico do estado: Ceará' });
+    expect(within(tools).getByRole('link', { name: 'Quanto tempo sem luz?' })).toHaveAttribute('href', '#tempo-sem-luz');
+    const history = screen.getByRole('link', { name: 'Ver histórico do Ceará' });
     expect(tools).not.toContainElement(history);
     expect(history.compareDocumentPosition(tools)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
@@ -71,9 +71,9 @@ describe('tela inicial', () => {
     renderWithProviders(<HomePage {...props} />);
     const field = await stateField();
     const search = screen.getByLabelText(SEARCH);
-    const history = screen.getByRole('link', { name: 'Ver histórico do estado: Ceará' });
+    const history = screen.getByRole('link', { name: 'Ver histórico do Ceará' });
     expect(history).toHaveAttribute('href', '#m=ce');
-    expect(history).toHaveTextContent(/^Ver histórico do estado/);
+    expect(history).toHaveTextContent(/^Ver histórico do Ceará/);
     expect(field.compareDocumentPosition(search)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(search.compareDocumentPosition(history)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });

@@ -9,6 +9,8 @@ export interface StatePhrases {
   readonly in: string;
   /** "do Ceará", "do estado de São Paulo". */
   readonly of: string;
+  /** Só o nome, onde o texto já fala em estado: "do Ceará", "de São Paulo". */
+  readonly nameOf: string;
 }
 
 /**
@@ -16,15 +18,22 @@ export interface StatePhrases {
  * estaria errado, e "em São Paulo" confundiria o estado com a cidade.
  */
 const PHRASES: Readonly<Record<string, StatePhrases>> = {
-  ce: { label: 'Ceará', in: 'no Ceará', of: 'do Ceará' },
-  df: { label: 'Distrito Federal', in: 'no Distrito Federal', of: 'do Distrito Federal' },
-  es: { label: 'Espírito Santo', in: 'no Espírito Santo', of: 'do Espírito Santo' },
-  sp: { label: 'Estado de São Paulo', in: 'no estado de São Paulo', of: 'do estado de São Paulo' },
-  rj: { label: 'Estado do Rio de Janeiro', in: 'no estado do Rio de Janeiro', of: 'do estado do Rio de Janeiro' },
+  ce: { label: 'Ceará', in: 'no Ceará', of: 'do Ceará', nameOf: 'do Ceará' },
+  df: {
+    label: 'Distrito Federal', in: 'no Distrito Federal', of: 'do Distrito Federal', nameOf: 'do Distrito Federal',
+  },
+  es: { label: 'Espírito Santo', in: 'no Espírito Santo', of: 'do Espírito Santo', nameOf: 'do Espírito Santo' },
+  sp: {
+    label: 'Estado de São Paulo', in: 'no estado de São Paulo', of: 'do estado de São Paulo', nameOf: 'de São Paulo',
+  },
+  rj: {
+    label: 'Estado do Rio de Janeiro', in: 'no estado do Rio de Janeiro', of: 'do estado do Rio de Janeiro',
+    nameOf: 'do Rio de Janeiro',
+  },
 };
 
 export function statePhrases(state: StateRef): StatePhrases {
-  return PHRASES[state.code] ?? { label: state.name, in: `em ${state.name}`, of: `de ${state.name}` };
+  return PHRASES[state.code] ?? { label: state.name, in: `em ${state.name}`, of: `de ${state.name}`, nameOf: `de ${state.name}` };
 }
 
 /** Nome do lugar na barra, no progresso e no título da aba. */

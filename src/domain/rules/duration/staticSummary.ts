@@ -11,7 +11,7 @@ export interface StateDuration {
   readonly duration: OutageDuration;
 }
 
-/** Página estática do tempo de volta (`/quanto-tempo-sem-luz`): os números dos estados; os das cidades, na busca. */
+/** Página estática do tempo de volta (`/tempo-sem-luz`): os números dos estados; os das cidades, na busca. */
 export function durationSummary(states: readonly StateDuration[]): StaticSummary {
   return {
     title: `${DURATION_TITLE} · Luzômetro`,

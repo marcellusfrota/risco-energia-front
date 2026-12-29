@@ -34,7 +34,7 @@ describe('páginas estáticas: coleta na API', () => {
     const paths = (await collectSite(fakeGateway({ getMunicipality }))).pages.map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
-    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'quanto-tempo-sem-luz', 'empresas', 'prefeituras', 'sobre', 'distribuidoras', 'calculadora-solar', 'taxacao-do-sol']));
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'tempo-sem-luz', 'empresas', 'prefeituras', 'sobre', 'distribuidoras', 'calculadora-solar', 'taxacao-do-sol']));
   });
 
   it('a lista de todas as distribuidoras leva a cada uma, com a marca vazia', async () => {
@@ -117,9 +117,9 @@ describe('páginas estáticas: coleta na API', () => {
     const { pages } = await collectSite(dfGateway({
       getMunicipality: (code) => getMunicipality(code).then((m) => ({ ...m, duration: fortaleza.duration })),
     }));
-    const page = pages.find((p) => p.path === '/quanto-tempo-sem-luz');
+    const page = pages.find((p) => p.path === '/tempo-sem-luz');
     expect(page).toMatchObject({
-      kind: 'help', attribute: 'data-pagina', code: 'quanto-tempo-sem-luz', name: 'Quanto tempo a luz demora para voltar?',
+      kind: 'help', attribute: 'data-pagina', code: 'tempo-sem-luz', name: 'Quanto tempo a luz demora para voltar?',
     });
     const text = page.summary.paragraphs.join(' ');
     expect(text).toContain('No Ceará, em pelo menos 8 de cada 10 vezes a luz voltou em até 4 horas. De outubro de 2025 a setembro de 2026.');

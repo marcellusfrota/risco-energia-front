@@ -1,5 +1,6 @@
 import type { StateSummary } from '../../domain/models/states.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
+import { statePhrases } from '../../domain/rules/states.ts';
 import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 
 interface Props {
@@ -11,9 +12,8 @@ interface Props {
 }
 
 /**
- * Botão para a página do estado escolhido. O texto visível é o mesmo para qualquer estado; o nome do
- * estado vai só para o leitor de tela, para o link não ficar ambíguo. No Distrito Federal, que os dados
- * tratam como uma cidade só, o botão leva a ela e diz a sigla.
+ * Botão para a página do estado escolhido, com o nome dele: "Ver histórico do Ceará", "Ver histórico de São Paulo". No
+ * Distrito Federal, que os dados tratam como uma cidade só, o botão leva a ela.
  */
 export function StateHistoryLink({ state, soleCity, noteId }: Props) {
   return (
@@ -22,13 +22,7 @@ export function StateHistoryLink({ state, soleCity, noteId }: Props) {
       aria-describedby={soleCity === null ? undefined : noteId}
       className={OUTLINE_BUTTON}
     >
-      {soleCity === null ? (
-        <>
-          Ver histórico do estado<span className="sr-only">: {state.name}</span>
-        </>
-      ) : (
-        `Ver histórico do ${state.abbreviation}`
-      )}
+      {`Ver histórico ${statePhrases(state).nameOf}`}
       <span aria-hidden="true">→</span>
     </a>
   );

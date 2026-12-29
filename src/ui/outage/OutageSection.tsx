@@ -44,7 +44,8 @@ export function OutageSection({
           aria-labelledby="titulo-sem-luz"
           className="grid min-h-svh items-start bg-bg-position px-page pt-[calc(var(--bar-height)+2rem)] pb-12"
         >
-          <div className="mx-auto grid w-full max-w-[46rem] gap-6">
+          {/* A coluna já é estreita: o texto dentro dela vai até a borda, sem outro limite. */}
+          <div className="mx-auto grid w-full max-w-[46rem] gap-6 [&_:is(p,ul,ol)]:max-w-none">
             <p className="flex items-center gap-[0.6rem] text-rot font-bold">
               <Icon name={icon} />
               <span>{eyebrow}</span>
@@ -53,7 +54,7 @@ export function OutageSection({
               id="titulo-sem-luz"
               ref={titleRef}
               tabIndex={-1}
-              className="font-title text-tit font-semibold tracking-[-0.01em] text-balance wrap-anywhere"
+              className="font-title text-tit font-semibold tracking-[-0.01em] text-pretty wrap-anywhere"
             >
               {title}
             </h1>

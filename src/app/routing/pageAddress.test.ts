@@ -5,7 +5,7 @@ import { useHashRoute } from './useHashRoute.ts';
 
 describe('endereço da página estática sem # repetido', () => {
   it.each([
-    [{ pagina: 'quanto-tempo-sem-luz' }, '/quanto-tempo-sem-luz', '#cidade=2304400', '#quanto-tempo-sem-luz'],
+    [{ pagina: 'tempo-sem-luz' }, '/tempo-sem-luz', '#cidade=2304400', '#tempo-sem-luz'],
     [{ pagina: 'direitos' }, '/direitos', '', '#direitos'],
     [{ lugar: '2304400' }, '/cidade/fortaleza', '#tela=meses', '#m=2304400'],
   ])('%j: o # que só repete a página estática sai do endereço', (marks, path, before, repeated) => {
@@ -27,12 +27,12 @@ describe('endereço da página estática sem # repetido', () => {
   });
 
   it('link aberto com o # repetido também fica limpo; a tela e a cidade continuam no endereço', () => {
-    document.documentElement.dataset.pagina = 'quanto-tempo-sem-luz';
+    document.documentElement.dataset.pagina = 'tempo-sem-luz';
     try {
-      window.history.replaceState(null, '', '/quanto-tempo-sem-luz#quanto-tempo-sem-luz');
+      window.history.replaceState(null, '', '/tempo-sem-luz#tempo-sem-luz');
       renderHook(() => useHashRoute()).unmount();
-      expect(window.location.href).toBe(`${window.location.origin}/quanto-tempo-sem-luz`);
-      window.history.replaceState(null, '', '/quanto-tempo-sem-luz#cidade=2304400');
+      expect(window.location.href).toBe(`${window.location.origin}/tempo-sem-luz`);
+      window.history.replaceState(null, '', '/tempo-sem-luz#cidade=2304400');
       renderHook(() => useHashRoute()).unmount();
       expect(window.location.hash).toBe('#cidade=2304400');
     } finally {

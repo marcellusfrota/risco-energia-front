@@ -72,7 +72,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#calculadora-solar`, `#taxacao-do-sol`, `#mcp`, `#empresas`, `#prefeituras`, `#sobre`, `#privacidade`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#calculadora-solar`, `#taxacao-do-sol`, `#mcp`, `#empresas`, `#prefeituras`, `#sobre`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

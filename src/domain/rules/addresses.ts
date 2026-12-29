@@ -7,7 +7,7 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * Assim os links já compartilhados continuam valendo, em qualquer hospedagem estática.
  * As distribuidoras: `#d=<slug>&tela=<id>`, todas em `#distribuidoras` e as de um estado em `#distribuidoras=<sigla>`.
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
- * Quanto tempo a luz demora para voltar: `#quanto-tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
+ * Quanto tempo a luz demora para voltar: `#tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
  * Páginas fixas: `#direitos` (regras da ANEEL), `#calculadora-solar`, `#taxacao-do-sol`, `#mcp` (conector para assistentes), `#empresas`,
  * `#prefeituras`, `#sobre` (o projeto) e `#privacidade`.
  */
@@ -39,7 +39,7 @@ export interface FixedPage {
 
 export const SEARCH_HASH = '#busca';
 export const RIGHTS_HASH = '#direitos';
-export const DURATION_HASH = '#quanto-tempo-sem-luz';
+export const DURATION_HASH = '#tempo-sem-luz';
 export const SOLAR_HASH = '#calculadora-solar';
 export const SUN_TAX_HASH = '#taxacao-do-sol';
 export const ASSISTANT_HASH = '#mcp';

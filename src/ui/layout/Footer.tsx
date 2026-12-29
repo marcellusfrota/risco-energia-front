@@ -52,7 +52,7 @@ export function Footer() {
           </nav>
         </div>
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-line-ink pt-5 text-paper-dim">
-          <p>Dados públicos da ANEEL</p>
+          <p>Dados públicos da ANEEL, do Inmetro e da NASA</p>
           <p>
             Desenvolvido por{' '}
             <a href={STUDIO_URL} target="_blank" rel="noopener" className={ON_INK}>

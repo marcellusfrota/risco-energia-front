@@ -16,10 +16,12 @@ describe('Sobre o projeto', () => {
     for (const state of guidesByState()) expect(text).toContain(state.name);
   });
 
-  it('leva às páginas para empresas e para prefeituras, também na página estática', () => {
+  it('leva à calculadora, ao artigo e às páginas para empresas e para prefeituras, também na página estática', () => {
     const found = PROJECT_SECTIONS.find((s) => s.title === 'O que você encontra aqui');
-    expect(found?.links?.map((l) => l.href)).toEqual(['#empresas', '#prefeituras']);
+    expect(found?.links?.map((l) => l.href)).toEqual(['#calculadora-solar', '#taxacao-do-sol', '#empresas', '#prefeituras']);
     expect(projectSummary().links).toEqual([
+      { href: '/calculadora-solar', text: 'Calculadora de energia solar' },
+      { href: '/taxacao-do-sol', text: 'Taxação do sol' },
       { href: '/empresas', text: 'Para empresas' },
       { href: '/prefeituras', text: 'Para prefeituras' },
     ]);
@@ -30,11 +32,13 @@ describe('Sobre o projeto', () => {
     expect(text).toMatch(/cerca de dois meses de atraso/);
   });
 
-  it('cita as fontes de clima, além da ANEEL', () => {
+  it('cita as fontes de clima e as da calculadora, além da ANEEL', () => {
     const sources = PROJECT_SECTIONS.find((s) => s.title === 'De onde vêm os números')?.text.join(' ');
     expect(sources).toMatch(/ANEEL/);
     expect(sources).toMatch(/FUNCEME/);
     expect(sources).toMatch(/NOAA/);
+    expect(sources).toMatch(/calculadora de energia solar[^.]*Inmetro/);
+    expect(sources).toMatch(/NASA/);
   });
 
   // A licença deixa ler e usar, mas não vender: não é "código aberto" no sentido comum do termo.

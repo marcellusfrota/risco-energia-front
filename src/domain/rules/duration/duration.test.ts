@@ -99,8 +99,8 @@ describe('frases da duração', () => {
 
 describe('endereços da duração', () => {
   it('a escolha e a cidade', () => {
-    expect(durationHash()).toBe('#quanto-tempo-sem-luz');
+    expect(durationHash()).toBe('#tempo-sem-luz');
     expect(durationHash('2304400')).toBe('#cidade=2304400');
-    expect(durationPath()).toBe('/quanto-tempo-sem-luz');
+    expect(durationPath()).toBe('/tempo-sem-luz');
   });
 });
