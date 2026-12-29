@@ -20,37 +20,31 @@ function suggestions() {
 }
 
 describe('tela inicial', () => {
-  it('mostra o seletor, a busca e o aviso, sem os números do estado', async () => {
+  it('mostra o seletor e a busca, sem os números do estado nem o quadro de avisos', async () => {
     const gateway = fakeGateway();
     renderWithProviders(<HomePage {...props} />, gateway);
     expect(await screen.findByRole('heading', { level: 1, name: 'Como é a energia na sua cidade?' })).toBeInTheDocument();
     expect(screen.queryByText('14,0')).not.toBeInTheDocument();
     expect(screen.queryByText(/cobre/)).not.toBeInTheDocument();
-    expect(screen.getByRole('complementary', { name: 'Sobre estes números' })).toHaveTextContent(
-      'Os números e as fotos dos produtos vêm do servidor do próprio Luzômetro.',
-    );
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Estimativas, não comunicação oficial|Privacidade:/)).not.toBeInTheDocument();
     expect(document.title).toBe('Luzômetro · a energia da sua cidade, mês a mês');
     expect(gateway.getState).not.toHaveBeenCalled();
   });
 
-  it('quem está sem luz tem o botão e o link do aviso', async () => {
+  it('quem está sem luz tem o botão', async () => {
     renderWithProviders(<HomePage {...props} />);
     expect(await screen.findByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
-    const notice = screen.getByRole('complementary', { name: 'Sobre estes números' });
-    expect(within(notice).getByRole('link', { name: 'veja como avisar a sua distribuidora' })).toHaveAttribute('href', '#sem-luz');
-    expect(notice).toHaveTextContent('Estimativas, não comunicação oficial. Feitas com dados públicos da ANEEL.');
-    expect(notice).not.toHaveTextContent(/independente/);
   });
 
-  it('a novidade do Claude vem logo depois dos botões e antes do aviso de estimativas', async () => {
+  it('a novidade do Claude vem depois dos botões e fecha a página', async () => {
     renderWithProviders(<HomePage {...props} />);
     const news = await screen.findByRole('link', { name: /^Novidade Pergunte ao Claude sobre a energia da sua cidade/ });
     expect(news).toHaveAttribute('href', '#mcp');
     expect(news).toHaveTextContent('Tire dúvidas sobre falta de luz, contatos da distribuidora e direitos.');
     const button = screen.getByRole('link', { name: 'Estou sem luz' });
-    const notice = screen.getByRole('complementary', { name: 'Sobre estes números' });
     expect(button.compareDocumentPosition(news) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(news.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(news.nextElementSibling).toBeNull();
   });
 
   it('ordem: seletor, busca e o botão do histórico do estado escolhido', async () => {

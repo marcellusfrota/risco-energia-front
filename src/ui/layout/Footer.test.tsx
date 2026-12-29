@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DataUnavailableError } from '../../application/errors.ts';
+import { API_CODE_URL } from '../../domain/rules/project/links.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { Footer } from './Footer.tsx';
@@ -35,15 +36,20 @@ describe('rodapé', () => {
     expect(screen.getByRole('navigation', { name: 'Rodapé' })).toBeInTheDocument();
   });
 
-  it('a marca leva ao início e o Instagram abre em outra aba', () => {
+  it('a marca leva ao início; o Instagram e o GitHub da API abrem em outra aba', () => {
     renderWithProviders(<Footer />);
     const footer = within(screen.getByRole('contentinfo'));
     expect(footer.getByRole('link', { name: 'Luzômetro' })).toHaveAttribute('href', '#inicio');
     expect(footer.getByText('A energia da sua cidade, mês a mês')).toBeInTheDocument();
     const instagram = footer.getByRole('link', { name: /^Instagram\s*do Luzômetro \(abre em nova aba\)$/ });
     expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/projetoluzometro/');
-    expect(instagram).toHaveAttribute('target', '_blank');
-    expect(instagram).toHaveAttribute('rel', 'noopener');
+    const github = footer.getByRole('link', { name: /^GitHub\s*com o código da API \(abre em nova aba\)$/ });
+    expect(github).toHaveAttribute('href', API_CODE_URL);
+    for (const link of [instagram, github]) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener');
+    }
+    expect(instagram.compareDocumentPosition(github)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('o anúncio abre o formulário em outra aba, e o link avisa', async () => {

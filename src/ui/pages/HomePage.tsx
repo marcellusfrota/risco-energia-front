@@ -1,7 +1,5 @@
-import { useShowcase } from '../../application/queries/queries.ts';
 import { HOME_TITLE, useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
-import { optionalShowcase } from './combineQueries.ts';
 import { ErrorState } from './ErrorState.tsx';
 import { HomeContent } from './HomeContent.tsx';
 import { LoadingState } from './LoadingState.tsx';
@@ -21,7 +19,6 @@ export interface HomePageProps {
 export function HomePage(props: HomePageProps) {
   useDocumentTitle(HOME_TITLE);
   const loaded = useSearchCities();
-  const showcase = optionalShowcase(useShowcase());
 
   if (loaded.status === 'error') {
     return (
@@ -30,7 +27,7 @@ export function HomePage(props: HomePageProps) {
       </Main>
     );
   }
-  if (loaded.status === 'loading' || !showcase) {
+  if (loaded.status === 'loading') {
     return (
       <Main>
         <LoadingState />
@@ -39,7 +36,7 @@ export function HomePage(props: HomePageProps) {
   }
   return (
     <Main>
-      <HomeContent {...props} {...loaded.data} showcase={showcase} />
+      <HomeContent {...props} {...loaded.data} />
     </Main>
   );
 }

@@ -38,12 +38,12 @@ beforeEach(async () => {
 afterEach(() => { window.history.replaceState(null, '', '/'); });
 
 describe('convite para instalar', () => {
-  it('fica na tela inicial, depois da faixa do Claude e antes do aviso de estimativas, que fecha a página', async () => {
+  it('fica na tela inicial, depois da faixa do Claude, e fecha a página', async () => {
     open('', fakeInstaller('offer').installer);
     await homeReady();
     const band = screen.getByRole('button', { name: INVITE });
     expect(band.previousElementSibling).toBe(screen.getByRole('link', { name: /^Novidade Pergunte ao Claude/ }));
-    expect(band.nextElementSibling).toBe(screen.getByRole('complementary', { name: 'Sobre estes números' }));
+    expect(band.nextElementSibling).toBeNull();
   });
 
   it('o toque abre a confirmação do navegador e o convite some', async () => {
@@ -75,7 +75,7 @@ describe('convite para instalar', () => {
     await homeReady();
     const band = screen.getByRole('complementary', { name: 'Tenha o Luzômetro no seu aparelho' });
     expect(band.previousElementSibling).toBe(screen.getByRole('link', { name: /^Novidade Pergunte ao Claude/ }));
-    expect(band.nextElementSibling).toBe(screen.getByRole('complementary', { name: 'Sobre estes números' }));
+    expect(band.nextElementSibling).toBeNull();
     expect(band).toHaveTextContent('Os contatos da distribuidora abrem mesmo sem internet.');
     expect(band).toHaveTextContent('No menu do navegador, toque em Compartilhar e depois em “Adicionar à Tela de Início”.');
     expect(within(band).queryByRole('button')).not.toBeInTheDocument();

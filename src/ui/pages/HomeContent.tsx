@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Showcase } from '../../domain/models/showcase.ts';
 import { chosenState, statesByName } from '../../domain/models/stateChoice.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
-import { privacyText } from '../../domain/rules/privacy/notice.ts';
 import { soleCityNote } from '../../domain/rules/soleCity.ts';
 import { Icon } from '../components/Icon.tsx';
 import { DurationButton } from '../duration/DurationButton.tsx';
 import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
-import { HomeNotice } from '../home/HomeNotice.tsx';
 import { InstallInvite } from '../home/InstallInvite.tsx';
 import { OutageButton } from '../home/OutageButton.tsx';
 import { StateHistoryLink } from '../home/StateHistoryLink.tsx';
@@ -17,9 +14,7 @@ import { StateSelect } from '../home/StateSelect.tsx';
 import type { HomePageProps } from './HomePage.tsx';
 import type { SearchData } from './useSearchCities.ts';
 
-interface Props extends HomePageProps, SearchData {
-  readonly showcase: Showcase;
-}
+type Props = HomePageProps & SearchData;
 
 const SOLE_CITY_NOTE_ID = 'nota-cidade-unica';
 
@@ -42,7 +37,6 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
     else if (moveFocus) titleRef.current?.focus();
   }, [navigationId, focusSearch, errorMessage, moveFocus]);
 
-  const privacy = privacyText(data.showcase.products.length > 0, data.showcase.advertiserFormUrl !== null);
   return (
     <section
       id="tela-inicio"
@@ -88,7 +82,6 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         </div>
         <AssistantNews />
         <InstallInvite />
-        <HomeNotice privacy={privacy} />
       </div>
     </section>
   );
