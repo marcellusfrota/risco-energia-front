@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SOLID_BUTTON, TEXT_BUTTON } from './styles.ts';
 
-/** Volta à casa comum. Pergunta antes, porque a lista da pessoa se perde. */
+/** Volta à lista do começo. Pergunta antes, porque a lista da pessoa se perde. */
 export function RestartButton({ onRestart }: { onRestart: () => void }) {
   const [asking, setAsking] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -24,7 +24,7 @@ export function RestartButton({ onRestart }: { onRestart: () => void }) {
   }
   return (
     <div role="group" aria-labelledby="pergunta-recomecar" className="grid gap-2 rounded-card border-l-4 border-sun bg-paper px-4 py-3">
-      <p id="pergunta-recomecar" className="text-rot">Apagar as suas mudanças e voltar à casa comum?</p>
+      <p id="pergunta-recomecar" className="text-rot">Apagar as suas mudanças e voltar aos três aparelhos do começo?</p>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <button type="button" onClick={onRestart} className={SOLID_BUTTON}>Sim, recomeçar</button>
         <button ref={cancelRef} type="button" onClick={() => { setAsking(false); }} className={TEXT_BUTTON}>Cancelar</button>

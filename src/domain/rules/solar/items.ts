@@ -10,10 +10,12 @@ export interface Item {
   readonly model: string | null;
   readonly quantity: number;
   readonly usage: ApplianceUsage;
-  /** Horas ou minutos por dia, ou lavagens por semana; 24 no que fica sempre ligado. */
+  /** Horas ou minutos por dia, ou lavagens por semana. */
   readonly use: number;
+  /** Ligado as 24 horas; as horas de `use` ficam guardadas para quando a pessoa desligar isto. */
+  readonly allDay: boolean;
   readonly watts: number;
-  /** Consumo de um mês (sempre ligado) ou de uma lavagem, em kWh. */
+  /** Consumo de um mês ligado o dia todo ou de uma lavagem, em kWh. */
   readonly energyKwh: number | null;
   /** Fica ligado quando falta luz? */
   readonly inOutage: boolean;
@@ -25,6 +27,14 @@ export interface Item {
 /** O que a maioria quer ligado quando falta luz; já entra marcado. */
 const ESSENTIAL = /^(geladeira|frigobar|freezer|tv-\d|lampada|roteador|modem|internet|ventilador|notebook)/;
 
+const HOURS_IN_DAY = 24;
+
+/** Conta-se em horas: dá para ficar ligado o dia todo. */
+export const isInHours = (usage: ApplianceUsage) => usage === 'always' || usage === 'hours';
+
+/** A pessoa escolhe entre o dia todo e algumas horas? Não no consumo do mês que ela mesma informou: ele já é o total. */
+export const hasAllDayChoice = ({ typeId, usage, energyKwh }: Item) => isInHours(usage) && (typeId !== null || energyKwh === null);
+
 export function itemOf(type: ApplianceType, id: string, quantity = 1): Item {
   return {
     id,
@@ -33,7 +43,8 @@ export function itemOf(type: ApplianceType, id: string, quantity = 1): Item {
     model: null,
     quantity,
     usage: type.usage,
-    use: type.defaultUse ?? 24,
+    use: type.defaultUse ?? HOURS_IN_DAY,
+    allDay: isInHours(type.usage) && (type.defaultUse ?? HOURS_IN_DAY) === HOURS_IN_DAY,
     watts: type.watts,
     energyKwh: type.energyKwh,
     inOutage: ESSENTIAL.test(type.id),
@@ -72,7 +83,8 @@ export function freeItem(id: string, { name, watts, hours, monthlyKwh, motor }: 
     model: null,
     quantity: 1,
     usage: measured ? 'always' : 'hours',
-    use: measured ? 24 : (hours ?? 0),
+    use: measured ? HOURS_IN_DAY : (hours ?? 0),
+    allDay: measured || hours === HOURS_IN_DAY,
     watts,
     energyKwh: monthlyKwh,
     inOutage: false,

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes, enelCeTariff, fortalezaSun } from '../../../test/fixtures-solar.ts';
+import { commonHouse, enelCeTariff, fortalezaSun } from '../../../test/fixtures-solar.ts';
 import { billNote, summaryParts, systemFacts } from './facts.ts';
-import { commonHouse } from './house.ts';
 import type { Item } from './items.ts';
 import { solarResult, type SolarInput } from './result.ts';
 import { DEFAULT_SETTINGS, type Settings } from './settings.ts';
 
-const items = commonHouse(applianceTypes);
+const items = commonHouse;
 const input = (change: Partial<SolarInput> = {}): SolarInput => ({
   items, sun: fortalezaSun, price: enelCeTariff.full, tariff: enelCeTariff, outageHours: 4, settings: DEFAULT_SETTINGS, year: 2027, ...change,
 });

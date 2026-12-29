@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { CITY_LEAD, CITY_SEARCH, CITY_TITLE } from '../../domain/rules/solar/texts.ts';
-import { Note } from '../components/text.tsx';
+import { CITY_SEARCH } from '../../domain/rules/solar/texts.ts';
+import { Icon } from '../components/Icon.tsx';
 import { CityLookup } from '../pages/CityLookup.tsx';
 import { useSearchCities } from '../pages/useSearchCities.ts';
 import { DistributorSelect } from './DistributorSelect.tsx';
-import { CARD, HEADING, TEXT_BUTTON } from './styles.ts';
+import { OUTLINE_BUTTON } from './styles.ts';
 import type { SolarCityLoad } from './useSolarCity.ts';
 
 interface Props {
@@ -29,15 +29,12 @@ export function CityStep({ load, onCity, onDistributor }: Props) {
   }, [chosen]);
 
   return (
-    <section aria-labelledby="titulo-cidade" className={CARD}>
-      <div className="grid gap-1">
-        <h2 id="titulo-cidade" className={HEADING}>{CITY_TITLE}</h2>
-        <Note>{CITY_LEAD}</Note>
-      </div>
+    <>
       {chosen ? (
-        <div className="flex flex-wrap items-center gap-x-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p className="font-title text-[1.5rem] font-semibold">{load.status === 'ready' ? load.data.label : 'Cidade escolhida'}</p>
-          <button ref={changeRef} type="button" onClick={() => { setChanging(true); }} className={TEXT_BUTTON}>
+          <button ref={changeRef} type="button" onClick={() => { setChanging(true); }} className={OUTLINE_BUTTON}>
+            <Icon name="trocar" className="size-5" />
             Trocar cidade
           </button>
         </div>
@@ -56,6 +53,6 @@ export function CityStep({ load, onCity, onDistributor }: Props) {
       {chosen && load.status === 'ready' && load.data.choices.length > 1 && (
         <DistributorSelect choices={load.data.choices} value={load.data.distributor?.code ?? null} onChange={onDistributor} />
       )}
-    </section>
+    </>
   );
 }

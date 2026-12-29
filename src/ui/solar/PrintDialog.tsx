@@ -16,7 +16,13 @@ interface Props {
 export function PrintDialog({ sheet, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  useEffect(() => { dialogRef.current?.showModal(); }, []);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog === null) return;
+    dialog.showModal();
+    // Ao dar o foco ao botão do pé, o navegador rola a folha e esconde a marca: volta ao começo.
+    dialog.scrollTop = 0;
+  }, []);
 
   return (
     <>

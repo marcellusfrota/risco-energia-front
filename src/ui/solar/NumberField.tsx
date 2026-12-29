@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import type { Range } from '../../domain/rules/solar/limits.ts';
 import { ERROR, FIELD } from './styles.ts';
 import { useNumberText } from './useNumberText.ts';
@@ -9,10 +9,14 @@ interface Common {
   /** Casas decimais mostradas; zero também troca o teclado do celular. */
   readonly digits?: number;
   readonly help?: string;
-  /** Rótulo em cima do campo, depois dele ("horas por dia") ou só para o leitor de tela. */
-  readonly labelPlacement?: 'above' | 'after' | 'hidden';
+  /** Ao lado de outro campo, na grade da linha: rótulo, campo e erro alinhados com os do vizinho. */
+  readonly sideBySide?: boolean;
+  /** Botões colados no campo. */
+  readonly before?: ReactNode;
+  readonly after?: ReactNode;
   /** Largura do campo. */
   readonly className?: string;
+  readonly disabled?: boolean;
 }
 
 interface RequiredProps extends Common {
@@ -27,11 +31,9 @@ interface OptionalProps extends Common {
   readonly onChange: (value: number | null) => void;
 }
 
-const LABEL = { above: 'text-rot font-bold', after: 'text-rot', hidden: 'sr-only' } as const;
-
 /** Campo de número da calculadora, com o rótulo, a ajuda e o erro ligados a ele. */
 export function NumberField(props: RequiredProps | OptionalProps) {
-  const { label, value, range, digits = 2, help, labelPlacement = 'above', className = 'w-32' } = props;
+  const { label, value, range, digits = 2, help, sideBySide = false, before, after, className = 'w-32', disabled = false } = props;
   const id = useId();
   const { shown, error, type, commit } = useNumberText({
     value,
@@ -45,17 +47,17 @@ export function NumberField(props: RequiredProps | OptionalProps) {
   });
   const describedBy = [help !== undefined && `${id}-ajuda`, error !== null && `${id}-erro`].filter((part) => part !== false).join(' ');
   return (
-    <div className="grid justify-items-start gap-1">
-      <div className={labelPlacement === 'after' ? 'flex items-center gap-2' : 'grid justify-items-start gap-1'}>
-        <label htmlFor={id} className={`${LABEL[labelPlacement]} ${labelPlacement === 'after' ? 'order-1' : ''}`}>
-          {label}
-        </label>
+    <div className={`grid justify-items-start gap-1 ${sideBySide ? 'row-span-3 grid-rows-subgrid' : ''}`}>
+      <label htmlFor={id} className={sideBySide ? 'self-end text-note leading-tight' : 'text-rot font-bold'}>{label}</label>
+      <div className="flex min-w-0 gap-1">
+        {before}
         <input
           id={id}
           type="text"
           inputMode={digits === 0 ? 'numeric' : 'decimal'}
           autoComplete="off"
           enterKeyHint="done"
+          disabled={disabled}
           value={shown}
           onChange={(event) => { type(event.target.value); }}
           onBlur={commit}
@@ -64,6 +66,7 @@ export function NumberField(props: RequiredProps | OptionalProps) {
           aria-describedby={describedBy === '' ? undefined : describedBy}
           className={`${FIELD} ${className}`}
         />
+        {after}
       </div>
       {help !== undefined && <p id={`${id}-ajuda`} className="max-w-[34rem] text-note text-ink-2">{help}</p>}
       {error !== null && <p id={`${id}-erro`} className={ERROR}>{error}</p>}

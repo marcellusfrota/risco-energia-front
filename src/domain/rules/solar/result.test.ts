@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes, enelCeTariff, fortalezaSun, fridge } from '../../../test/fixtures-solar.ts';
-import { commonHouse } from './house.ts';
+import { commonHouse, enelCeTariff, fortalezaSun, fridge } from '../../../test/fixtures-solar.ts';
 import { itemOf } from './items.ts';
 import { type SolarInput, solarResult } from './result.ts';
 import { DEFAULT_SETTINGS } from './settings.ts';
 
 const input: SolarInput = {
-  items: commonHouse(applianceTypes), sun: fortalezaSun, price: enelCeTariff.full, tariff: enelCeTariff, outageHours: 4,
+  items: commonHouse, sun: fortalezaSun, price: enelCeTariff.full, tariff: enelCeTariff, outageHours: 4,
   settings: DEFAULT_SETTINGS, year: 2027,
 };
 
@@ -39,7 +38,7 @@ describe('resultado', () => {
 
   it('lista vazia, ou com tudo em zero: sem resultado', () => {
     expect(solarResult({ ...input, items: [] })).toBeNull();
-    expect(solarResult({ ...input, items: [{ ...itemOf(fridge, 'a'), usage: 'hours', use: 0, energyKwh: null }] })).toBeNull();
+    expect(solarResult({ ...input, items: [{ ...itemOf(fridge, 'a'), allDay: false, use: 0 }] })).toBeNull();
   });
 
   it('sem cidade: só o consumo; sem preço: sem dinheiro', () => {

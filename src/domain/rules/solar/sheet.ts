@@ -34,7 +34,8 @@ export interface PrintSheet {
   readonly warnings: readonly Warning[];
 }
 
-const USE_PHRASES: Readonly<Record<Exclude<ApplianceUsage, 'always'>, readonly [one: string, many: string]>> = {
+const USE_PHRASES: Readonly<Record<ApplianceUsage, readonly [one: string, many: string]>> = {
+  always: ['hora por dia', 'horas por dia'],
   hours: ['hora por dia', 'horas por dia'],
   minutes: ['minuto por dia', 'minutos por dia'],
   washes: ['lavagem por semana', 'lavagens por semana'],
@@ -43,8 +44,8 @@ const USE_PHRASES: Readonly<Record<Exclude<ApplianceUsage, 'always'>, readonly [
 /** Em português, abaixo de 2 o singular vale também para os quebrados: "1,5 hora". */
 const agree = (n: number, [one, many]: readonly [string, string]) => (n < 2 ? one : many);
 
-function describeUse({ usage, use }: Item): string {
-  return usage === 'always' ? 'o dia todo' : `${formatDecimal(use)} ${agree(use, USE_PHRASES[usage])}`;
+function describeUse({ usage, use, allDay }: Item): string {
+  return allDay ? 'o dia todo' : `${formatDecimal(use)} ${agree(use, USE_PHRASES[usage])}`;
 }
 
 export function sheetItem(item: Item): SheetItem {

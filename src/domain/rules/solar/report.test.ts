@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes, enelCeTariff, fortalezaSun } from '../../../test/fixtures-solar.ts';
+import { commonHouse, enelCeTariff, fortalezaSun } from '../../../test/fixtures-solar.ts';
 import { type Draft, EMPTY_DRAFT } from './draft.ts';
-import { commonHouse } from './house.ts';
 import { solarReport, type SolarPlace } from './report.ts';
 
-const items = commonHouse(applianceTypes);
+const items = commonHouse;
 const fortaleza: SolarPlace = {
   name: 'Fortaleza',
   label: 'Fortaleza (CE)',

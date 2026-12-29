@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes } from '../../../test/fixtures-solar.ts';
-import { commonHouse } from './house.ts';
+import { commonHouse } from '../../../test/fixtures-solar.ts';
 import { gridInverterKw, offGridInverterKw } from './inverter.ts';
 
-const house = commonHouse(applianceTypes);
+const house = commonHouse;
 
 describe('inversor', () => {
   it('sem a rede, aguenta tudo ligado ao mesmo tempo: 4,1 kW', () => {

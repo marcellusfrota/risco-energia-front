@@ -37,6 +37,15 @@ export const CONTROL_SHAPES = {
       <path d="M4.5 16A1.5 1.5 0 0 1 3 14.5V5a2 2 0 0 1 2-2h9.5A1.5 1.5 0 0 1 16 4.5" />
     </>
   ),
+  /** Impressora com a folha saindo. */
+  imprimir: (
+    <>
+      <Accent d="M7 14h10v7H7z" />
+      <path d="M7 8V3h10v5" />
+      <path d="M7 17.5H5a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2h-2" />
+      <path d="M7 14h10v7H7zM17.5 11h.01" />
+    </>
+  ),
   /** Marca de escolhido (seletor de estado) e de copiado. */
   marcado: (
     <>

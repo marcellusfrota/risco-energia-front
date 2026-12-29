@@ -20,7 +20,7 @@ export const MAX_ITEMS = 60;
 
 /** Quanto se pode usar: horas ou minutos num dia, ou lavagens numa semana. */
 export const USE: Readonly<Record<ApplianceUsage, Range>> = {
-  always: { min: 24, max: 24 },
+  always: { min: 0, max: 24 },
   hours: { min: 0, max: 24 },
   minutes: { min: 0, max: 24 * 60 },
   washes: { min: 0, max: 50 },

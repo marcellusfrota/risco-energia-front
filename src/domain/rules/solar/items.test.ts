@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { applianceTypes, fridge, fridgeModels } from '../../../test/fixtures-solar.ts';
-import { commonHouse } from './house.ts';
-import { freeItem, itemOf, withModel } from './items.ts';
+import { freeItem, hasAllDayChoice, itemOf, withModel } from './items.ts';
+import { startingList } from './startingList.ts';
 
 const typeOf = (id: string) => applianceTypes.find((t) => t.id === id) ?? fridge;
 
 describe('linha da lista', () => {
   it('nasce com o uso e o consumo típicos do tipo', () => {
     expect(itemOf(typeOf('tv-43'), 'a')).toMatchObject({
-      id: 'a', typeId: 'tv-43', name: 'TV de 43 polegadas', model: null, quantity: 1, usage: 'hours', use: 5, watts: 61, inOutage: true,
+      id: 'a', typeId: 'tv-43', name: 'TV de 43 polegadas', model: null, quantity: 1, usage: 'hours', use: 5, allDay: false, watts: 61, inOutage: true,
     });
-    expect(itemOf(fridge, 'b')).toMatchObject({ usage: 'always', energyKwh: 25.15, watts: 120, motor: true, inOutage: true });
+    expect(itemOf(fridge, 'b')).toMatchObject({ usage: 'always', allDay: true, energyKwh: 25.15, watts: 120, motor: true, inOutage: true });
+    expect(itemOf(typeOf('roteador'), 'c')).toMatchObject({ usage: 'hours', use: 24, allDay: true });
   });
 
   it('o que não é essencial entra sem ficar ligado na falta de luz', () => {
@@ -33,25 +34,32 @@ describe('linha da lista', () => {
 
   it('aparelho fora da lista: por horas de uso ou pelo consumo do mês', () => {
     expect(freeItem('a', { name: 'Bomba', watts: 370, hours: 2, monthlyKwh: null, motor: true })).toMatchObject({
-      typeId: null, name: 'Bomba', usage: 'hours', use: 2, watts: 370, energyKwh: null, motor: true, inOutage: false,
+      typeId: null, name: 'Bomba', usage: 'hours', use: 2, allDay: false, watts: 370, energyKwh: null, motor: true, inOutage: false,
     });
     expect(freeItem('b', { name: 'Adega', watts: 70, hours: null, monthlyKwh: 18, motor: false })).toMatchObject({
-      usage: 'always', energyKwh: 18, watts: 70,
+      usage: 'always', allDay: true, energyKwh: 18, watts: 70,
     });
+    expect(freeItem('c', { name: 'Câmera', watts: 5, hours: 24, monthlyKwh: null, motor: false }).allDay).toBe(true);
+  });
+
+  it('só o que se conta em horas pode ficar ligado o dia todo; o consumo do mês que a pessoa informou não muda', () => {
+    const able = (id: string) => hasAllDayChoice(itemOf(typeOf(id), id));
+    expect(['geladeira-duplex', 'tv-43', 'roteador', 'micro-ondas', 'lavadora'].map(able)).toEqual([true, true, true, false, false]);
+    expect(hasAllDayChoice(freeItem('a', { name: 'Bomba', watts: 370, hours: 2, monthlyKwh: null, motor: true }))).toBe(true);
+    expect(hasAllDayChoice(freeItem('b', { name: 'Adega', watts: 70, hours: null, monthlyKwh: 18, motor: false }))).toBe(false);
   });
 });
 
-describe('casa comum', () => {
-  it('dez aparelhos, seis deles ligados na falta de luz', () => {
-    const house = commonHouse(applianceTypes);
-    expect(house.map((i) => [i.typeId, i.quantity, i.inOutage])).toEqual([
-      ['geladeira-duplex', 1, true], ['tv-43', 1, true], ['lampada-led', 6, true], ['roteador', 1, true], ['ventilador', 1, true],
-      ['notebook', 1, true], ['ar-9000', 1, false], ['micro-ondas', 1, false], ['lavadora', 1, false], ['ferro', 1, false],
+describe('lista com que a página abre', () => {
+  it('geladeira, ar-condicionado e TV; só a geladeira fica ligada o dia todo', () => {
+    const list = startingList(applianceTypes);
+    expect(list.map((i) => [i.typeId, i.quantity, i.allDay, i.inOutage])).toEqual([
+      ['geladeira-duplex', 1, true, true], ['ar-9000', 1, false, false], ['tv-43', 1, false, true],
     ]);
-    expect(new Set(house.map((i) => i.id)).size).toBe(10);
+    expect(new Set(list.map((i) => i.id)).size).toBe(3);
   });
 
   it('tipo que saiu da lista publicada fica de fora, sem derrubar a página', () => {
-    expect(commonHouse([fridge]).map((i) => i.typeId)).toEqual(['geladeira-duplex']);
+    expect(startingList([fridge]).map((i) => i.typeId)).toEqual(['geladeira-duplex']);
   });
 });

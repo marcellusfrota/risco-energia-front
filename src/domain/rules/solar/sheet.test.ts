@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes, enelCeTariff, fortalezaSun } from '../../../test/fixtures-solar.ts';
+import { commonHouse, enelCeTariff, fortalezaSun } from '../../../test/fixtures-solar.ts';
 import { type Draft, EMPTY_DRAFT } from './draft.ts';
-import { commonHouse } from './house.ts';
 import { freeItem, type Item } from './items.ts';
 import { solarReport, type SolarPlace } from './report.ts';
 import { printSheet, sheetItem } from './sheet.ts';
 
-const items = commonHouse(applianceTypes);
+const items = commonHouse;
 const itemNamed = (name: string): Item => {
   const found = items.find((item) => item.name === name);
   if (found === undefined) throw new Error(`Sem ${name} na casa comum`);
@@ -37,6 +36,11 @@ describe('cada aparelho no papel', () => {
     expect(sheetItem(itemNamed('Micro-ondas')).detail).toBe('1 unidade de 1.400 W, 20 minutos por dia.');
     expect(sheetItem(itemNamed('Máquina de lavar')).detail).toBe('1 unidade de 500 W, 3 lavagens por semana.');
     expect(sheetItem(itemNamed('Geladeira duplex')).detail).toBe('1 unidade de 120 W, o dia todo. Fica ligado sem luz.');
+  });
+
+  it('o que a pessoa pôs para o dia todo, ou tirou dele', () => {
+    expect(sheetItem({ ...itemNamed('TV de 43 polegadas'), allDay: true }).detail).toMatch(/, o dia todo\./);
+    expect(sheetItem({ ...itemNamed('Geladeira duplex'), allDay: false, use: 12 }).detail).toMatch(/, 12 horas por dia\./);
   });
 
   it('com menos de 2, fala no singular', () => {

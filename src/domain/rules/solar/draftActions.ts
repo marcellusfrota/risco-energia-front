@@ -1,6 +1,6 @@
 import type { ApplianceModel, ApplianceType, ModelUnit } from '../../models/appliance.ts';
 import { type Draft, EMPTY_DRAFT } from './draft.ts';
-import { type FreeAppliance, freeItem, type Item, itemOf, withModel } from './items.ts';
+import { type FreeAppliance, freeItem, hasAllDayChoice, type Item, itemOf, withModel } from './items.ts';
 import { clamp, MAX_ITEMS, QUANTITY, USE } from './limits.ts';
 import type { Settings } from './settings.ts';
 
@@ -8,6 +8,7 @@ import type { Settings } from './settings.ts';
 type ItemAction =
   | { readonly type: 'quantity'; readonly id: string; readonly value: number }
   | { readonly type: 'use'; readonly id: string; readonly value: number }
+  | { readonly type: 'allDay'; readonly id: string; readonly value: boolean }
   | { readonly type: 'inOutage'; readonly id: string; readonly value: boolean }
   | { readonly type: 'model'; readonly id: string; readonly model: ApplianceModel | null; readonly unit: ModelUnit; readonly appliance: ApplianceType };
 
@@ -29,6 +30,8 @@ function changed(item: Item, action: ItemAction): Item {
       return { ...item, quantity: Math.floor(clamp(action.value, QUANTITY)) };
     case 'use':
       return { ...item, use: clamp(action.value, USE[item.usage]) };
+    case 'allDay':
+      return hasAllDayChoice(item) ? { ...item, allDay: action.value } : item;
     case 'inOutage':
       return { ...item, inOutage: action.value };
     case 'model':
@@ -46,9 +49,9 @@ function added(items: readonly Item[], create: (id: string) => Item): readonly I
   return items.length >= MAX_ITEMS ? items : [...items, create(nextId(items))];
 }
 
-/** A próxima versão da lista. `house` é a casa comum, de onde parte a primeira mudança nos aparelhos. */
-export function reduceDraft(draft: Draft, action: DraftAction, house: readonly Item[]): Draft {
-  const items = draft.items ?? house;
+/** A próxima versão da lista. `starting` é a do começo, de onde parte a primeira mudança nos aparelhos. */
+export function reduceDraft(draft: Draft, action: DraftAction, starting: readonly Item[]): Draft {
+  const items = draft.items ?? starting;
   switch (action.type) {
     case 'remove':
       return { ...draft, items: items.filter((item) => item.id !== action.id) };

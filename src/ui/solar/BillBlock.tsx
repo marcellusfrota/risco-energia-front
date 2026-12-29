@@ -9,22 +9,29 @@ import { NO_PRICE, noPriceOf, OWN_PRICE_HELP } from '../../domain/rules/solar/te
 import { Note } from '../components/text.tsx';
 import { BillAmounts } from './BillAmounts.tsx';
 import { NumberField } from './NumberField.tsx';
-import { SUBHEADING, TEXT_BUTTON } from './styles.ts';
+import { OUTLINE_BUTTON, SUBHEADING, TEXT_BUTTON } from './styles.ts';
 import type { SolarCityLoad } from './useSolarCity.ts';
 
-/** O que falta para haver um preço; nulo enquanto os dados da cidade não chegam. */
-function missingPrice(city: SolarCityLoad): string | null {
+/** O que falta para haver um preço. */
+interface MissingPrice {
+  readonly text: string;
+  /** O que fazer no passo da cidade, quando é lá que se resolve. */
+  readonly action?: string;
+}
+
+/** Nulo enquanto os dados da cidade não chegam. */
+function missingPrice(city: SolarCityLoad): MissingPrice | null {
   switch (city.status) {
     case 'none':
     case 'unknown':
-      return NO_PRICE.city;
+      return { text: NO_PRICE.city, action: 'Escolher a cidade' };
     case 'loading':
     case 'error':
       return null;
     case 'ready': {
       const { distributor, choices } = city.data;
-      if (distributor !== null) return noPriceOf(distributor.name);
-      return choices.length > 0 ? NO_PRICE.distributor : NO_PRICE.unknown;
+      if (distributor !== null) return { text: noPriceOf(distributor.name) };
+      return choices.length > 0 ? { text: NO_PRICE.distributor, action: 'Escolher a distribuidora' } : { text: NO_PRICE.unknown };
     }
   }
 }
@@ -35,10 +42,11 @@ interface Props {
   readonly city: SolarCityLoad;
   readonly ownPrice: number | null;
   readonly dispatch: (action: DraftAction) => void;
+  readonly onChooseCity: () => void;
 }
 
 /** Quanto a casa gasta hoje, sem painéis, com o preço usado e a data dele. */
-export function BillBlock({ result: { monthlyKwh, bill }, price, city, ownPrice, dispatch }: Props) {
+export function BillBlock({ result: { monthlyKwh, bill }, price, city, ownPrice, dispatch, onChooseCity }: Props) {
   const [typing, setTyping] = useState(ownPrice !== null);
   const missing = price.price === null ? missingPrice(city) : null;
   return (
@@ -50,7 +58,10 @@ export function BillBlock({ result: { monthlyKwh, bill }, price, city, ownPrice,
       <BillAmounts amounts={billAmounts(bill)} />
       {price.sentence !== null && <Note>{price.sentence}</Note>}
       {price.warning !== null && <p className="border-l-4 border-sun pl-3 text-note font-bold">{price.warning}</p>}
-      {missing !== null && <Note>{missing}</Note>}
+      {missing !== null && <Note>{missing.text}</Note>}
+      {missing?.action !== undefined && (
+        <button type="button" onClick={onChooseCity} className={`${OUTLINE_BUTTON} justify-self-start`}>{missing.action}</button>
+      )}
       {typing ? (
         <div className="grid gap-1">
           <NumberField

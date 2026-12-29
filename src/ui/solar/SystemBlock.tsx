@@ -1,44 +1,19 @@
-import type { DraftAction } from '../../domain/rules/solar/draftActions.ts';
 import type { SolarReport } from '../../domain/rules/solar/report.ts';
 import type { Mode } from '../../domain/rules/solar/settings.ts';
 import { MODES } from '../../domain/rules/solar/texts.ts';
 import { Note, Paragraph } from '../components/text.tsx';
 import { FactList } from './FactList.tsx';
-import { CHOICE_INPUT, SUBHEADING } from './styles.ts';
+import { SUBHEADING } from './styles.ts';
 
-interface Props {
-  readonly report: SolarReport;
-  readonly mode: Mode;
-  readonly dispatch: (action: DraftAction) => void;
-}
-
-/** O sistema que a casa pede, com a rede da rua ou sem ela. */
-export function SystemBlock({ report: { facts, billNote, outage }, mode, dispatch }: Props) {
+/** O sistema que a casa pede, no tipo que a pessoa escolheu. */
+export function SystemBlock({ report: { facts, billNote, outage }, mode }: { report: SolarReport; mode: Mode }) {
+  const chosen = MODES.find(({ id }) => id === mode);
   return (
     <div className="grid gap-4 border-t border-line pt-5">
-      <h3 className={SUBHEADING}>Com energia solar</h3>
-      <fieldset className="grid gap-2">
-        <legend className="sr-only">Tipo de sistema</legend>
-        {MODES.map(({ id, name, detail }) => (
-          <label
-            key={id}
-            className="flex cursor-pointer items-start gap-3 rounded-[0.9rem] border-2 border-line px-4 py-3 text-rot has-checked:border-data has-checked:bg-paper"
-          >
-            <input
-              type="radio"
-              name="sistema"
-              value={id}
-              checked={mode === id}
-              onChange={() => { dispatch({ type: 'settings', change: { mode: id } }); }}
-              className={`${CHOICE_INPUT} mt-0.5`}
-            />
-            <span className="grid">
-              <span className="font-bold">{name}</span>{' '}
-              <span className="text-note text-ink-2">{detail}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <div className="grid gap-1">
+        <h3 className={SUBHEADING}>Com energia solar</h3>
+        {chosen !== undefined && <Note>{`${chosen.kind}, ${chosen.name.toLowerCase()}`}</Note>}
+      </div>
       <FactList facts={facts} />
       {billNote !== null && <Note>{billNote}</Note>}
       {outage !== null && <Paragraph>{outage}</Paragraph>}

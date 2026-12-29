@@ -3,20 +3,24 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { EMPTY_DRAFT } from '../../domain/rules/solar/draft.ts';
+import { commonHouse } from '../../test/fixtures-solar.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { solarGateway } from '../../test/solarGateway.ts';
+import { goToStep } from '../../test/solarSteps.ts';
 
 const SHEET = 'Lista para energia solar';
 const paper = () => document.querySelector('[data-print-sheet]');
 
-function openPage(draft: unknown) {
+async function openPage(draft: unknown) {
   window.history.replaceState(null, '', '/#calculadora-solar');
   renderWithProviders(<App />, solarGateway(), undefined, { load: () => draft, save: vi.fn(), clear: vi.fn() });
-  return userEvent.setup();
+  const user = userEvent.setup();
+  await goToStep(user, 'resultado');
+  return user;
 }
 
-async function openDialog(draft: unknown = { ...EMPTY_DRAFT, city: '2304400' }) {
-  const user = openPage(draft);
+async function openDialog(draft: unknown = { ...EMPTY_DRAFT, city: '2304400', items: commonHouse }) {
+  const user = await openPage(draft);
   await user.click(await screen.findByRole('button', { name: 'Imprimir lista' }));
   return { user, dialog: within(screen.getByRole('dialog', { name: SHEET })) };
 }
@@ -41,6 +45,16 @@ describe('Imprimir lista', () => {
     expect(dialog.getByText('luzometro.com.br/calculadora-solar')).toBeInTheDocument();
     expect(dialog.getByText(/^O Luzômetro é um projeto independente de pesquisa/)).toBeInTheDocument();
     expect(dialog.getByText('Fortaleza (CE), 29/12/2026')).toBeInTheDocument();
+  });
+
+  it('abre no começo da folha, com a marca à vista, mesmo com o foco no botão do pé', async () => {
+    // Como o navegador: ao abrir, ele rola a janela até o botão que recebe o foco.
+    vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function open(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+      this.scrollTop = 104;
+    });
+    await openDialog();
+    expect(screen.getByRole('dialog').scrollTop).toBe(0);
   });
 
   it('mostra os aparelhos, o resultado, o preço e os avisos', async () => {
@@ -70,13 +84,12 @@ describe('Imprimir lista', () => {
   it('sem cidade, imprime os aparelhos e o consumo', async () => {
     const { dialog } = await openDialog(null);
     expect(dialog.getByText('29/12/2026')).toBeInTheDocument();
-    expect(dialog.getByText('307 kWh por mês')).toBeInTheDocument();
+    expect(dialog.getByText('226 kWh por mês')).toBeInTheDocument();
     expect(dialog.queryByRole('heading', { name: 'Com a rede da rua' })).not.toBeInTheDocument();
   });
 
   it('com a lista vazia, não há o que imprimir', async () => {
-    openPage({ ...EMPTY_DRAFT, items: [] });
-    expect(await screen.findByRole('region', { name: 'Resultado' })).toBeInTheDocument();
+    await openPage({ ...EMPTY_DRAFT, items: [] });
     expect(screen.queryByRole('button', { name: 'Imprimir lista' })).not.toBeInTheDocument();
   });
 });

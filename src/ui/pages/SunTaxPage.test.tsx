@@ -7,6 +7,7 @@ import { EMPTY_DRAFT } from '../../domain/rules/solar/draft.ts';
 import { SUN_TAX_SECTIONS } from '../../domain/rules/sunTax/sections.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { solarGateway } from '../../test/solarGateway.ts';
+import { goToStep } from '../../test/solarSteps.ts';
 
 const TITLE = 'Taxação do sol: o que é e quanto pesa na conta';
 
@@ -79,7 +80,8 @@ describe('Taxação do sol', () => {
   it('leva à calculadora, e o aviso da calculadora traz para cá', async () => {
     const user = open();
     await user.click(screen.getByRole('link', { name: 'Abrir a calculadora' }));
-    const link = await screen.findByRole('link', { name: 'Entenda a taxação do sol' });
+    const result = await goToStep(user, 'resultado');
+    const link = await result.findByRole('link', { name: 'Entenda a taxação do sol' });
     expect(link).toHaveAttribute('href', '#taxacao-do-sol');
     await user.click(link);
     expect(await screen.findByRole('heading', { level: 1, name: TITLE })).toHaveFocus();
@@ -87,7 +89,8 @@ describe('Taxação do sol', () => {
 
   it('no papel, o aviso da calculadora vai sem o link', async () => {
     const user = open(solarGateway(), '#calculadora-solar');
-    await screen.findByRole('link', { name: 'Entenda a taxação do sol' });
+    const result = await goToStep(user, 'resultado');
+    await result.findByRole('link', { name: 'Entenda a taxação do sol' });
     await user.click(await screen.findByRole('button', { name: 'Imprimir lista' }));
     const dialog = within(screen.getByRole('dialog'));
     expect(dialog.getByText(/^A conta não zera\./)).toBeInTheDocument();

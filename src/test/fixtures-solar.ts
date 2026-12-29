@@ -2,6 +2,7 @@
 import type { ApplianceList, ApplianceModelList, ApplianceType } from '../domain/models/appliance.ts';
 import type { Sun } from '../domain/models/sun.ts';
 import type { Tariff } from '../domain/models/tariff.ts';
+import { type Item, itemOf } from '../domain/rules/solar/items.ts';
 
 export const enelCeTariff: Tariff = {
   full: 0.70175, compensated: 0.46047, wireB: 0.28371, validFrom: '2026-08-26', validUntil: '2027-04-21', checkedOn: '2026-12-29',
@@ -39,6 +40,11 @@ export const applianceTypes: readonly ApplianceType[] = [
   { ...base, id: 'ferro', name: 'Ferro de passar', category: LAUNDRY, usage: 'minutes', defaultUse: 25, watts: 1000, maximum: true },
   { ...base, id: 'chuveiro', name: 'Chuveiro elétrico', category: 'Banheiro', usage: 'minutes', defaultUse: 40, watts: 5000 },
 ];
+
+/** Uma casa comum, com dez aparelhos: gasta 307 kWh por mês. */
+export const commonHouse: readonly Item[] = [
+  'geladeira-duplex', 'tv-43', 'lampada-led', 'roteador', 'ventilador', 'notebook', 'ar-9000', 'micro-ondas', 'lavadora', 'ferro',
+].map((id) => itemOf(applianceTypes.find((type) => type.id === id) ?? fridge, id, id === 'lampada-led' ? 6 : 1));
 
 export const appliances: ApplianceList = {
   generatedAt: '2026-12-29T15:00:00Z',

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes } from '../../../test/fixtures-solar.ts';
+import { commonHouse } from '../../../test/fixtures-solar.ts';
 import { budgetSentence } from './budget.ts';
-import { commonHouse } from './house.ts';
 import { warnings } from './warnings.ts';
 
-const items = commonHouse(applianceTypes);
+const items = commonHouse;
 const ids = (change: Partial<Parameters<typeof warnings>[0]> = {}) =>
   warnings({ mode: 'grid', items, priceSource: 'aneel', ...change }).map(({ id }) => id);
 

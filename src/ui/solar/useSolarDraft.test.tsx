@@ -14,21 +14,21 @@ function setup(saved: unknown) {
 }
 
 describe('lista da pessoa na página', () => {
-  it('abre com a casa comum e não guarda nada antes da primeira mudança', () => {
+  it('abre com os três aparelhos do começo e não guarda nada antes da primeira mudança', () => {
     const { store, result } = setup(null);
-    expect(result.current.items).toHaveLength(10);
+    expect(result.current.items.map(({ id }) => id)).toEqual(['geladeira-duplex', 'ar-9000', 'tv-43']);
     expect(store.save).not.toHaveBeenCalled();
   });
 
   it('guarda cada mudança', () => {
     const { store, result } = setup(null);
-    act(() => { result.current.dispatch({ type: 'remove', id: 'ferro' }); });
-    expect(result.current.items).toHaveLength(9);
+    act(() => { result.current.dispatch({ type: 'remove', id: 'tv-43' }); });
+    expect(result.current.items).toHaveLength(2);
     expect(store.save).toHaveBeenLastCalledWith(result.current.draft);
   });
 
-  it('volta com a lista guardada; a estragada vira a casa comum', () => {
+  it('volta com a lista guardada; a estragada vira a do começo', () => {
     expect(setup({ ...EMPTY_DRAFT, city: '2304400', items: [] }).result.current).toMatchObject({ items: [], draft: { city: '2304400' } });
-    expect(setup({ version: 9 }).result.current.items).toHaveLength(10);
+    expect(setup({ version: 9 }).result.current.items).toHaveLength(3);
   });
 });

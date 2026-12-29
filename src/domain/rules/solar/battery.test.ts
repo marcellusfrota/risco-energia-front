@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes, fridge } from '../../../test/fixtures-solar.ts';
+import { commonHouse, fridge } from '../../../test/fixtures-solar.ts';
 import { batteryCapacity, batteryHours, batteryUnits, daysWithoutSun } from './battery.ts';
 import { outageKwh } from './consumption.ts';
-import { commonHouse } from './house.ts';
 import { itemOf } from './items.ts';
 
-const house = commonHouse(applianceTypes);
+const house = commonHouse;
 
 describe('bateria', () => {
   it.each([

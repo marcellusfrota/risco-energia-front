@@ -10,5 +10,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     css: false,
     restoreMocks: true,
+    // O padrão é 5 s. Com a suíte inteira nos 8 núcleos, os testes que digitam e tocam em muitos campos passam disso.
+    testTimeout: 15_000,
   },
 });

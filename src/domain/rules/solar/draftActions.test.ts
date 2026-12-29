@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes, fridge, fridgeModels } from '../../../test/fixtures-solar.ts';
+import { commonHouse, fridge, fridgeModels } from '../../../test/fixtures-solar.ts';
 import { type Draft, EMPTY_DRAFT } from './draft.ts';
 import { type DraftAction, reduceDraft } from './draftActions.ts';
-import { commonHouse } from './house.ts';
 import { MAX_ITEMS } from './limits.ts';
 
-const house = commonHouse(applianceTypes);
+const house = commonHouse;
 const run = (...actions: DraftAction[]): Draft => actions.reduce((draft, action) => reduceDraft(draft, action, house), EMPTY_DRAFT);
 const line = (draft: Draft, id: string) => draft.items?.find((i) => i.id === id);
 
 describe('mudanças na lista', () => {
-  it('a primeira mudança parte da casa comum', () => {
+  it('a primeira mudança parte da lista com que a página abre', () => {
     const draft = run({ type: 'quantity', id: 'lampada-led', value: 10 });
     expect(draft.items).toHaveLength(10);
     expect(line(draft, 'lampada-led')?.quantity).toBe(10);
@@ -32,7 +31,20 @@ describe('mudanças na lista', () => {
     expect(draft.items).toHaveLength(9);
   });
 
-  it('remover tudo deixa a lista vazia, e não a casa comum de novo', () => {
+  it('ligado o dia todo: liga, desliga e volta às horas de antes', () => {
+    const on = run({ type: 'allDay', id: 'tv-43', value: true });
+    expect(line(on, 'tv-43')).toMatchObject({ allDay: true, use: 5 });
+    expect(line(reduceDraft(on, { type: 'allDay', id: 'tv-43', value: false }, house), 'tv-43')).toMatchObject({ allDay: false, use: 5 });
+    const fridgeOff = run({ type: 'allDay', id: 'geladeira-duplex', value: false }, { type: 'use', id: 'geladeira-duplex', value: 10 });
+    expect(line(fridgeOff, 'geladeira-duplex')).toMatchObject({ allDay: false, use: 10 });
+  });
+
+  it('o que se conta em minutos ou lavagens não fica ligado o dia todo', () => {
+    expect(line(run({ type: 'allDay', id: 'micro-ondas', value: true }), 'micro-ondas')?.allDay).toBe(false);
+    expect(line(run({ type: 'allDay', id: 'lavadora', value: true }), 'lavadora')?.allDay).toBe(false);
+  });
+
+  it('remover tudo deixa a lista vazia, e não a do começo de novo', () => {
     expect(run(...house.map((i): DraftAction => ({ type: 'remove', id: i.id }))).items).toEqual([]);
   });
 
@@ -77,7 +89,7 @@ describe('mudanças na lista', () => {
     expect(draft.items).toBeNull();
   });
 
-  it('recomeçar volta à casa comum e guarda só a cidade', () => {
+  it('recomeçar volta à lista do começo e guarda só a cidade', () => {
     const draft = run({ type: 'city', code: '2304400' }, { type: 'distributor', code: 'enel_ce' }, { type: 'remove', id: 'ferro' }, { type: 'budget', value: 5 }, { type: 'restart' });
     expect(draft).toEqual({ ...EMPTY_DRAFT, city: '2304400', distributor: 'enel_ce' });
   });

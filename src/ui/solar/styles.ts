@@ -7,11 +7,16 @@ export const SUBHEADING = 'font-title text-[1.375rem] leading-[1.2] font-semibol
 /** Campo de texto e seletor. Letra de 16 px ou mais: abaixo disso o iPhone aproxima a tela ao tocar. */
 export const FIELD =
   'min-h-12 min-w-0 rounded-[0.7rem] border-2 border-ink-2 bg-white px-3 text-rot text-ink ' +
-  'aria-invalid:border-ink aria-invalid:bg-paper';
+  'aria-invalid:border-ink aria-invalid:bg-paper disabled:border-line disabled:bg-track disabled:text-ink-2';
 
 export const SOLID_BUTTON =
   'min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-5 text-rot font-bold text-white hover:bg-data-dark disabled:cursor-default ' +
   'disabled:bg-track disabled:text-ink-2';
+
+/** Botão com contorno, de ícone e texto. */
+export const OUTLINE_BUTTON =
+  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[0.7rem] border-2 border-data bg-white px-5 text-rot font-bold ' +
+  'text-data hover:bg-data hover:text-white';
 
 /** Ação secundária, com cara de link e altura para o toque. */
 export const TEXT_BUTTON =

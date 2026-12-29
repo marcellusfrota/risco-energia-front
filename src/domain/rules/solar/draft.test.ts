@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applianceTypes, fridge } from '../../../test/fixtures-solar.ts';
+import { commonHouse, fridge } from '../../../test/fixtures-solar.ts';
 import { type Draft, EMPTY_DRAFT, readDraft } from './draft.ts';
-import { commonHouse } from './house.ts';
 import { freeItem, itemOf } from './items.ts';
 
 const free = freeItem('n2', { name: 'Bomba', watts: 370, hours: 2, monthlyKwh: null, motor: true });
@@ -19,8 +18,7 @@ describe('leitura da lista guardada no aparelho', () => {
   });
 
   it('a casa comum inteira vai e volta', () => {
-    const house = commonHouse(applianceTypes);
-    expect(readDraft(stored({ items: house }))?.items).toEqual(house);
+    expect(readDraft(stored({ items: commonHouse }))?.items).toEqual(commonHouse);
   });
 
   it.each([null, undefined, 'x', 3, [], {}, { version: 0 }, { version: 2 }])('%j não é uma lista nossa', (raw) => {
@@ -30,6 +28,7 @@ describe('leitura da lista guardada no aparelho', () => {
   it.each([
     { quantity: 0 }, { quantity: 100 }, { quantity: 1.5 }, { use: 25 }, { use: -1 }, { use: null }, { watts: 30_000 }, { watts: '370' },
     { usage: 'sempre' }, { name: '' }, { name: 7 }, { inOutage: 'sim' }, { energyKwh: -2 }, { id: 4 },
+    { allDay: 'sim' }, { allDay: undefined }, { allDay: true, usage: 'minutes' }, { allDay: true, usage: 'washes' },
   ])('linha com %j sai, e o resto fica', (change) => {
     expect(readDraft(item(change))?.items).toEqual([free]);
   });

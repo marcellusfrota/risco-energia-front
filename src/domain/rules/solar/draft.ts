@@ -1,5 +1,5 @@
 import type { ApplianceUsage } from '../../models/appliance.ts';
-import type { Item } from './items.ts';
+import { isInHours, type Item } from './items.ts';
 import {
   BATTERY_KWH, BUDGET, isWithin, MAX_ITEMS, MONTHLY_KWH, OUTAGE_HOURS, PANEL_WATTS, PRICE, QUANTITY, type Range, USE, WATTS,
 } from './limits.ts';
@@ -12,7 +12,7 @@ export interface Draft {
   readonly city: string | null;
   /** Só quando a cidade tem mais de uma distribuidora. */
   readonly distributor: string | null;
-  /** Nulo enquanto ninguém mexeu: vale a casa comum. */
+  /** Nulo enquanto ninguém mexeu: vale a lista do começo. */
   readonly items: readonly Item[] | null;
   readonly settings: Settings;
   /** Preço do kWh da conta da pessoa; nulo: o da ANEEL. */
@@ -42,13 +42,14 @@ const oneOf = <T extends string>(raw: unknown, options: readonly T[], fallback: 
 /** Uma linha guardada; nula se algum campo não servir. */
 function readItem(raw: unknown): Item | null {
   if (!isFields(raw)) return null;
-  const { id, typeId, name, model, quantity, usage, use, watts, energyKwh, inOutage, motor, maximum } = raw;
+  const { id, typeId, name, model, quantity, usage, use, allDay, watts, energyKwh, inOutage, motor, maximum } = raw;
   if (!isText(id) || !isText(name) || !isUsage(usage)) return null;
   if (!(typeId === null || isText(typeId)) || !(model === null || isText(model))) return null;
   if (!isNumberIn(quantity, QUANTITY) || !Number.isInteger(quantity) || !isNumberIn(use, USE[usage]) || !isNumberIn(watts, WATTS)) return null;
   if (!(energyKwh === null || isNumberIn(energyKwh, { ...MONTHLY_KWH, min: 0 }))) return null;
+  if (typeof allDay !== 'boolean' || (allDay && !isInHours(usage))) return null;
   if (typeof inOutage !== 'boolean' || typeof motor !== 'boolean' || typeof maximum !== 'boolean') return null;
-  return { id, typeId, name, model, quantity, usage, use, watts, energyKwh, inOutage, motor, maximum };
+  return { id, typeId, name, model, quantity, usage, use, allDay, watts, energyKwh, inOutage, motor, maximum };
 }
 
 function readItems(raw: unknown): readonly Item[] | null {
