@@ -1,3 +1,4 @@
+import type { ApplianceList, ApplianceModelList } from '../../domain/models/appliance.ts';
 import type { DistributorList } from '../../domain/models/distributorList.ts';
 import type { DistributorPage } from '../../domain/models/distributorPage.ts';
 import type { Meta } from '../../domain/models/meta.ts';
@@ -22,4 +23,8 @@ export interface LuzometroGateway {
   listDistributors(state: string, signal?: AbortSignal): Promise<DistributorList>;
   /** A página de uma distribuidora (`code` no formato da API, `enel_sp`). */
   getDistributor(state: string, code: string, signal?: AbortSignal): Promise<DistributorPage>;
+  /** Os tipos de aparelho da calculadora de energia solar. */
+  listAppliances(signal?: AbortSignal): Promise<ApplianceList>;
+  /** Os modelos medidos de um grupo (`geladeira`), milhares em alguns: só quando a pessoa pede. */
+  listApplianceModels(group: string, signal?: AbortSignal): Promise<ApplianceModelList>;
 }

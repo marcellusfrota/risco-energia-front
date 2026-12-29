@@ -1,4 +1,5 @@
 import type { LuzometroGateway } from '../../application/ports/luzometroGateway.ts';
+import type { ApplianceList, ApplianceModelList } from '../../domain/models/appliance.ts';
 import type { DistributorList } from '../../domain/models/distributorList.ts';
 import type { DistributorPage } from '../../domain/models/distributorPage.ts';
 import type { Meta } from '../../domain/models/meta.ts';
@@ -8,8 +9,10 @@ import type { StateOverview } from '../../domain/models/state.ts';
 import type { StateRef, StateSummary } from '../../domain/models/states.ts';
 import type { HttpClient } from '../http/httpClient.ts';
 import type { MetaDto, MunicipalityDto, ShowcaseDto, StateDto } from './dto.ts';
+import type { ApplianceListDto, ApplianceModelsDto } from './dtoAppliances.ts';
 import type { DistributorListDto, DistributorPageDto } from './dtoDistributors.ts';
 import type { StateListDto, StateMunicipalityListDto } from './dtoStates.ts';
+import { mapApplianceModels } from './mapAppliances.ts';
 import { mapCities } from './mapCities.ts';
 import { mapDistributorPage } from './mapDistributorPage.ts';
 import { mapDistributorList } from './mapDistributors.ts';
@@ -63,5 +66,14 @@ export class ApiLuzometroGateway implements LuzometroGateway {
   async getDistributor(state: string, code: string, signal?: AbortSignal): Promise<DistributorPage> {
     const path = statePath(state, `/distributors/${encodeURIComponent(code)}`);
     return mapDistributorPage(await this.#http.getJson<DistributorPageDto>(path, signal), state);
+  }
+
+  async listAppliances(signal?: AbortSignal): Promise<ApplianceList> {
+    return this.#http.getJson<ApplianceListDto>('/v1/appliances', signal);
+  }
+
+  async listApplianceModels(group: string, signal?: AbortSignal): Promise<ApplianceModelList> {
+    const path = `/v1/appliances/${encodeURIComponent(group)}/models`;
+    return mapApplianceModels(await this.#http.getJson<ApplianceModelsDto>(path, signal));
   }
 }

@@ -4,7 +4,9 @@ import { GatewayProvider } from '../application/GatewayContext.tsx';
 import { InstallerProvider } from '../application/InstallerContext.tsx';
 import type { AppInstaller } from '../application/ports/appInstaller.ts';
 import type { LuzometroGateway } from '../application/ports/luzometroGateway.ts';
+import type { SolarDraftStore } from '../application/ports/solarDraft.ts';
 import { createQueryClient } from '../application/queryClient.ts';
+import { SolarDraftProvider } from '../application/SolarDraftContext.tsx';
 import { LiveAnnouncerProvider } from '../ui/components/LiveAnnouncer.tsx';
 import { TooltipProvider } from '../ui/components/Tooltip.tsx';
 
@@ -13,19 +15,23 @@ interface Props {
   readonly queryClient?: QueryClient;
   /** Sem ele, o convite para instalar nunca aparece. */
   readonly installer?: AppInstaller;
+  /** Sem ele, a lista da calculadora vale só enquanto a página está aberta. */
+  readonly solarDraft?: SolarDraftStore;
   readonly children: ReactNode;
 }
 
-/** Composição: cache, porta de dados, instalação, anúncios para leitor de tela e dica flutuante. */
-export function AppProviders({ gateway, queryClient, installer, children }: Props) {
+/** Composição: cache, porta de dados, instalação, lista guardada, anúncios para leitor de tela e dica flutuante. */
+export function AppProviders({ gateway, queryClient, installer, solarDraft, children }: Props) {
   const [client] = useState(() => queryClient ?? createQueryClient());
   return (
     <QueryClientProvider client={client}>
       <GatewayProvider gateway={gateway}>
         <InstallerProvider installer={installer}>
-          <LiveAnnouncerProvider>
-            <TooltipProvider>{children}</TooltipProvider>
-          </LiveAnnouncerProvider>
+          <SolarDraftProvider store={solarDraft}>
+            <LiveAnnouncerProvider>
+              <TooltipProvider>{children}</TooltipProvider>
+            </LiveAnnouncerProvider>
+          </SolarDraftProvider>
         </InstallerProvider>
       </GatewayProvider>
     </QueryClientProvider>

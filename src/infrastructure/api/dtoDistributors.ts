@@ -2,6 +2,7 @@
  * Respostas das rotas das distribuidoras, espelho dos esquemas `distributors.py` e
  * `distributor_page.py` da API.
  */
+import type { Tariff } from '../../domain/models/tariff.ts';
 import type { WithoutSheetReason } from '../../domain/models/withoutSheet.ts';
 import type {
   DataQualityDto,
@@ -20,6 +21,8 @@ export interface DistributorListDto {
     readonly circuits: number;
     readonly municipalitiesWithSheet: number;
     readonly municipalitiesWithoutSheet: number;
+    /** A API anterior a dezembro de 2026 não manda. */
+    readonly tariff?: Tariff | null;
   }[];
 }
 

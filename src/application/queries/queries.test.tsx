@@ -8,7 +8,7 @@ import { NotFoundError } from '../errors.ts';
 import { GatewayProvider } from '../GatewayContext.tsx';
 import type { LuzometroGateway } from '../ports/luzometroGateway.ts';
 import { createQueryClient } from '../queryClient.ts';
-import { useCitiesOf, useMeta, useMunicipality } from './queries.ts';
+import { useApplianceModels, useAppliances, useCitiesOf, useMeta, useMunicipality } from './queries.ts';
 
 function wrapper(gateway: LuzometroGateway, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
   return ({ children }: { children: ReactNode }) => (
@@ -42,6 +42,16 @@ describe('consultas', () => {
     const gateway = fakeGateway();
     renderHook(() => useMeta(null), { wrapper: wrapper(gateway) });
     expect(gateway.getMeta).not.toHaveBeenCalled();
+  });
+
+  it('os aparelhos da calculadora; os modelos, só do grupo aberto', async () => {
+    const gateway = fakeGateway();
+    const list = renderHook(() => useAppliances(), { wrapper: wrapper(gateway) });
+    await waitFor(() => { expect(list.result.current.data?.types.length).toBeGreaterThan(5); });
+    renderHook(() => useApplianceModels(null), { wrapper: wrapper(gateway) });
+    expect(gateway.listApplianceModels).not.toHaveBeenCalled();
+    const models = renderHook(() => useApplianceModels('geladeira'), { wrapper: wrapper(gateway) });
+    await waitFor(() => { expect(models.result.current.data?.items).toHaveLength(3); });
   });
 
   it('busca as cidades de cada estado, com e sem ficha', async () => {

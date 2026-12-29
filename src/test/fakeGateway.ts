@@ -8,6 +8,7 @@ import type { StateCities } from '../domain/models/municipality.ts';
 import type { StateOverview } from '../domain/models/state.ts';
 import type { StateRef } from '../domain/models/states.ts';
 import { ceDistributors, enelCePage, piratiningaPage, spDistributors } from './fixtures-distributors.ts';
+import { appliances, fridgeModels } from './fixtures-solar.ts';
 import { ceCities, fortaleza, meta, showcase, state } from './fixtures.ts';
 import { cacapava, saoPaulo, spCities, spMeta, spState, states } from './fixtures-sp.ts';
 
@@ -57,6 +58,10 @@ export function fakeGateway(overrides: Partial<LuzometroGateway> = {}): Luzometr
         const found = d.pages.find((p) => p.code === code);
         return found ?? Promise.reject(new NotFoundError('Não achamos essa distribuidora.'));
       }),
+    ),
+    listAppliances: vi.fn(() => Promise.resolve(appliances)),
+    listApplianceModels: vi.fn((group: string) =>
+      group === fridgeModels.group ? Promise.resolve(fridgeModels) : Promise.reject(new NotFoundError('Não achamos esse grupo.')),
     ),
     ...overrides,
   };

@@ -10,6 +10,7 @@ function withSheet(dto: StateMunicipalityDto): MunicipalitySummary {
   }
   return {
     code: dto.code, name: dto.name, customers, hours: dto.hours, position, chances: { ...chances }, distributors: [...dto.distributors],
+    sun: dto.sun ?? null,
   };
 }
 
@@ -19,7 +20,11 @@ export function mapCities(items: readonly StateMunicipalityDto[], state: string)
   const without: CityWithoutSheet[] = [];
   for (const dto of items) {
     if (dto.withoutSheet === null) cities.push(withSheet(dto));
-    else without.push({ code: dto.code, name: dto.name, state, distributors: [...dto.distributors], reason: dto.withoutSheet });
+    else {
+      without.push({
+        code: dto.code, name: dto.name, state, distributors: [...dto.distributors], reason: dto.withoutSheet, sun: dto.sun ?? null,
+      });
+    }
   }
   return { withSheet: cities, withoutSheet: without };
 }

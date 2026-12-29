@@ -113,9 +113,9 @@ describe('adaptador da API', () => {
 
   it('lista do estado: cidades com ficha e, à parte, as sem ficha com o motivo', async () => {
     const cities = await gateway.listMunicipalities('ce');
-    expect(cities.withSheet).toEqual([{ code: '2304400', name: 'Fortaleza', customers: 500, hours: 10, position: 1, chances, distributors: ['enel_ce'] }]);
+    expect(cities.withSheet).toEqual([{ code: '2304400', name: 'Fortaleza', customers: 500, hours: 10, position: 1, chances, distributors: ['enel_ce'], sun: null }]);
     expect(cities.withoutSheet).toEqual([
-      { code: '2301406', name: 'Aratuba', state: 'ce', distributors: ['enel_ce'], reason: 'served_by_neighbors' },
+      { code: '2301406', name: 'Aratuba', state: 'ce', distributors: ['enel_ce'], reason: 'served_by_neighbors', sun: null },
     ]);
   });
 

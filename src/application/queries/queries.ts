@@ -12,6 +12,8 @@ export const queryKeys = {
   showcase: ['showcase'],
   distributors: (state: string) => ['distributors', state],
   distributor: (state: string, code: string) => ['distributor', state, code],
+  appliances: ['appliances'],
+  applianceModels: (group: string) => ['appliance-models', group],
 } as const;
 
 export function useStates() {
@@ -95,5 +97,20 @@ export function useDistributorPage(state: string | null, code: string | null) {
   return useQuery({
     queryKey: queryKeys.distributor(state ?? '', code ?? ''),
     queryFn: state === null || code === null ? skipToken : ({ signal }) => gateway.getDistributor(state, code, signal),
+  });
+}
+
+/** Os tipos de aparelho da calculadora de energia solar. */
+export function useAppliances() {
+  const gateway = useGateway();
+  return useQuery({ queryKey: queryKeys.appliances, queryFn: ({ signal }) => gateway.listAppliances(signal) });
+}
+
+/** Os modelos medidos de um grupo; `null`: nada a buscar. */
+export function useApplianceModels(group: string | null) {
+  const gateway = useGateway();
+  return useQuery({
+    queryKey: queryKeys.applianceModels(group ?? ''),
+    queryFn: group === null ? skipToken : ({ signal }) => gateway.listApplianceModels(group, signal),
   });
 }

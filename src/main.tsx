@@ -4,6 +4,7 @@ import { App } from './app/App.tsx';
 import { AppProviders } from './app/providers.tsx';
 import { ApiLuzometroGateway } from './infrastructure/api/apiLuzometroGateway.ts';
 import { createBrowserInstaller } from './infrastructure/browser/browserInstaller.ts';
+import { createLocalSolarDraft } from './infrastructure/browser/localSolarDraft.ts';
 import { registerOfflineCopy } from './infrastructure/browser/registerOfflineCopy.ts';
 import { watchConnection } from './infrastructure/browser/watchConnection.ts';
 import { ConfigError, readConfig } from './infrastructure/config.ts';
@@ -13,6 +14,7 @@ import './ui/theme/index.css';
 
 // Cedo: o navegador pode oferecer a instalação antes de a tela inicial aparecer.
 const installer = createBrowserInstaller(window);
+const solarDraft = createLocalSolarDraft(() => window.localStorage);
 watchConnection(window);
 
 /** Raiz de composição: a configuração escolhe o endereço da API e a porta real entra aqui. */
@@ -21,7 +23,7 @@ function compose(): ReactNode {
     const { apiUrl } = readConfig(import.meta.env);
     const gateway = new ApiLuzometroGateway(createHttpClient({ baseUrl: apiUrl }), apiUrl);
     return (
-      <AppProviders gateway={gateway} installer={installer}>
+      <AppProviders gateway={gateway} installer={installer} solarDraft={solarDraft}>
         <App />
       </AppProviders>
     );

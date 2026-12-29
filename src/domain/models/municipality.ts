@@ -1,6 +1,7 @@
 import type { Chances } from './chances.ts';
 import type { DistributorRef } from './distributors.ts';
 import type { PlaceBase } from './place.ts';
+import type { Sun } from './sun.ts';
 import type { CityWithoutSheet } from './withoutSheet.ts';
 
 /** Circuito oculto (`hidden`): poucos consumidores, só o código, sem números (LGPD). */
@@ -34,6 +35,8 @@ export interface MunicipalitySummary {
   readonly chances: Chances;
   /** Códigos das distribuidoras que atendem a cidade. */
   readonly distributors: readonly string[];
+  /** Ausente ou nulo enquanto a publicação não o trouxer. */
+  readonly sun?: Sun | null;
 }
 
 /** Cidades de um estado: as com ficha (busca, régua, tabela, mapa) e as sem ficha, com o motivo. */
