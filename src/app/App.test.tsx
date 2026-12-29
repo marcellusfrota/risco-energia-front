@@ -29,7 +29,7 @@ describe('app', () => {
     expect(gateway.getMunicipality).toHaveBeenCalledTimes(1);
   });
 
-  it('o menu aberto durante a espera continua aberto quando os dados chegam, e fecha na página seguinte', async () => {
+  it('o menu aberto durante a espera continua aberto e com o foco quando os dados chegam, e fecha na página seguinte', async () => {
     const user = userEvent.setup();
     const ready = fakeGateway();
     let arrive = (): void => undefined;
@@ -45,7 +45,8 @@ describe('app', () => {
     expect(menu()).toBeInTheDocument();
     arrive();
     expect(await screen.findByRole('navigation', { name: 'Telas de Fortaleza' })).toBeInTheDocument();
-    await waitFor(() => { expect(document.getElementById('titulo-horas')).toHaveFocus(); });
+    // O título fica atrás do menu: o foco que a página põe nele volta para o botão.
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus(); });
     expect(menu()).toBeInTheDocument();
 
     navigate('#direitos');

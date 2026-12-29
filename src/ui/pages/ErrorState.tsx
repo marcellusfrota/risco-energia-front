@@ -45,7 +45,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
   const [offline, setOffline] = useState(!online);
   if (!online && !offline) setOffline(true);
   return (
-    <section className="grid min-h-svh items-center bg-paper px-page py-12">
+    <section className="grid min-h-svh items-center bg-paper px-page pt-[calc(var(--bar-height)+2rem)] pb-12">
       <div className="mx-auto grid w-full max-w-[46rem] justify-items-start gap-6">
         {offline ? <Offline /> : <Unavailable onRetry={onRetry} />}
       </div>

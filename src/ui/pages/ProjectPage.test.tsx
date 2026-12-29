@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { DataUnavailableError } from '../../application/errors.ts';
-import { PROJECT_SECTIONS } from '../../domain/rules/project/project.ts';
+import { PROJECT_LEAD, PROJECT_SECTIONS } from '../../domain/rules/project/project.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
@@ -30,6 +30,12 @@ describe('Sobre o projeto', () => {
     expect(main.getByRole('link', { name: 'Está sem luz? Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
     expect(main.getByRole('link', { name: 'contato@luzometro.com.br' })).toHaveAttribute('href', 'mailto:contato@luzometro.com.br');
     expect(document.title).toBe('Sobre o projeto · Luzômetro');
+  });
+
+  it('o texto fica num cartão branco, embaixo do título (pedido de 2026-12-29)', () => {
+    open('#sobre');
+    const titles = screen.getByText(PROJECT_LEAD).closest('.bg-white')?.querySelectorAll('h1, h2') ?? [];
+    expect([...titles].map((title) => title.textContent)).toEqual(PROJECT_SECTIONS.map((section) => section.title));
   });
 
   it('link para fora abre em outra aba e avisa; o e-mail e os de dentro, não', () => {

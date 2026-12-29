@@ -72,8 +72,7 @@ export function ProductsScreen({ products, categories }: Props) {
         </div>
       }
     >
-      {/* Mais largo que o parágrafo comum (46rem, como na v1): a aba tem uma coluna só. */}
-      <p className="max-w-[46rem] text-pretty">
+      <p className="text-pretty">
         Os links desta aba são de afiliado ou de anunciantes: se você comprar por eles, o projeto pode receber uma
         comissão, sem custo extra para você. A seleção é a mesma para todas as cidades e não depende dos números desta
         página. Preço e condições estão na loja.

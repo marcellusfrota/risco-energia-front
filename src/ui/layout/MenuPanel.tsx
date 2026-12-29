@@ -1,5 +1,6 @@
 import { MENU_HOME, MENU_ITEMS, MENU_URGENT, type MenuId } from '../../domain/rules/menu.ts';
 import { Icon } from '../components/Icon.tsx';
+import { CURRENT_ITEM } from './currentItem.ts';
 
 interface Props {
   readonly id: string;
@@ -7,7 +8,7 @@ interface Props {
   readonly onPick: () => void;
 }
 
-const ROW = 'flex min-h-12 items-center border-t border-line text-rot font-bold no-underline aria-[current=true]:text-ink';
+const ROW = `flex min-h-12 items-center border-t border-line text-rot font-bold no-underline ${CURRENT_ITEM}`;
 
 /** Os itens do menu do celular, um por linha: o mais urgente primeiro, a página inicial por último. */
 export function MenuPanel({ id, current, onPick }: Props) {

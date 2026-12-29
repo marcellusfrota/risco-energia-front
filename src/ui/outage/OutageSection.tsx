@@ -23,7 +23,7 @@ interface Props {
   readonly children: ReactNode;
 }
 
-/** Moldura das páginas de apoio (falta de luz, direitos, distribuidoras, conector, projeto e privacidade): barra, título e o foco nele depois de navegar. Sem publicidade. */
+/** Moldura das páginas de apoio e de texto, como a falta de luz, os direitos e o projeto: barra, título e o foco nele depois de navegar. Sem publicidade. */
 export function OutageSection({
   title, documentTitle, eyebrow = 'Falta de luz', icon = 'raio', place, current, moveFocus, navigationId, children,
 }: Props) {

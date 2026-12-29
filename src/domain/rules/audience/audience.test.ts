@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { guidesByState } from '../outage/byState.ts';
+import { COMING_SOON } from '../tools.ts';
 import { AUDIENCES, type Audience } from './audiences.ts';
 import { audienceSummary } from './staticSummary.ts';
 
@@ -13,6 +14,11 @@ describe.each(AUDIENCES.map((audience) => [audience.name, audience] as const))('
   it('diz que as ferramentas ainda vão entrar, e quais são', () => {
     expect(audience.lead.join(' ')).toMatch(/entram aqui nos próximos dias/);
     expect(audience.upcoming.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('a descrição para buscadores e a página estática não apresentam como pronta a ferramenta que falta', () => {
+    expect(summary.description.startsWith(COMING_SOON)).toBe(true);
+    for (const tool of audience.upcoming) expect(summary.intro).toContain(`${COMING_SOON}: ${tool.title}. ${tool.text}`);
   });
 
   it('cita todos os estados com dados', () => {

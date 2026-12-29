@@ -1,9 +1,8 @@
 import { MENU_ITEMS, MENU_URGENT, type MenuId } from '../../domain/rules/menu.ts';
 import { Icon } from '../components/Icon.tsx';
+import { CURRENT_ITEM } from './currentItem.ts';
 
-const LINK =
-  'inline-flex min-h-11 items-center font-bold no-underline hover:underline ' +
-  'aria-[current=true]:text-ink aria-[current=true]:underline aria-[current=true]:decoration-sun aria-[current=true]:decoration-[0.2em]';
+const LINK = `inline-flex min-h-11 items-center font-bold no-underline hover:underline ${CURRENT_ITEM}`;
 
 /** O menu aberto na barra, na janela larga. */
 export function MenuBar({ current }: { current: MenuId | undefined }) {

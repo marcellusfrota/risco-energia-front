@@ -11,16 +11,18 @@ export function MenuDrawer({ current }: { current: MenuId | undefined }) {
   const panelId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const focusButton = useCallback(() => { buttonRef.current?.focus(); }, []);
   const dismiss = useCallback((byEscape: boolean) => {
     setOpen(false);
-    if (byEscape) buttonRef.current?.focus();
-  }, [setOpen]);
-  useDismiss(wrapperRef, open, dismiss);
+    if (byEscape) focusButton();
+  }, [setOpen, focusButton]);
+  // Com o menu aberto, o título da página fica atrás dele: o foco volta para o botão.
+  useDismiss(wrapperRef, open, { onDismiss: dismiss, onFocusTaken: focusButton });
 
   return (
     <>
-      {/* Escurece a página atrás do menu; o cursor de clique faz o toque fora valer também no iPhone. */}
-      {open && <div aria-hidden="true" className="absolute inset-x-0 top-full h-svh cursor-pointer bg-ink/40" />}
+      {/* Escurece a página atrás do menu, que não rola por baixo; o cursor de clique faz o toque fora valer também no iPhone. */}
+      {open && <div aria-hidden="true" className="absolute inset-x-0 top-full h-svh cursor-pointer touch-pinch-zoom bg-ink/40" />}
       <div ref={wrapperRef}>
         <button
           ref={buttonRef}

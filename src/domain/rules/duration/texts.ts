@@ -2,8 +2,6 @@ export const DURATION_TITLE = 'Quanto tempo a luz demora para voltar?';
 export const DURATION_LEAD =
   'Escolha a cidade e veja em quanto tempo a luz voltou nas quedas mais recentes. Por enquanto, só no Ceará, no ' +
   'Distrito Federal, no Espírito Santo e em São Paulo.';
-/** Na barra do alto, onde o título não cabe. */
-export const DURATION_BAR = 'Tempo sem luz';
 /** No botão da tela inicial. */
 export const DURATION_BUTTON = 'Quanto tempo sem luz?';
 export const DURATION_BANDS = 'Em quanto tempo a luz voltou';

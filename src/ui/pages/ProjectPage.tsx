@@ -20,8 +20,11 @@ export function ProjectPage({ moveFocus, navigationId }: Props) {
       moveFocus={moveFocus}
       navigationId={navigationId}
     >
-      <Paragraph>{PROJECT_LEAD}</Paragraph>
-      <TextSections sections={PROJECT_SECTIONS} />
+      {/* No celular o recuo não cresce com a letra: em 200%, o cartão alargaria a página. */}
+      <div className="grid min-w-0 gap-6 rounded-card bg-white p-[min(1.25rem,5vw)] wrap-anywhere sm:p-8">
+        <Paragraph>{PROJECT_LEAD}</Paragraph>
+        <TextSections sections={PROJECT_SECTIONS} />
+      </div>
     </OutageSection>
   );
 }

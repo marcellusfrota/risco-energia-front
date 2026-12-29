@@ -27,7 +27,7 @@ export function AboutScreen({ meta, hasProducts, privacy, distributorNames }: Pr
           </AccordionItem>
         ))}
       </div>
-      <p className="max-w-[60rem] text-note text-ink-2">
+      <p className="text-note text-ink-2">
         Fontes: ANEEL, <cite>Interrupções de Energia Elétrica nas Redes de Distribuição</cite> (licença ODbL); ANEEL,{' '}
         <cite>Base de Dados Geográfica da Distribuidora</cite>
         {` (BDGD de 31/12/2025); IBGE, nomes dos municípios${climate}. Gerado em ${meta.generatedLabel}. Protótipo de pesquisa.`}

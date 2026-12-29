@@ -43,7 +43,7 @@ export const COMPANIES: Audience = {
   title: 'Quanto a falta de luz pesa no seu negócio',
   documentTitle: 'Falta de luz para empresas',
   description:
-    'Ferramentas gratuitas para estimar o prejuízo da falta de luz no seu negócio e comparar cidades. Veja o que vem por aí e o que já dá para consultar.',
+    'Em breve, ferramentas gratuitas para estimar o prejuízo da falta de luz no seu negócio e comparar cidades. Veja o que já dá para consultar.',
   lead: [
     'Quando a luz cai, o prejuízo vem junto: a venda que não sai, a produção interrompida, a mercadoria que depende da geladeira.',
     'Esta página vai reunir ferramentas gratuitas para você estimar esse prejuízo e se preparar. Elas entram aqui nos próximos dias.',
@@ -81,7 +81,7 @@ export const CITY_HALLS: Audience = {
   title: 'A falta de luz no seu município, em números',
   documentTitle: 'Falta de luz para prefeituras',
   description:
-    'Ferramentas gratuitas para a prefeitura entender as quedas de luz no município: relatório para imprimir e causas em detalhe. Veja o que já existe.',
+    'Em breve, ferramentas gratuitas para a prefeitura entender as quedas de luz no município. Veja o que já dá para consultar.',
   lead: [
     'Quando falta luz, a aula é interrompida, o posto de saúde deixa de atender e a água pode não chegar.',
     'Esta página vai reunir ferramentas gratuitas para a prefeitura entender as quedas no município e conversar com a distribuidora com números na mão. Elas entram aqui nos próximos dias.',

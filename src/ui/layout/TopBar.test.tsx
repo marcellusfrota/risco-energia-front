@@ -11,6 +11,24 @@ function wideWindow() {
   vi.spyOn(window, 'matchMedia').mockImplementation((query) => Object.assign(original(query), { matches: true }));
 }
 
+/** Janela que muda de largura durante o teste, como um tablet girado. */
+function rotatingWindow() {
+  const original = window.matchMedia;
+  const listeners = new Set<() => void>();
+  let wide = false;
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => Object.assign(original(query), {
+    matches: wide,
+    addEventListener: (_: string, listener: () => void) => { listeners.add(listener); },
+    removeEventListener: (_: string, listener: () => void) => { listeners.delete(listener); },
+  }));
+  return (next: boolean) => {
+    act(() => {
+      wide = next;
+      for (const listener of [...listeners]) listener();
+    });
+  };
+}
+
 afterEach(() => { vi.restoreAllMocks(); });
 
 /** A barra como o App a usa: o menu aberto vale até a próxima navegação. */
@@ -122,5 +140,37 @@ describe('menu na janela estreita', () => {
     await user.click(menuButton());
     act(() => { screen.getByRole('button', { name: 'fora' }).focus(); });
     closed();
+  });
+
+  it('o menu aberto não volta sozinho depois que a janela alarga e estreita', async () => {
+    const user = userEvent.setup();
+    const setWide = rotatingWindow();
+    render(bar());
+    await user.click(menuButton());
+    setWide(true);
+    expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
+    setWide(false);
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument();
+  });
+
+  // O iPhone só manda o toque à página quando o elemento tem o cursor de clique.
+  it('aberto, a faixa da barra também recebe o toque que fecha', async () => {
+    const user = userEvent.setup();
+    render(bar());
+    expect(screen.getByRole('banner')).not.toHaveClass('cursor-pointer');
+    await user.click(menuButton());
+    expect(screen.getByRole('banner')).toHaveClass('cursor-pointer');
+    await user.click(screen.getByRole('banner'));
+    expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument();
+  });
+
+  it('o item da página aberta tem sublinhado, não só outra cor', async () => {
+    const user = userEvent.setup();
+    render(<MenuStateProvider navigationId={1}><TopBar current="companies" /></MenuStateProvider>);
+    await user.click(menuButton());
+    const current = within(menu()).getByRole('link', { current: true });
+    expect(current).toHaveTextContent('Para empresas');
+    expect(current).toHaveClass('aria-[current=true]:underline');
   });
 });

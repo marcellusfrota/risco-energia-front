@@ -2,7 +2,7 @@
 export function LoadingState() {
   const block = 'rounded-card bg-track motion-safe:animate-pulse';
   return (
-    <section aria-busy="true" className="grid min-h-svh items-center bg-paper px-page py-12">
+    <section aria-busy="true" className="grid min-h-svh items-center bg-paper px-page pt-[calc(var(--bar-height)+2rem)] pb-12">
       <p className="sr-only" role="status">
         Carregando os dados…
       </p>

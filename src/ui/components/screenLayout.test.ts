@@ -28,10 +28,26 @@ describe('disposição das telas', () => {
     expect(content).toContain('wide:items-center');
   });
 
-  it('o F.A.Q. fica numa coluna centralizada, com o texto alinhado à esquerda', () => {
-    const text = classes(screenLayout('sobre', false).text);
-    expect(text).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'max-w-[60rem]']));
-    expect(text).not.toContain('justify-items-center');
+  it('numa coluna só, o título começa junto com o cabeçalho e com a tabela embaixo dele (pedido de 2026-12-29)', () => {
+    const oneColumn = [
+      ['circuitos', true], ['produtos', true], ['dados', true], ['modelo', true], ['sobre', false], ['anos', false],
+    ] as const;
+    for (const [id, hasVisual] of oneColumn) {
+      const text = classes(screenLayout(id, hasVisual).text);
+      expect(text, id).toContain('w-full');
+      expect(text, id).not.toContain('mx-auto');
+      expect(text, id).not.toContain('justify-items-center');
+      expect(text.filter((c) => c.startsWith('max-w-')), id).toEqual([]);
+      expect(classes(screenLayout(id, hasVisual).content), id).not.toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
+    }
+  });
+
+  it('numa coluna só, a linha dos parágrafos para em 60rem, para a leitura', () => {
+    for (const id of ['circuitos', 'produtos', 'dados', 'modelo'] as const) {
+      expect(classes(screenLayout(id, true).text), id).toContain('[&_p]:max-w-[60rem]');
+    }
+    expect(classes(screenLayout('sobre', false).text)).toContain('[&_p]:max-w-[60rem]');
+    expect(classes(screenLayout('anos', true).text)).not.toContain('[&_p]:max-w-[60rem]');
   });
 
   it('a abertura da distribuidora é centralizada; os dados ficam numa coluna', () => {
@@ -39,23 +55,6 @@ describe('disposição das telas', () => {
     expect(classes(screenLayout('dados', true).content)).toContain('wide:gap-8');
     expect(classes(screenLayout('dados', true).content)).not.toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
     expect(classes(screenLayout('anos', true).content)).toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
-  });
-
-  it('tela de uma coluna só: o texto fica num bloco centralizado, alinhado à esquerda (QA de 2026-12-22)', () => {
-    for (const [id, hasVisual] of [['dados', true], ['modelo', true], ['circuitos', true], ['produtos', true], ['anos', false]] as const) {
-      const text = classes(screenLayout(id, hasVisual).text);
-      expect(text, id).toEqual(expect.arrayContaining(['mx-auto', 'w-full']));
-      expect(text, id).not.toContain('justify-items-center');
-      expect(classes(screenLayout(id, hasVisual).content), id).not.toContain('wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]');
-    }
-  });
-
-  it('com o visual embaixo, o cabeçalho tem a largura do F.A.Q., e os parágrafos a acompanham (2ª rodada do QA)', () => {
-    for (const id of ['dados', 'modelo', 'circuitos', 'produtos'] as const) {
-      expect(classes(screenLayout(id, true).text), id).toEqual(expect.arrayContaining(['max-w-[60rem]', '[&_p]:max-w-none']));
-    }
-    expect(classes(screenLayout('anos', false).text)).toContain('max-w-[40rem]');
-    expect(classes(screenLayout('anos', false).text)).not.toContain('[&_p]:max-w-none');
   });
 
   it('a duração da distribuidora é centralizada, como a abertura (2ª rodada do QA)', () => {

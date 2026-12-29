@@ -2,7 +2,8 @@ import { PROJECT_HASH, SEARCH_HASH } from '../addresses.ts';
 import { CONTACT_EMAIL } from '../privacy/policy.ts';
 import { PROJECT_TITLE } from '../project/project.ts';
 import type { StaticSummary } from '../staticSummary.ts';
-import { UPCOMING_TITLE, type Audience } from './audiences.ts';
+import { COMING_SOON } from '../tools.ts';
+import type { Audience } from './audiences.ts';
 
 /** O endereço da página estática de um `#`: `#direitos` é `/direitos`; a busca fica na tela inicial. */
 const pathOf = (hash: string) => (hash === SEARCH_HASH ? '/' : `/${hash.slice(1)}`);
@@ -13,7 +14,8 @@ export function audienceSummary({ title, documentTitle, description, lead, upcom
     title: `${documentTitle} · Luzômetro`,
     description,
     heading: title,
-    intro: [...lead, `${UPCOMING_TITLE}: ${upcoming.map((tool) => `${tool.title}. ${tool.text}`).join(' ')}`],
+    // Sem a etiqueta da tela, cada ferramenta diz que ainda não existe.
+    intro: [...lead, ...upcoming.map((tool) => `${COMING_SOON}: ${tool.title}. ${tool.text}`)],
     links: sections
       .flatMap((section) => section.links ?? [])
       .filter(({ href }) => href.startsWith('#'))

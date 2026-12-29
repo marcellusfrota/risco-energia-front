@@ -29,11 +29,10 @@ const BACKGROUNDS: Readonly<Record<AnyScreenId, string>> = {
 const SINGLE_COLUMN: ReadonlySet<AnyScreenId> = new Set(['circuitos', 'produtos', 'dados', 'modelo']);
 
 /**
- * Cabeçalho largo, como o F.A.Q. (60rem): no F.A.Q. e nas telas com o visual embaixo (2ª rodada do QA
- * de 2026-12-22). Nas telas com o visual embaixo, os parágrafos perdem o limite próprio de 38rem e
- * acompanham o cabeçalho; as demais telas usam 40rem.
+ * Texto das telas de uma coluna só: o título começa junto com o cabeçalho e com a tabela embaixo dele
+ * (pedido de 2026-12-29). Só a linha dos parágrafos para antes, em 60rem, para a leitura.
  */
-const WIDE_TEXT = 'max-w-[60rem]';
+const ONE_COLUMN_TEXT = 'w-full [&_p]:max-w-[60rem]';
 
 /** Telas com texto e visual em metades iguais, alinhados pelo topo (a quadra, desde 2026-12-13). */
 const HALVES: ReadonlySet<AnyScreenId> = new Set(['quadra']);
@@ -51,8 +50,7 @@ export interface ScreenLayout {
  * Classes das partes de uma tela. Todas têm a largura do cabeçalho e do rodapé, e o progresso lateral cabe
  * na margem. Umas são centralizadas; nas demais, texto e visual ficam lado a lado (em metades iguais na
  * quadra), exceto circuitos e produtos (e os dados e o modelo da distribuidora), que ficam numa coluna.
- * Numa coluna só (visual embaixo, ou sem visual), o bloco do texto fica centralizado, com o texto à
- * esquerda, como no F.A.Q.: no computador, nada de um buraco à direita (QA de 2026-12-22).
+ * Numa coluna só (visual embaixo, ou sem visual, como no F.A.Q.), o texto ocupa a largura toda.
  */
 export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout {
   const centered = isCenteredScreen(id);
@@ -66,8 +64,6 @@ export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout 
           ? 'wide:grid-cols-2 wide:items-start wide:gap-16'
           : 'wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] wide:items-center wide:gap-16';
   const oneColumn = !centered && (!hasVisual || SINGLE_COLUMN.has(id));
-  const visualBelow = !centered && hasVisual && SINGLE_COLUMN.has(id);
-  const width = visualBelow ? `${WIDE_TEXT} [&_p]:max-w-none` : id === 'sobre' ? WIDE_TEXT : 'max-w-[40rem]';
   return {
     section: [
       'relative grid min-h-svh snap-start items-center px-page pt-[calc(var(--bar-height)+2rem)] pb-12',
@@ -78,7 +74,7 @@ export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout 
       columns,
       centered ? 'justify-items-center text-center' : '',
     ].join(' '),
-    text: ['grid min-w-0 gap-5', width, oneColumn ? 'mx-auto w-full' : '', centered ? 'justify-items-center' : ''].join(' '),
+    text: ['grid min-w-0 gap-5', oneColumn ? ONE_COLUMN_TEXT : 'max-w-[40rem]', centered ? 'justify-items-center' : ''].join(' '),
     visual: ['min-w-0', centered ? 'w-full max-w-[48rem]' : ''].join(' '),
     footnote: 'min-w-0 wide:col-span-full',
   };

@@ -24,7 +24,7 @@ export function FooterBrand() {
               href={href}
               target="_blank"
               rel="noopener"
-              className={`flex min-h-11 items-center justify-center gap-2 wide:justify-start rounded-full border border-line-ink px-4 font-bold no-underline hover:border-paper ${ON_INK}`}
+              className={`flex min-h-11 items-center justify-center gap-2 wide:justify-start rounded-full border border-line-ink px-[min(1rem,5vw)] font-bold no-underline hover:border-paper ${ON_INK}`}
             >
               <Icon name={icon} />
               <span>
