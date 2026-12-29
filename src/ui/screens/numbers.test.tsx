@@ -161,7 +161,13 @@ describe('quadra chuvosa', () => {
     );
     expect(screen.queryByText('5,1')).toBeNull();
     expect(screen.getByText(/^Na média das quadras de/)).toBeInTheDocument();
-    expect(screen.getByRole('table', { name: 'Variação das horas em cada cenário de El Niño' })).toHaveTextContent('Mais seco');
+    const table = screen.getByRole('table', { name: 'Variação das horas em cada cenário de El Niño' });
+    expect(table).toHaveTextContent('Mais seco');
+    // No celular estreito a tabela rola dentro da própria área, sem alargar a página.
+    const area = screen.getByRole('region', { name: 'Variação das horas em cada cenário de El Niño' });
+    expect(area).toContainElement(table);
+    expect(area).toHaveClass('overflow-x-auto', 'contain-inline-size');
+    expect(area).toHaveAttribute('tabindex', '0');
     expect(screen.getByRole('img', { name: 'El Niño típico: 5,1 horas, provavelmente de 4,0 a 6,4' })).toBeInTheDocument();
     expect(screen.getByText(/Cenários, não previsão/)).toHaveTextContent('leia com mais cautela.');
   });
