@@ -68,7 +68,7 @@ export function reduceDraft(draft: Draft, action: DraftAction, house: readonly I
     case 'budget':
       return { ...draft, budget: action.value };
     case 'restart':
-      return { ...EMPTY_DRAFT, city: draft.city };
+      return { ...EMPTY_DRAFT, city: draft.city, distributor: draft.distributor };
     default:
       return { ...draft, items: items.map((item) => (item.id === action.id ? changed(item, action) : item)) };
   }

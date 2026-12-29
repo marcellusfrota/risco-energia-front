@@ -36,14 +36,21 @@ export function stateSentence(duration: OutageDuration, stateIn: string): string
   return `${capitalize(stateIn)}, em ${atLeast(outOfTen(duration))} de cada 10 vezes a luz voltou em até 4 horas.`;
 }
 
+/** Minutos em horas, arredondados para cima, de meia em meia hora. */
+export function coverHours(minutes: number): number {
+  return Math.max(1, Math.ceil(minutes / HALF_HOUR)) / 2;
+}
+
+/** Horas contadas de meia em meia: "4 horas", "1 hora e meia", "meia hora". */
+export function hoursLabel(hours: number): string {
+  const whole = Math.floor(hours);
+  if (whole === 0) return 'meia hora';
+  return `${whole} ${whole === 1 ? 'hora' : 'horas'}${hours > whole ? ' e meia' : ''}`;
+}
+
 /** Tempo arredondado para cima, de meia em meia hora. */
 export function coverLabel(minutes: number): string {
-  if (minutes > LONGEST_COVER) return 'mais de 12 horas';
-  const halves = Math.max(1, Math.ceil(minutes / HALF_HOUR));
-  const hours = Math.floor(halves / 2);
-  const half = halves % 2 === 1;
-  if (hours === 0) return 'meia hora';
-  return `${hours} ${hours === 1 ? 'hora' : 'horas'}${half ? ' e meia' : ''}`;
+  return minutes > LONGEST_COVER ? 'mais de 12 horas' : hoursLabel(coverHours(minutes));
 }
 
 export function coverSentence(duration: OutageDuration): readonly Segment[] {

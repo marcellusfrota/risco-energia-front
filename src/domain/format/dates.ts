@@ -1,5 +1,11 @@
 import { monthName } from './months.ts';
 
+/** O dia no fuso do aparelho, em ISO. */
+export function toIsoDay(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
 /** Dia em ISO (`AAAA-MM-DD`) como dd/mm/aaaa. Só corta o texto, sem `Date`, para não depender do fuso. */
 export function formatDate(iso: string): string {
   const [year = '', month = '', day = ''] = iso.slice(0, 10).split('-');

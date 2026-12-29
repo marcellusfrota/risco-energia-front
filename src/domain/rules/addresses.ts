@@ -8,7 +8,7 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * As distribuidoras: `#d=<slug>&tela=<id>`, todas em `#distribuidoras` e as de um estado em `#distribuidoras=<sigla>`.
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
  * Quanto tempo a luz demora para voltar: `#quanto-tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
- * Páginas fixas: `#direitos` (regras da ANEEL), `#mcp` (conector para assistentes), `#empresas`, `#prefeituras`,
+ * Páginas fixas: `#direitos` (regras da ANEEL), `#calculadora-solar`, `#mcp` (conector para assistentes), `#empresas`, `#prefeituras`,
  * `#sobre` (o projeto) e `#privacidade`.
  */
 export type Route =
@@ -32,14 +32,15 @@ export interface DurationRoute {
   readonly code: string | null;
 }
 
-/** Páginas sem parâmetro: direitos, conector, os dois públicos, projeto, política de privacidade e a de endereço que não existe. */
+/** Páginas sem parâmetro: direitos, calculadora solar, conector, os dois públicos, projeto, política de privacidade e a de endereço que não existe. */
 export interface FixedPage {
-  readonly kind: 'rights' | 'assistant' | 'companies' | 'cityHalls' | 'project' | 'privacy' | 'notFound';
+  readonly kind: 'rights' | 'solar' | 'assistant' | 'companies' | 'cityHalls' | 'project' | 'privacy' | 'notFound';
 }
 
 export const SEARCH_HASH = '#busca';
 export const RIGHTS_HASH = '#direitos';
 export const DURATION_HASH = '#quanto-tempo-sem-luz';
+export const SOLAR_HASH = '#calculadora-solar';
 export const ASSISTANT_HASH = '#mcp';
 export const COMPANIES_HASH = '#empresas';
 export const CITY_HALLS_HASH = '#prefeituras';
@@ -53,6 +54,7 @@ const NAMED_PAGES: ReadonlyMap<string | undefined, FixedPage | DurationRoute> = 
   FixedPage | DurationRoute
 >([
   ['direitos', { kind: 'rights' }],
+  [SOLAR_HASH.slice(1), { kind: 'solar' }],
   ['mcp', { kind: 'assistant' }],
   ['empresas', { kind: 'companies' }],
   ['prefeituras', { kind: 'cityHalls' }],
@@ -90,6 +92,7 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
     case 'duration':
       return { kind: 'duration', code: anchor.code };
     case 'rights':
+    case 'solar':
     case 'assistant':
     case 'companies':
     case 'cityHalls':

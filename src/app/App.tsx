@@ -17,6 +17,7 @@ import { PlacePage } from '../ui/pages/PlacePage.tsx';
 import { PrivacyPage } from '../ui/pages/PrivacyPage.tsx';
 import { ProjectPage } from '../ui/pages/ProjectPage.tsx';
 import { RightsPage } from '../ui/pages/RightsPage.tsx';
+import { SolarPage } from '../ui/pages/SolarPage.tsx';
 import { useHashRoute, type HashRouteState } from './routing/useHashRoute.ts';
 
 /** A página de cada rota. */
@@ -40,6 +41,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <DurationPage code={route.code} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'rights':
       return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'solar':
+      return <SolarPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'assistant':
       return <AssistantPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'companies':
@@ -66,7 +69,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#mcp`, `#empresas`, `#prefeituras`, `#sobre`, `#privacidade`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#calculadora-solar`, `#mcp`, `#empresas`, `#prefeituras`, `#sobre`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

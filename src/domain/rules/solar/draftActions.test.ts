@@ -78,7 +78,7 @@ describe('mudanças na lista', () => {
   });
 
   it('recomeçar volta à casa comum e guarda só a cidade', () => {
-    const draft = run({ type: 'city', code: '2304400' }, { type: 'remove', id: 'ferro' }, { type: 'budget', value: 5 }, { type: 'restart' });
-    expect(draft).toEqual({ ...EMPTY_DRAFT, city: '2304400' });
+    const draft = run({ type: 'city', code: '2304400' }, { type: 'distributor', code: 'enel_ce' }, { type: 'remove', id: 'ferro' }, { type: 'budget', value: 5 }, { type: 'restart' });
+    expect(draft).toEqual({ ...EMPTY_DRAFT, city: '2304400', distributor: 'enel_ce' });
   });
 });

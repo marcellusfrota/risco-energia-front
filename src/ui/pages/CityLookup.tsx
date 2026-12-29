@@ -13,6 +13,8 @@ interface Props {
   readonly texts: { readonly label: string; readonly off: string; readonly offline: string };
   /** Por que a pessoa caiu aqui (cidade desconhecida no endereço); o campo já vem com o foco. */
   readonly initialError?: string | null;
+  /** A pessoa pediu para trocar de cidade: o campo recebe o foco. */
+  readonly takeFocus?: boolean;
   readonly onPick: (city: SearchCity) => void;
 }
 
@@ -20,14 +22,14 @@ interface Props {
  * Busca de cidade das páginas de apoio. Sem a API, um aviso e o botão de tentar de novo; sem internet, só
  * o aviso, porque ela volta sozinha.
  */
-export function CityLookup({ search, texts, initialError = null, onPick }: Props) {
+export function CityLookup({ search, texts, initialError = null, takeFocus = false, onPick }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const online = useOnline();
   const ready = search.status === 'ready';
 
   useEffect(() => {
-    if (ready && initialError !== null) inputRef.current?.focus();
-  }, [ready, initialError]);
+    if (ready && (initialError !== null || takeFocus)) inputRef.current?.focus();
+  }, [ready, initialError, takeFocus]);
 
   switch (search.status) {
     case 'error':

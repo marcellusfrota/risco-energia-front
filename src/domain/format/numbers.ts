@@ -8,6 +8,11 @@ export function formatNumber(x: Maybe, digits = 1): string {
   return x.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+/** Até `maximum` casas, sem zeros à direita: 5,12 e 5. */
+export function formatDecimal(x: number, maximum = 2): string {
+  return x.toLocaleString('pt-BR', { maximumFractionDigits: maximum });
+}
+
 export function formatInteger(x: Maybe): string {
   return x == null ? UNKNOWN : Math.round(x).toLocaleString('pt-BR');
 }
