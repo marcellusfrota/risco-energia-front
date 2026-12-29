@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import type { ApplianceList } from '../../domain/models/appliance.ts';
 import { solarReport } from '../../domain/rules/solar/report.ts';
+import { printSheet } from '../../domain/rules/solar/sheet.ts';
 import { useToday } from '../hooks/useToday.ts';
 import { ApplianceSection } from './ApplianceSection.tsx';
 import { CityStep } from './CityStep.tsx';
@@ -17,6 +18,7 @@ export function SolarCalculator({ appliances: { types, sources } }: { appliances
   const place = city.status === 'ready' ? city.data : null;
   const today = useToday();
   const report = useMemo(() => solarReport({ draft, items, place }, today), [draft, items, place, today]);
+  const sheet = useMemo(() => printSheet({ draft, items, place, report }, today), [draft, items, place, report, today]);
   // Ao recomeçar, os campos são refeitos: o que estava digitado neles não pode sobrar.
   const [restarts, setRestarts] = useState(0);
   useAnnounceSummary(report.summary);
@@ -40,7 +42,7 @@ export function SolarCalculator({ appliances: { types, sources } }: { appliances
             setRestarts((count) => count + 1);
           }}
         />
-        <Results draft={draft} city={city} report={report} dispatch={dispatch} />
+        <Results draft={draft} city={city} report={report} sheet={sheet} dispatch={dispatch} />
       </Fragment>
       <Method sources={sources} />
     </>

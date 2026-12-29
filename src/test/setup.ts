@@ -25,6 +25,13 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+// O jsdom conhece <dialog>, mas não o abre como janela.
+HTMLDialogElement.prototype.showModal = function showModal() { this.setAttribute('open', ''); };
+HTMLDialogElement.prototype.close = function close() {
+  this.removeAttribute('open');
+  this.dispatchEvent(new Event('close'));
+};
+
 class NoopObserver {
   observe = vi.fn();
   unobserve = vi.fn();

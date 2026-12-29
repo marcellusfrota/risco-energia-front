@@ -1,0 +1,19 @@
+/* Janela por cima da página: a rolagem dela não passa para a página de trás. */
+@layer base {
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Com a folha pronta (janela "Imprimir lista" aberta), só ela vai para o papel. Fora das camadas, para valer mais que o
+   `display` de qualquer componente. */
+@media print {
+  body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
+    display: none;
+  }
+}

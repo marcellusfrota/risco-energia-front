@@ -70,15 +70,15 @@ export function ApplianceRow({ item, type, dispatch, onRemove }: Props) {
             />
             Fica ligado sem luz
           </label>
+          {type?.group != null && (
+            <ModelChoice
+              group={type.group}
+              name={name}
+              chosen={item.model}
+              onChoose={(model, unit) => { dispatch({ type: 'model', id, model, unit, appliance: type }); }}
+            />
+          )}
         </div>
-        {type?.group != null && (
-          <ModelChoice
-            group={type.group}
-            name={name}
-            chosen={item.model}
-            onChoose={(model, unit) => { dispatch({ type: 'model', id, model, unit, appliance: type }); }}
-          />
-        )}
       </div>
     </li>
   );

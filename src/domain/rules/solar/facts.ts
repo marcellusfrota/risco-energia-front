@@ -15,6 +15,12 @@ export interface Fact {
   readonly detail: string;
 }
 
+/** Um valor em reais e o que ele cobre. */
+export interface Amount {
+  readonly value: string;
+  readonly detail: string;
+}
+
 type Terms = Pick<SolarInput, 'settings' | 'price' | 'tariff' | 'year'>;
 
 const panelsCount = ({ count }: Panels) => `${formatInteger(count)} ${plural(count, 'painel', 'painéis')}`;
@@ -98,6 +104,16 @@ export function billNote(result: SolarResult | null, { price, tariff, year }: Te
   }
   if (cost.chargeYear === null || cost.chargeYear === year) return null;
   return `O encargo de ${year} ainda não estava publicado quando fizemos esta conta. Ela usa o de ${cost.chargeYear}.`;
+}
+
+/** O gasto de hoje, sem painéis; vazio sem preço. */
+export function billAmounts(bill: SolarResult['bill']): readonly Amount[] {
+  if (bill === null) return [];
+  return [
+    { value: formatMoney(bill.month), detail: 'por mês' },
+    { value: formatMoney(bill.year), detail: 'por ano' },
+    { value: formatMoney(bill.decade), detail: 'em 10 anos, sem contar aumento de tarifa' },
+  ];
 }
 
 /** O resultado em poucas palavras: acompanha a lista na tela e é o que o leitor de tela anuncia. */

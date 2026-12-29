@@ -1,5 +1,5 @@
 import type { ApplianceUsage } from '../../models/appliance.ts';
-import type { Connection, Mode } from './settings.ts';
+import type { Chemistry, Connection, Mode } from './settings.ts';
 
 export const SOLAR_TITLE = 'Calculadora de energia solar';
 export const SOLAR_LEAD =
@@ -51,9 +51,18 @@ export const noPriceOf = (distributor: string) => `Ainda não temos o preço da 
 export const CITY_UNAVAILABLE = 'Os dados da cidade não estão disponíveis agora.';
 export const OWN_PRICE_HELP = 'Divida o total da conta pelo consumo em kWh. Assim os impostos já entram.';
 
+/** A folha impressa. O endereço vai por extenso, para quem lê no papel. */
+export const SHEET_TITLE = 'Lista para energia solar';
+export const SHEET_ADDRESS = 'luzometro.com.br/calculadora-solar';
+
 export const MODES: readonly { readonly id: Mode; readonly name: string; readonly detail: string }[] = [
   { id: 'grid', name: 'Com a rede da rua', detail: 'Sistema híbrido: a rede, os painéis e a bateria trabalham juntos.' },
   { id: 'offGrid', name: 'Sem a rede da rua', detail: 'Sistema off-grid: só painéis e bateria.' },
+];
+
+export const CHEMISTRIES: readonly { readonly id: Chemistry; readonly name: string }[] = [
+  { id: 'lithium', name: 'Lítio' },
+  { id: 'lead', name: 'Chumbo' },
 ];
 
 export const CONNECTIONS: readonly { readonly id: Connection; readonly name: string }[] = [

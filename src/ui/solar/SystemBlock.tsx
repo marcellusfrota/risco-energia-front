@@ -3,6 +3,7 @@ import type { SolarReport } from '../../domain/rules/solar/report.ts';
 import type { Mode } from '../../domain/rules/solar/settings.ts';
 import { MODES } from '../../domain/rules/solar/texts.ts';
 import { Note, Paragraph } from '../components/text.tsx';
+import { FactList } from './FactList.tsx';
 import { CHOICE_INPUT, SUBHEADING } from './styles.ts';
 
 interface Props {
@@ -38,14 +39,7 @@ export function SystemBlock({ report: { facts, billNote, outage }, mode, dispatc
           </label>
         ))}
       </fieldset>
-      <ul className="grid gap-4">
-        {facts.map(({ id, value, detail }) => (
-          <li key={id} className="grid border-l-4 border-data pl-4">
-            <span className="font-title text-[1.5rem] leading-tight font-bold">{value}</span>
-            <span className="text-note text-ink-2">{detail}</span>
-          </li>
-        ))}
-      </ul>
+      <FactList facts={facts} />
       {billNote !== null && <Note>{billNote}</Note>}
       {outage !== null && <Paragraph>{outage}</Paragraph>}
     </div>

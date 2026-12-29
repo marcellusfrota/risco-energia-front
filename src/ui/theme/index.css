@@ -11,6 +11,7 @@
 @import '@fontsource/atkinson-hyperlegible/700.css';
 
 @import './state-select.css';
+@import './print.css';
 
 @theme {
   --color-*: initial;

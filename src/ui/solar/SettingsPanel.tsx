@@ -1,15 +1,10 @@
 import type { DraftAction } from '../../domain/rules/solar/draftActions.ts';
 import { BATTERY_KWH, OUTAGE_HOURS, PANEL_WATTS } from '../../domain/rules/solar/limits.ts';
-import type { Chemistry, Settings } from '../../domain/rules/solar/settings.ts';
-import { CONNECTIONS } from '../../domain/rules/solar/texts.ts';
+import type { Settings } from '../../domain/rules/solar/settings.ts';
+import { CHEMISTRIES, CONNECTIONS } from '../../domain/rules/solar/texts.ts';
 import { AccordionItem } from '../components/AccordionItem.tsx';
 import { NumberField } from './NumberField.tsx';
 import { RadioGroup } from './RadioGroup.tsx';
-
-const CHEMISTRIES: readonly { readonly id: Chemistry; readonly name: string }[] = [
-  { id: 'lithium', name: 'Lítio' },
-  { id: 'lead', name: 'Chumbo' },
-];
 
 interface Props {
   readonly settings: Settings;
