@@ -10,6 +10,7 @@ import type { StateOverview } from '../domain/models/state.ts';
 import type { StateRef, StateSummary } from '../domain/models/states.ts';
 import { fakeGateway } from './fakeGateway.ts';
 import { piratiningaPage } from './fixtures-distributors.ts';
+import { neoenergiaBrasiliaTariff } from './fixtures-solar.ts';
 import { saoPaulo, spMeta, spState, states } from './fixtures-sp.ts';
 
 const NEOENERGIA = { code: 'neoenergia_brasilia', name: 'Neoenergia Brasília' };
@@ -76,7 +77,9 @@ export const dfCities: StateCities = {
 
 export const dfDistributors: DistributorList = {
   dataUntil: '2026-10-31',
-  items: [{ ...NEOENERGIA, customers: 7000, circuits: 2, municipalitiesWithSheet: 1, municipalitiesWithoutSheet: 0 }],
+  items: [{
+    ...NEOENERGIA, customers: 7000, circuits: 2, municipalitiesWithSheet: 1, municipalitiesWithoutSheet: 0, tariff: neoenergiaBrasiliaTariff,
+  }],
 };
 
 export const neoenergiaBrasiliaPage: DistributorPage = {

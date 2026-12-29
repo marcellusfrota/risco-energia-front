@@ -25,7 +25,7 @@ describe('Política de privacidade', () => {
     const main = within(screen.getByRole('main'));
     expect(main.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(POLICY_SECTIONS.map((s) => s.title));
     for (const section of POLICY_SECTIONS) for (const paragraph of section.text) expect(main.getByText(paragraph)).toBeInTheDocument();
-    expect(main.getByText(/Em vigor desde 27\/12\/2026/)).toBeInTheDocument();
+    expect(main.getByText(/Em vigor desde 29\/12\/2026/)).toBeInTheDocument();
     expect(main.getByRole('link', { name: 'contato@luzometro.com.br' })).toHaveAttribute('href', 'mailto:contato@luzometro.com.br');
     // Pedido sobre dados pessoais não pode ir para uma página pública.
     expect(main.queryByRole('link', { name: /GitHub/ })).not.toBeInTheDocument();

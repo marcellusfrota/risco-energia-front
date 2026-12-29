@@ -15,13 +15,17 @@ function column(name: string) {
 }
 
 describe('rodapé', () => {
-  it('três colunas, cada link com o endereço da página dele', async () => {
+  it('quatro colunas, cada link com o endereço da página dele', async () => {
     renderWithProviders(<Footer />);
     await screen.findByText('Anuncie');
     expect(column('Falta de luz')).toEqual([
       ['Estou sem luz', '#sem-luz'],
       ['Tempo sem luz', '#quanto-tempo-sem-luz'],
       ['Seus direitos', '#direitos'],
+    ]);
+    expect(column('Energia solar')).toEqual([
+      ['Calculadora solar', '#calculadora-solar'],
+      ['Taxação do sol', '#taxacao-do-sol'],
     ]);
     expect(column('Consultar')).toEqual([
       ['Cidades', '#busca'],

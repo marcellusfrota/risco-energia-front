@@ -2,7 +2,7 @@
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
 // (distribuidora/<slug>/index.html), das listagens (distribuidoras/index.html e distribuidoras/<slug>/index.html) e de
 // quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
-// (quanto-tempo-sem-luz/index.html, direitos/index.html, mcp/index.html, empresas/index.html, prefeituras/index.html, sobre/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
+// (quanto-tempo-sem-luz/index.html, calculadora-solar/index.html, taxacao-do-sol/index.html, direitos/index.html, mcp/index.html, empresas/index.html, prefeituras/index.html, sobre/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
 // o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
-import { ASSISTANT_HASH, DURATION_HASH, placePath, PRIVACY_HASH, PROJECT_HASH, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
+import { ASSISTANT_HASH, DURATION_HASH, placePath, PRIVACY_HASH, PROJECT_HASH, RIGHTS_HASH, SOLAR_HASH, statePath, SUN_TAX_HASH } from '../src/domain/rules/addresses.ts';
 import { buildAssistantData } from '../src/domain/rules/assistant/data.ts';
 import { assistantSummary } from '../src/domain/rules/assistant/staticSummary.ts';
 import { policySummary } from '../src/domain/rules/privacy/policySummary.ts';
@@ -30,9 +30,11 @@ import { AUDIENCES } from '../src/domain/rules/audience/audiences.ts';
 import { audienceSummary } from '../src/domain/rules/audience/staticSummary.ts';
 import { projectSummary } from '../src/domain/rules/project/staticSummary.ts';
 import { rightsSummary } from '../src/domain/rules/rights/staticSummary.ts';
+import { solarSummary } from '../src/domain/rules/solar/staticSummary.ts';
 import { soleCity } from '../src/domain/rules/soleCity.ts';
 import { statePhrases } from '../src/domain/rules/states.ts';
 import { staticSummary } from '../src/domain/rules/staticSummary.ts';
+import { sunTaxSummary } from '../src/domain/rules/sunTax/staticSummary.ts';
 import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutSheet.ts';
 import { ApiLuzometroGateway } from '../src/infrastructure/api/apiLuzometroGateway.ts';
 import { createHttpClient } from '../src/infrastructure/http/httpClient.ts';
@@ -153,13 +155,23 @@ function requireDuration({ meta, duration }) {
   return { meta, duration };
 }
 
-/** As páginas de um endereço só, tempo de volta, direitos, conector, os dois públicos, projeto e privacidade: o nome é o do hash e o de `data-pagina`. */
-function helpPages(states) {
+/** Sem nenhum preço, o artigo e a calculadora iriam ao ar sem valor: os dados novos sobem antes do site. */
+function requirePrices(distributors) {
+  if (distributors.every(({ tariff }) => tariff == null)) {
+    throw new Error('A API não tem o preço da energia de nenhuma distribuidora: publique a API e os arquivos novos antes do front. Nada foi gerado.');
+  }
+  return distributors;
+}
+
+/** As páginas de um endereço só, tempo de volta, calculadora solar, taxação do sol, direitos, conector, os dois públicos, projeto e privacidade: o nome é o do hash e o de `data-pagina`. */
+function helpPages(states, distributors, today) {
   const page = (hash, summary) => ({
     kind: 'help', attribute: 'data-pagina', code: hash.slice(1), name: summary.heading, path: `/${hash.slice(1)}`, summary,
   });
   return [
     page(DURATION_HASH, durationSummary(states.map(requireDuration))),
+    page(SOLAR_HASH, solarSummary()),
+    page(SUN_TAX_HASH, sunTaxSummary(requirePrices(distributors), today)),
     page(RIGHTS_HASH, rightsSummary()),
     page(ASSISTANT_HASH, assistantSummary()),
     ...AUDIENCES.map((audience) => page(audience.hash, audienceSummary(audience))),
@@ -185,7 +197,7 @@ export async function collectSite(gateway, today = new Date()) {
     states.push({ meta, cities, duration });
   }
   return {
-    pages: [...pages, allDistributorsPage(), ...outagePages(distributors), ...helpPages(states)],
+    pages: [...pages, allDistributorsPage(), ...outagePages(distributors), ...helpPages(states, distributors, isoDay(today))],
     assistant: buildAssistantData({ states, site: SITE, generatedOn: isoDay(today) }),
   };
 }

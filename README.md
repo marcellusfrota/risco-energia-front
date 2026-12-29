@@ -10,6 +10,8 @@ A interface do [Luzômetro](https://luzometro.com.br), que estima com dados púb
 - a perspectiva da quadra chuvosa, só no Ceará;
 - a probabilidade de uma interrupção relevante na próxima semana e no próximo mês.
 
+Há também três ferramentas: como avisar a distribuidora quando falta luz, em quanto tempo a luz costuma voltar e uma **calculadora de energia solar e baterias**, com um artigo sobre a cobrança de quem tem painel (a "taxação do sol").
+
 As outras 253 cidades (16 no Ceará, 3 no Espírito Santo e 234 em São Paulo) têm uma página que explica por que não têm ficha própria. Os dados tratam o Distrito Federal como uma cidade só: a página de Brasília responde pelos dois endereços.
 
 Os dados vêm só da API, que está em [risco-energia-api](https://github.com/marcellusfrota/risco-energia-api), junto com a pesquisa e o modelo.
@@ -48,6 +50,7 @@ As dependências só apontam para dentro: o domínio não conhece React nem `fet
 - **Tom sóbrio:** os riscos aparecem como estimativas, sem alarme.
 - **Páginas estáticas por lugar** (`estado/<slug>/` e `cidade/<slug>/`, com e sem ficha), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos. Endereço que não existe recebe uma página própria (`404.html`), com o código 404.
 - **Instalável, com os contatos de emergência sem internet:** o navegador guarda uma cópia pequena do site (`scripts/offline/worker.js`), que só entra em uso quando a rede falha. Com ela abrem os contatos das distribuidoras e os direitos de quem ficou sem luz. Os números das cidades vêm sempre da API.
+- **Calculadora de energia solar:** a conta é feita no navegador, por funções puras (`src/domain/rules/solar/`), e a lista da pessoa fica só no aparelho dela. A API entrega os preços, o sol de cada cidade e os aparelhos; a lista de modelos, maior, só é baixada quando a pessoa abre "Sei o modelo". A calculadora não indica marca, loja nem produto da vitrine.
 - **Aba Produtos:** publicidade marcada como tal, com links `rel="sponsored"`. Ela não depende da cidade nem dos números de risco.
 
 ## Uso local

@@ -16,11 +16,17 @@ Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja 
 - Os circuitos de média tensão do município. Um circuito é um trecho da rede que sai de uma subestação; uma cidade costuma ter vários.
 - Nas cidades sem ficha própria, o motivo: energia que chega por circuitos de cidades vizinhas, dados incompletos ou nenhum registro no ano.
 
+### Energia solar
+
+- Calculadora em https://luzometro.com.br/calculadora-solar: a pessoa monta a lista de aparelhos e vê o gasto com energia no preço da distribuidora dela, quantos painéis, quantas baterias e que inversor a casa pediria, com ou sem a rede da rua. É uma estimativa, sem indicar marca nem loja. A lista fica só no aparelho da pessoa.
+- Artigo em https://luzometro.com.br/taxacao-do-sol: o que é a "taxação do sol", o percentual do Fio B de cada ano, o encargo novo de 2027 e quanto custa, em cada distribuidora, a energia que vai para a rede e volta. Com a norma, o link e a data da leitura.
+
 ### De onde vêm os números
 
 - Interrupções que as distribuidoras informam à ANEEL, publicadas como dados abertos, com cerca de dois meses de atraso.
 - Base de Dados Geográfica da Distribuidora (BDGD), da ANEEL.
 - Nomes dos municípios: IBGE.
+- Na calculadora: preços da energia da ANEEL, consumo dos aparelhos do Inmetro, da Cemig e dos fabricantes, e sol médio de cada cidade da NASA.
 
 ## Site
 

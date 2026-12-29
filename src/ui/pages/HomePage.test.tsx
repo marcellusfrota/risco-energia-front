@@ -50,10 +50,11 @@ describe('tela inicial', () => {
     expect(history.compareDocumentPosition(tools)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it('a calculadora ainda não existe: aparece desativada, com o aviso', async () => {
+  it('a calculadora de energia solar abre, e nenhuma ferramenta fica prometida', async () => {
     renderWithProviders(<HomePage {...props} />);
-    const calculator = await screen.findByRole('button', { name: /^Calculadora de painel solar\s*Em breve$/ });
-    expect(calculator).toBeDisabled();
+    const calculator = await screen.findByRole('link', { name: 'Calculadora de energia solar' });
+    expect(calculator).toHaveAttribute('href', '#calculadora-solar');
+    expect(screen.queryByText('Em breve')).not.toBeInTheDocument();
   });
 
   it('a novidade do Claude vem depois dos botões e fecha a página', async () => {

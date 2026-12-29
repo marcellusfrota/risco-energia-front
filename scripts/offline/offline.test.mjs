@@ -73,7 +73,9 @@ describe('o que entra na cópia', () => {
     expect(pages['/distribuidoras']).toBe(' data-distribuidoras=""');
     // Só a busca precisa da API, e a página diz isso sozinha.
     expect(pages['/quanto-tempo-sem-luz']).toBe(' data-pagina="quanto-tempo-sem-luz"');
-    expect(Object.keys(pages)).toHaveLength(1 + 1 + 11 + 7 + 1);
+    expect(pages['/taxacao-do-sol']).toBe(' data-pagina="taxacao-do-sol"');
+    expect(pages['/calculadora-solar']).toBe(' data-pagina="calculadora-solar"');
+    expect(Object.keys(pages)).toHaveLength(1 + 1 + 11 + 9 + 1);
   });
 });
 

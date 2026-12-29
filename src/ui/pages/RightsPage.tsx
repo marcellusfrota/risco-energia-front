@@ -1,7 +1,8 @@
 import { formatDate } from '../../domain/format/dates.ts';
+import { SUN_TAX_HASH } from '../../domain/rules/addresses.ts';
 import { outageHash } from '../../domain/rules/outage/links.ts';
 import {
-  RIGHTS_DISCLAIMER, RIGHTS_LEAD, RIGHTS_OTHER, RIGHTS_OTHER_SOURCE, RIGHTS_TITLE,
+  RIGHTS_DISCLAIMER, RIGHTS_LEAD, RIGHTS_OTHER, RIGHTS_OTHER_SOURCE, RIGHTS_TITLE, RIGHTS_TO_SUN_TAX,
 } from '../../domain/rules/rights/texts.ts';
 import { RIGHT_TOPICS } from '../../domain/rules/rights/topics.ts';
 import { AccordionItem } from '../components/AccordionItem.tsx';
@@ -41,6 +42,9 @@ export function RightsPage({ moveFocus, navigationId }: Props) {
       <div className="grid gap-3">
         <a href={outageHash()} className="inline-block justify-self-start py-[0.55rem] font-bold">
           Está sem luz? Veja como avisar a distribuidora
+        </a>
+        <a href={SUN_TAX_HASH} className="inline-block justify-self-start py-[0.55rem] font-bold">
+          {RIGHTS_TO_SUN_TAX}
         </a>
         <Note>{RIGHTS_OTHER}</Note>
         <SourceLinks sources={[RIGHTS_OTHER_SOURCE]} />

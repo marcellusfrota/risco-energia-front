@@ -9,6 +9,9 @@ export const enelCeTariff: Tariff = {
 export const enelSpTariff: Tariff = {
   full: 0.78938, compensated: 0.50978, wireB: 0.21208, validFrom: '2026-07-04', validUntil: '2027-07-03', checkedOn: '2026-12-29',
 };
+export const neoenergiaBrasiliaTariff: Tariff = {
+  full: 0.83429, compensated: 0.5057, wireB: 0.15179, validFrom: '2026-10-22', validUntil: '2027-10-21', checkedOn: '2026-12-29',
+};
 export const fortalezaSun: Sun = { year: 5.49, worstMonth: 4.46 };
 export const saoPauloSun: Sun = { year: 4.64, worstMonth: 4.13 };
 

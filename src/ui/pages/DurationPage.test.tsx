@@ -53,6 +53,8 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     // Fora do rodapé, que leva a esta página em todo lugar.
     const others = screen.getAllByRole('link').filter((link) => link.closest('footer') === null && link.getAttribute('href') === '#quanto-tempo-sem-luz');
     expect(others.map((link) => link.textContent)).toEqual(['Fortaleza: trocar cidade']);
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Quer ter luz quando ela falta? Calcule painéis e baterias' }))
+      .toHaveAttribute('href', '#calculadora-solar');
     await waitFor(() => { expect(title).toHaveFocus(); });
   });
 

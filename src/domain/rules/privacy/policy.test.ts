@@ -18,6 +18,12 @@ describe('política de privacidade', () => {
     expect(text).not.toMatch(/não guarda nada no seu navegador/);
   });
 
+  it('conta que a lista da calculadora fica só no aparelho, e ensina a apagar', () => {
+    expect(text).toMatch(/calculadora de energia solar guarda no seu aparelho a lista que você montou, a cidade e o preço que você informou/);
+    expect(text).toMatch(/A lista não é enviada/);
+    expect(text).toMatch(/Para apagar, limpe os dados do site no navegador/);
+  });
+
   it('cobre o conector, as empresas que hospedam, a loja e o formulário', () => {
     expect(POLICY_SECTIONS.map((section) => section.title)).toEqual([
       'No site', 'No Claude e em outros assistentes', 'Outras empresas', 'O que não fazemos', 'Dúvidas e pedidos',
@@ -37,7 +43,7 @@ describe('política de privacidade', () => {
     expect(summary.heading).toBe('Política de privacidade');
     const html = summary.paragraphs.join(' ');
     for (const section of POLICY_SECTIONS) for (const paragraph of section.text) expect(html).toContain(paragraph);
-    expect(html).toContain('27/12/2026');
+    expect(html).toContain('29/12/2026');
     expect(html).toContain('contato@luzometro.com.br');
   });
 });

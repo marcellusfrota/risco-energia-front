@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NotFoundError } from '../src/application/errors.ts';
-import { fakeGateway } from '../src/test/fakeGateway.ts';
+import { fakeGateway as plainGateway } from '../src/test/fakeGateway.ts';
 import { ceCities, fortaleza } from '../src/test/fixtures.ts';
 import { brasilia, dfGateway } from '../src/test/fixtures-df.ts';
 import { spCities } from '../src/test/fixtures-sp.ts';
+import { solarGateway as fakeGateway } from '../src/test/solarGateway.ts';
 import { canonicalPages, collectSite } from './paginas.mjs';
 import { planUploads } from './publish-plan.mjs';
 
@@ -33,7 +34,7 @@ describe('páginas estáticas: coleta na API', () => {
     const paths = (await collectSite(fakeGateway({ getMunicipality }))).pages.map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
-    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'quanto-tempo-sem-luz', 'empresas', 'prefeituras', 'sobre', 'distribuidoras']));
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'quanto-tempo-sem-luz', 'empresas', 'prefeituras', 'sobre', 'distribuidoras', 'calculadora-solar', 'taxacao-do-sol']));
   });
 
   it('a lista de todas as distribuidoras leva a cada uma, com a marca vazia', async () => {
@@ -109,7 +110,7 @@ describe('páginas estáticas: coleta na API', () => {
     expect(pages.find((p) => p.path === '/prefeituras')).toMatchObject({
       kind: 'help', attribute: 'data-pagina', code: 'prefeituras', name: 'A falta de luz no seu município, em números',
     });
-    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(7);
+    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(9);
   });
 
   it('a página do tempo de volta traz o número e o período de cada estado, sem a chance', async () => {
@@ -126,6 +127,26 @@ describe('páginas estáticas: coleta na API', () => {
     expect(text).toContain('No Distrito Federal, em pelo menos 9 de cada 10 vezes');
     expect(text).toContain('não diz quando a sua luz volta');
     expect(text).not.toMatch(/chance/);
+  });
+
+  it('junta a calculadora e o artigo, com os valores de cada distribuidora no dia da geração', async () => {
+    const { pages } = await collectSite(fakeGateway({ getMunicipality }), new Date('2026-12-29T12:00:00Z'));
+    expect(pages.find((p) => p.path === '/calculadora-solar')).toMatchObject({
+      kind: 'help', attribute: 'data-pagina', code: 'calculadora-solar', name: 'Calculadora de energia solar',
+      summary: { link: { href: '/taxacao-do-sol' } },
+    });
+    const article = pages.find((p) => p.path === '/taxacao-do-sol');
+    expect(article).toMatchObject({
+      kind: 'help', attribute: 'data-pagina', code: 'taxacao-do-sol', name: 'Taxação do sol: o que é e quanto pesa na conta',
+      summary: { link: { href: '/calculadora-solar' } },
+    });
+    const text = article.summary.paragraphs.join(' ');
+    expect(text).toMatch(/Enel CE: R\$\s70,18 sem painel, R\$\s17,02 em 2026 e R\$\s34,38 em 2027\./);
+    expect(text).toMatch(/CPFL Piratininga: .*Enel SP: /);
+  });
+
+  it('para se a API ainda não tiver o preço da energia: os dados vão ao ar antes do site', async () => {
+    await expect(collectSite(plainGateway({ getMunicipality }))).rejects.toThrow(/A API não tem o preço da energia de nenhuma distribuidora/);
   });
 
   it('para se a API ainda não tiver o tempo de volta: os dados vão ao ar antes do site', async () => {

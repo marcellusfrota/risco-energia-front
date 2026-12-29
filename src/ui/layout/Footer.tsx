@@ -5,10 +5,8 @@ import { footerColumns, type FooterLink } from './footerLinks.ts';
 import { ON_INK } from './onInk.ts';
 
 // A largura que conta é a das colunas, medida com o tamanho da letra: com a letra aumentada, elas voltam a ficar uma
-// embaixo da outra. Em duas colunas, a última ocupa a linha toda, com os links também em dois.
-const COLUMNS = 'grid gap-x-6 gap-y-8 @min-[16.5rem]:grid-cols-2 @min-[27rem]:grid-cols-3';
-const COLUMN = 'grid content-start gap-1 @min-[16.5rem]:last:col-span-2 @min-[27rem]:last:col-span-1';
-const LINKS = 'grid gap-x-6 @min-[16.5rem]:group-last/column:grid-cols-2 @min-[27rem]:group-last/column:grid-cols-1';
+// embaixo da outra.
+const COLUMNS = 'grid gap-x-6 gap-y-8 @min-[16.5rem]:grid-cols-2 @min-[34rem]:grid-cols-4';
 
 function FooterItem({ href, text, newTab }: FooterLink) {
   return (
@@ -37,11 +35,11 @@ export function Footer() {
           <nav aria-label="Rodapé" className="@container">
             <div className={COLUMNS}>
               {columns.map((column) => (
-                <div key={column.id} className={`group/column ${COLUMN}`}>
+                <div key={column.id} className="grid content-start gap-1">
                   <h2 id={column.id} className="font-bold text-sun">
                     {column.title}
                   </h2>
-                  <ul aria-labelledby={column.id} className={LINKS}>
+                  <ul aria-labelledby={column.id}>
                     {column.links.map((link) => (
                       <li key={link.href}>
                         <FooterItem {...link} />

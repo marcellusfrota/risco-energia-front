@@ -12,6 +12,9 @@ export const DURATION_SEARCH = {
   offline: 'Sem internet, a busca por cidade não funciona. Ela volta sozinha com a internet.',
 };
 
+/** O caminho para quem quer ter luz na próxima falta. */
+export const TO_SOLAR = 'Quer ter luz quando ela falta? Calcule painéis e baterias';
+
 /** Fica junto do resultado: ninguém pode ler o número como promessa de volta. */
 export const NOT_A_FORECAST = {
   title: 'Está sem luz agora?',

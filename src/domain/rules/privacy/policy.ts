@@ -1,11 +1,11 @@
 /**
- * Política de privacidade (`#privacidade`), conferida em 2026-12-27 no código e na configuração dos
+ * Política de privacidade (`#privacidade`), conferida em 2026-12-29 no código e na configuração dos
  * serviços: a API registra data, hora, endereço pedido e resultado, sem IP, por 14 dias; as
  * distribuições do site e o conector não gravam registro de acesso; a cópia no aparelho é a de
- * `scripts/offline/worker.js`. Mudou algum deles? Mude aqui.
+ * `scripts/offline/worker.js`, e a lista da calculadora solar, a de `localSolarDraft.ts`. Mudou algum deles? Mude aqui.
  */
 export const POLICY_TITLE = 'Política de privacidade';
-export const POLICY_SINCE = '2026-12-27';
+export const POLICY_SINCE = '2026-12-29';
 /** Contato do projeto: recebe pedidos que não cabem numa página pública. */
 export const CONTACT_EMAIL = 'contato@luzometro.com.br';
 
@@ -23,6 +23,7 @@ export const POLICY_SECTIONS: readonly PolicySection[] = [
     text: [
       'O site não usa cookies nem ferramenta que acompanha visitantes.',
       'Para abrir os contatos das distribuidoras e os seus direitos sem internet, ele guarda no seu aparelho uma cópia das próprias páginas. A cópia não tem dados seus. Para apagar, remova o aplicativo, se instalou, e limpe os dados do site no navegador.',
+      'A calculadora de energia solar guarda no seu aparelho a lista que você montou, a cidade e o preço que você informou, para você continuar depois. A lista não é enviada. Para apagar, limpe os dados do site no navegador.',
       'Quando uma página busca números ou fotos, registramos a data, a hora e o que foi buscado, como a cidade. Não registramos quem buscou. Esse registro serve para achar falhas e é apagado depois de 14 dias.',
     ],
   },
