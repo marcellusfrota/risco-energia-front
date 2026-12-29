@@ -33,7 +33,7 @@ export function priceBasis({ own, distributor }: Known, today: string): PriceBas
     price: full,
     source: 'aneel',
     sentence:
-      `Preço usado: ${formatMoney(full, 2)} por kWh, da ${distributor.name}, em vigor desde ${formatDate(validFrom)}. ` +
+      `Preço usado: ${formatMoney(full, 2)} por kWh, sem impostos, da ${distributor.name}, em vigor desde ${formatDate(validFrom)}. ` +
       `Conferido na ANEEL em ${formatDate(checkedOn)}.`,
     warning: validUntil < today ? `Este preço valia até ${formatDate(validUntil)}, e o novo ainda não chegou aqui.` : null,
   };

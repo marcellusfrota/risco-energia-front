@@ -10,7 +10,7 @@ import { openSolarResult } from '../../test/solarPage.tsx';
 const HOUSE = { ...EMPTY_DRAFT, items: commonHouse };
 const FORTALEZA = { ...HOUSE, city: '2304400' };
 const BASIS = 'Preço e tempo sem luz usados na conta';
-const PRICE = /^Preço usado: R\$ 0,70 por kWh, da Enel CE, em vigor desde 26\/08\/2026\. Conferido na ANEEL em 29\/12\/2026\.$/;
+const PRICE = /^Preço usado: R\$ 0,70 por kWh, sem impostos, da Enel CE, em vigor desde 26\/08\/2026\. Conferido na ANEEL em 29\/12\/2026\.$/;
 const OUTAGE = /^Em Fortaleza, 9 de cada 10 quedas acabam em até 4 horas\. Para isso, bastaria uma bateria de /;
 
 beforeEach(async () => {

@@ -75,7 +75,7 @@ describe('Calculadora solar: como abre', () => {
     expect(within(result().getByRole('list', { name: 'Gasto com energia hoje' })).getAllByRole('listitem').map((card) => card.textContent)).toEqual([
       'R$ 216por mês', 'R$ 2.588por ano', 'R$ 25.885em 10 anos, sem contar aumento de tarifa',
     ]);
-    expect(result().getByText(/Preço usado: R\$ 0,70 por kWh, da Enel CE, em vigor desde 26\/08\/2026/)).toBeInTheDocument();
+    expect(result().getByText(/Preço usado: R\$ 0,70 por kWh, sem impostos, da Enel CE, em vigor desde 26\/08\/2026/)).toBeInTheDocument();
     expect(result().getByText('De R$ 21 a R$ 106 por mês')).toBeInTheDocument();
     expect(result().getByText('1 bateria de 5,12 kWh')).toBeInTheDocument();
     expect(result().getByText('Inversor híbrido a partir de 2,1 kW')).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe('Calculadora solar: a cidade e o preço', () => {
     await user.click(result().getByRole('button', { name: 'Escolher a distribuidora' }));
     await user.selectOptions(inStep('cidade').getByRole('combobox', { name: 'Qual é a sua distribuidora?' }), 'CPFL Piratininga');
     await goToStep(user, 'resultado');
-    expect(await findResult(/R\$ 0,76 por kWh, da CPFL Piratininga/)).toBeInTheDocument();
+    expect(await findResult(/R\$ 0,76 por kWh, sem impostos, da CPFL Piratininga/)).toBeInTheDocument();
     expect(result().getByText('R$ 233')).toBeInTheDocument();
   });
 

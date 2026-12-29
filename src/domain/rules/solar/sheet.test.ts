@@ -69,7 +69,7 @@ describe('a folha inteira', () => {
     expect(lines).toHaveLength(items.length);
     expect(consumption).toBe('307 kWh por mês');
     expect(amounts.map(({ value }) => value)).toEqual(['R$ 216', 'R$ 2.588', 'R$ 25.885']);
-    expect(price[0]).toMatch(/^Preço usado: R\$ 0,70 por kWh, da Enel CE, em vigor desde 26\/08\/2026/);
+    expect(price[0]).toMatch(/^Preço usado: R\$ 0,70 por kWh, sem impostos, da Enel CE, em vigor desde 26\/08\/2026/);
     expect(system?.title).toBe('Com a rede da rua');
     expect(system?.facts.map(({ value }) => value)).toContain('5 painéis solares de 550 W');
     expect(system?.notes).toEqual([

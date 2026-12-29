@@ -10,7 +10,7 @@ describe('o preço do kWh usado na conta', () => {
     expect(priceBasis({ own: null, distributor: enel }, TODAY)).toEqual({
       price: 0.70175,
       source: 'aneel',
-      sentence: 'Preço usado: R$ 0,70 por kWh, da Enel CE, em vigor desde 26/08/2026. Conferido na ANEEL em 29/12/2026.',
+      sentence: 'Preço usado: R$ 0,70 por kWh, sem impostos, da Enel CE, em vigor desde 26/08/2026. Conferido na ANEEL em 29/12/2026.',
       warning: null,
     });
   });
