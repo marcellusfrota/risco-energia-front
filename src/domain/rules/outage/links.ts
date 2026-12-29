@@ -16,9 +16,14 @@ export interface OutageLink {
   readonly text: string;
 }
 
-/** Links das páginas de cidade e de distribuidora: um por distribuidora com guia; sem nenhuma, a página de escolha. */
-export function outageLinks(codes: readonly string[]): OutageLink[] {
+/** "Veja como avisar a …": um link por distribuidora com guia; sem nenhuma, a página de escolha. */
+export function warnLinks(codes: readonly string[]): OutageLink[] {
   const guides = codes.flatMap((code) => guideByCode(code) ?? []);
-  if (guides.length === 0) return [{ href: outageHash(), text: 'Está sem luz? Veja como avisar a distribuidora' }];
-  return guides.map((g) => ({ href: outageHash(g.code), text: `Está sem luz? Veja como avisar a ${g.name}` }));
+  if (guides.length === 0) return [{ href: outageHash(), text: 'Veja como avisar a distribuidora' }];
+  return guides.map((g) => ({ href: outageHash(g.code), text: `Veja como avisar a ${g.name}` }));
+}
+
+/** Os mesmos links nas páginas de cidade e de distribuidora, onde a pergunta vem junto. */
+export function outageLinks(codes: readonly string[]): OutageLink[] {
+  return warnLinks(codes).map(({ href, text }) => ({ href, text: `Está sem luz? ${text}` }));
 }

@@ -57,3 +57,6 @@ export function findCity(cities: readonly SearchCity[], typed: string, preferred
   const byName = cities.filter((c) => slugify(c.name) === key);
   return byName.find((c) => c.state === preferredState) ?? byName[0] ?? null;
 }
+
+/** O endereço traz o código de uma cidade que não está na base. */
+export const UNKNOWN_CITY = 'Não achamos essa cidade nesta base. Escolha um nome da lista.';

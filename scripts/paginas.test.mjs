@@ -33,7 +33,7 @@ describe('páginas estáticas: coleta na API', () => {
     const paths = (await collectSite(fakeGateway({ getMunicipality }))).pages.map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
-    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade']));
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'quanto-tempo-sem-luz']));
   });
 
   it('a página da distribuidora leva o slug no atributo', async () => {
@@ -86,7 +86,28 @@ describe('páginas estáticas: coleta na API', () => {
     expect(pages.find((p) => p.path === '/privacidade')).toMatchObject({
       kind: 'help', attribute: 'data-pagina', code: 'privacidade', name: 'Política de privacidade',
     });
-    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(3);
+    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(4);
+  });
+
+  it('a página do tempo de volta traz o número e o período de cada estado, sem a chance', async () => {
+    const { pages } = await collectSite(dfGateway({
+      getMunicipality: (code) => getMunicipality(code).then((m) => ({ ...m, duration: fortaleza.duration })),
+    }));
+    const page = pages.find((p) => p.path === '/quanto-tempo-sem-luz');
+    expect(page).toMatchObject({
+      kind: 'help', attribute: 'data-pagina', code: 'quanto-tempo-sem-luz', name: 'Quanto tempo a luz demora para voltar?',
+    });
+    const text = page.summary.paragraphs.join(' ');
+    expect(text).toContain('No Ceará, em pelo menos 8 de cada 10 vezes a luz voltou em até 4 horas. De outubro de 2025 a setembro de 2026.');
+    expect(text).toContain('No estado de São Paulo, em pelo menos 8 de cada 10 vezes a luz voltou em até 4 horas. De janeiro a outubro de 2026, sem setembro de 2026.');
+    expect(text).toContain('No Distrito Federal, em pelo menos 9 de cada 10 vezes');
+    expect(text).toContain('não diz quando a sua luz volta');
+    expect(text).not.toMatch(/chance/);
+  });
+
+  it('para se a API ainda não tiver o tempo de volta: os dados vão ao ar antes do site', async () => {
+    const getState = vi.fn((ref) => fakeGateway().getState(ref).then((s) => ({ ...s, duration: ref.code === 'sp' ? null : s.duration })));
+    await expect(collectSite(fakeGateway({ getMunicipality, getState }))).rejects.toThrow(/A API não tem o tempo de volta da luz de São Paulo/);
   });
 
   it('o arquivo para assistentes sai dos mesmos dados, sem pedir nada a mais à API', async () => {

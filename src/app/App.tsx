@@ -5,6 +5,7 @@ import { SkipLink } from '../ui/layout/SkipLink.tsx';
 import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
+import { DurationPage } from '../ui/pages/DurationPage.tsx';
 import { HomePage } from '../ui/pages/HomePage.tsx';
 import { NotFoundPage } from '../ui/pages/NotFoundPage.tsx';
 import { OutagePage } from '../ui/pages/OutagePage.tsx';
@@ -26,6 +27,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <DistributorsPage state={route.state} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'outage':
       return <OutagePage slug={route.slug} moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'duration':
+      return <DurationPage code={route.code} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'rights':
       return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'assistant':
@@ -48,7 +51,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`, `#direitos`, `#mcp`, `#privacidade`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#mcp`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

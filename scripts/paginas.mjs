@@ -2,7 +2,7 @@
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
 // (distribuidora/<slug>/index.html), das listagens por estado (distribuidoras/<slug>/index.html) e de
 // quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
-// (direitos/index.html, mcp/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
+// (quanto-tempo-sem-luz/index.html, direitos/index.html, mcp/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
 // o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
@@ -14,10 +14,12 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
-import { ASSISTANT_HASH, placePath, PRIVACY_HASH, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
+import { ASSISTANT_HASH, DURATION_HASH, placePath, PRIVACY_HASH, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
 import { buildAssistantData } from '../src/domain/rules/assistant/data.ts';
 import { assistantSummary } from '../src/domain/rules/assistant/staticSummary.ts';
 import { policySummary } from '../src/domain/rules/privacy/policySummary.ts';
+import { durationPath } from '../src/domain/rules/duration/links.ts';
+import { durationSummary } from '../src/domain/rules/duration/staticSummary.ts';
 import { distributorPath, distributorSlug, distributorsPath } from '../src/domain/rules/distributor/addresses.ts';
 import { distributorsTitle } from '../src/domain/rules/distributor/list.ts';
 import { distributorSummary, distributorsSummary } from '../src/domain/rules/distributor/staticSummary.ts';
@@ -64,7 +66,7 @@ function writeLlms(dist, places) {
   writeFileSync(path, base + llmsPlaces(places));
 }
 
-/** As páginas de um estado: a dele (e a do endereço antigo), as das cidades com ficha e as das sem ficha. Devolve também os metadados. */
+/** As páginas de um estado: a dele (e a do endereço antigo), as das cidades com ficha e as das sem ficha. Devolve também os metadados e o tempo de volta da luz. */
 async function statePages(gateway, ref, cities) {
   const sole = soleCity(cities);
   const [meta, state] = await Promise.all([gateway.getMeta(ref.code), sole === null ? gateway.getState(ref) : null]);
@@ -76,7 +78,7 @@ async function statePages(gateway, ref, cities) {
     const city = {
       kind: 'city', code: only.code, name: label(only.name), path: placePath(only.name), summary: staticSummary(only, meta, { sole: true }),
     };
-    return { meta, pages: [city, { ...city, kind: 'legacy', path: statePath(ref.name), canonical: city.path }] };
+    return { meta, duration: only.duration, pages: [city, { ...city, kind: 'legacy', path: statePath(ref.name), canonical: city.path }] };
   }
   const own = { kind: 'state', code: ref.code, name: statePhrases(meta.state).label, path: statePath(ref.name), summary: staticSummary(state, meta) };
   const legacy = LEGACY_STATE_PATHS[ref.code];
@@ -90,7 +92,7 @@ async function statePages(gateway, ref, cities) {
       kind: 'city', code: c.code, name: label(c.name), path: placePath(c.name), summary: withoutSheetSummary(c, meta),
     })),
   ];
-  return { pages, meta };
+  return { pages, meta, duration: state.duration };
 }
 
 /** As distribuidoras de um estado e as páginas delas: a listagem e a de cada uma. */
@@ -131,12 +133,25 @@ function outagePages(distributors) {
   ];
 }
 
-/** As páginas fixas, direitos, conector e privacidade: o nome no endereço é o do hash e o de `data-pagina`. */
-function helpPages() {
+/** Sem o número, a página no ar diria "ainda não está disponível": os dados novos sobem antes do site. */
+function requireDuration({ meta, duration }) {
+  if (duration === null) {
+    throw new Error(`A API não tem o tempo de volta da luz de ${meta.state.name}: publique a API e os arquivos novos antes do front. Nada foi gerado.`);
+  }
+  return { meta, duration };
+}
+
+/** As páginas de um endereço só, tempo de volta, direitos, conector e privacidade: o nome é o do hash e o de `data-pagina`. */
+function helpPages(states) {
   const page = (hash, summary) => ({
     kind: 'help', attribute: 'data-pagina', code: hash.slice(1), name: summary.heading, path: `/${hash.slice(1)}`, summary,
   });
-  return [page(RIGHTS_HASH, rightsSummary()), page(ASSISTANT_HASH, assistantSummary()), page(PRIVACY_HASH, policySummary())];
+  return [
+    page(DURATION_HASH, durationSummary(states.map(requireDuration))),
+    page(RIGHTS_HASH, rightsSummary()),
+    page(ASSISTANT_HASH, assistantSummary()),
+    page(PRIVACY_HASH, policySummary()),
+  ];
 }
 
 /**
@@ -151,12 +166,12 @@ export async function collectSite(gateway, today = new Date()) {
     const cities = await gateway.listMunicipalities(ref.code);
     const own = await distributorPages(gateway, ref, soleCity(cities));
     distributors.push(...own.distributors);
-    const { pages: places, meta } = await statePages(gateway, ref, cities);
+    const { pages: places, meta, duration } = await statePages(gateway, ref, cities);
     pages.push(...places, ...own.pages);
-    states.push({ meta, cities });
+    states.push({ meta, cities, duration });
   }
   return {
-    pages: [...pages, ...outagePages(distributors), ...helpPages()],
+    pages: [...pages, ...outagePages(distributors), ...helpPages(states)],
     assistant: buildAssistantData({ states, site: SITE, generatedOn: isoDay(today) }),
   };
 }

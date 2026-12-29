@@ -8,6 +8,7 @@ import {
 import { AccordionItem } from '../components/AccordionItem.tsx';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
+import { DurationLink } from '../duration/DurationLink.tsx';
 import { changeDistributor } from '../layout/topBarActions.ts';
 import { ChannelButton } from '../outage/ChannelButton.tsx';
 import { OfflineNote } from '../outage/OfflineNote.tsx';
@@ -61,7 +62,10 @@ export function OutageGuideView({ guide, moveFocus, navigationId }: Props) {
           <p>{appliances.answer}</p>
           {appliances.sources && <SourceLinks sources={appliances.sources} />}
         </AccordionItem>
-        <RightsLink />
+        <div className="grid">
+          <RightsLink />
+          <DurationLink />
+        </div>
       </div>
       <div className="grid gap-3">
         <Note>{`Contatos conferidos em ${formatDate(guide.checkedOn)}.`}</Note>

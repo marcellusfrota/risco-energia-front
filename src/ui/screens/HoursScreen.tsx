@@ -1,6 +1,7 @@
 import { formatNumber } from '../../domain/format/numbers.ts';
 import { stateDistributorsLink } from '../../domain/rules/distributor/list.ts';
 import { distributorLine } from '../../domain/rules/distributors.ts';
+import { durationHash } from '../../domain/rules/duration/links.ts';
 import { hoursComparison } from '../../domain/rules/hours.ts';
 import { periodLabel } from '../../domain/rules/period.ts';
 import { soleCityNote } from '../../domain/rules/soleCity.ts';
@@ -42,6 +43,13 @@ export function HoursScreen({ data }: { data: SequenceData }) {
         </Note>
       )}
       <Note>{`De ${periodLabel(meta.sheet)}.`}</Note>
+      {place.kind === 'municipality' && state.duration !== null && (
+        <Note>
+          <a href={durationHash(place.code)} className="inline-block py-[0.55rem] font-bold">
+            {`Quanto tempo a luz demora para voltar em ${place.name}?`}
+          </a>
+        </Note>
+      )}
       {place.kind === 'municipality' && <OutageLinks codes={place.distributors.map((d) => d.code)} />}
     </Screen>
   );

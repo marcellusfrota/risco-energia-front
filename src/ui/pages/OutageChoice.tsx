@@ -3,17 +3,18 @@ import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { cityGuides, type CityGuides } from '../../domain/rules/outage/cityGuides.ts';
 import { outageHash } from '../../domain/rules/outage/links.ts';
 import {
-  OUTAGE_LEAD, OUTAGE_NOTICE, OUTAGE_PAGE_TITLE, OUTAGE_TITLE, SAFETY,
+  OUTAGE_LEAD, OUTAGE_NOTICE, OUTAGE_PAGE_TITLE, OUTAGE_SEARCH, OUTAGE_TITLE, SAFETY,
 } from '../../domain/rules/outage/texts.ts';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
+import { DurationLink } from '../duration/DurationLink.tsx';
 import { GO_HOME } from '../layout/topBarActions.ts';
 import { CityAnswer } from '../outage/CityAnswer.tsx';
 import { GuidesByState } from '../outage/GuidesByState.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
-import { CityGuideSearch } from './CityGuideSearch.tsx';
+import { CityLookup } from './CityLookup.tsx';
 import { useSearchCities } from './useSearchCities.ts';
 
 interface Props {
@@ -43,10 +44,13 @@ export function OutageChoice({ moveFocus, navigationId }: Props) {
       navigationId={navigationId}
     >
       <Paragraph>{OUTAGE_LEAD}</Paragraph>
-      <CityGuideSearch search={search} onPick={pick} />
+      <CityLookup search={search} texts={OUTAGE_SEARCH} onPick={pick} />
       {answer === null ? <GuidesByState /> : <CityAnswer answer={answer} />}
       <SafetyNotice />
-      <RightsLink />
+      <div className="grid">
+        <RightsLink />
+        <DurationLink />
+      </div>
       <Note>{OUTAGE_NOTICE}</Note>
       <SourceLinks sources={SAFETY.sources} />
     </OutageSection>

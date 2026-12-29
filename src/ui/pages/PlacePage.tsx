@@ -1,3 +1,4 @@
+import { UNKNOWN_CITY } from '../../domain/rules/citySearch.ts';
 import type { ScreenId } from '../../domain/rules/screens.ts';
 import { Main } from '../layout/Main.tsx';
 import { ErrorState } from './ErrorState.tsx';
@@ -6,8 +7,6 @@ import { LoadingState } from './LoadingState.tsx';
 import { Sequence } from './Sequence.tsx';
 import { usePlaceData } from './usePlaceData.ts';
 import { WithoutSheetPage } from './WithoutSheetPage.tsx';
-
-const UNKNOWN_PLACE = 'Não achamos essa cidade nesta base. Escolha um nome da lista.';
 
 export interface PlacePageProps {
   readonly code: string;
@@ -21,7 +20,7 @@ export function PlacePage({ code, screen, moveFocus, navigationId }: PlacePagePr
   const load = usePlaceData(code);
   switch (load.status) {
     case 'unknown':
-      return <HomePage errorMessage={UNKNOWN_PLACE} focusSearch={false} moveFocus={false} navigationId={navigationId} />;
+      return <HomePage errorMessage={UNKNOWN_CITY} focusSearch={false} moveFocus={false} navigationId={navigationId} />;
     case 'withoutSheet':
       return (
         <WithoutSheetPage

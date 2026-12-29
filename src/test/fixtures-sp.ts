@@ -52,6 +52,7 @@ export const saoPaulo: Municipality = {
   causeShares: [0.6, 0.3, 0.05, 0.05],
   season: null,
   highlights,
+  duration: { records: 6000, bandShares: [0.608, 0.303, 0.069, 0.02], coversNinetyPercentMinutes: 225, worstDayShare: 0.03 },
   circuits: [
     { code: 'SP01', hidden: false, customers: 2500, hours: 7, interruptions: 3.5, relevantDays: 20, chances: { week: 0.5, month: 0.9 } },
     { code: 'SP02', hidden: false, customers: 1500, hours: 5, interruptions: 2.4, relevantDays: 9, chances: { week: 0.35, month: 0.75 } },
@@ -89,6 +90,7 @@ export const spState: StateOverview = {
   causeShares: [0.62, 0.27, 0.08, 0.03],
   season: null,
   highlights,
+  duration: { records: 8000, bandShares: [0.559, 0.34, 0.072, 0.029], coversNinetyPercentMinutes: 242, worstDayShare: 0.02 },
   fewestHours: [{ code: '3550308', name: 'São Paulo', hours: 6.2 }],
   mostHours: [{ code: '3508504', name: 'Caçapava', hours: 9.5 }],
 };

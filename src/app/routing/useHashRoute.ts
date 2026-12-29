@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fixedPage, isSamePage, parseHash, type PageAnchor, type Route } from '../../domain/rules/addresses.ts';
+import { isSamePage, namedPage, parseHash, type PageAnchor, type Route } from '../../domain/rules/addresses.ts';
 
 export interface HashRouteState {
   readonly route: Route;
@@ -17,7 +17,7 @@ function pageAnchor(): PageAnchor | null {
   if (distribuidoras) return { kind: 'distributors', state: distribuidoras };
   // `data-sem-luz=""` é a página de escolha: o valor vazio também conta.
   if (semLuz !== undefined) return { kind: 'outage', slug: semLuz === '' ? null : semLuz };
-  return fixedPage(pagina);
+  return namedPage(pagina);
 }
 
 /**

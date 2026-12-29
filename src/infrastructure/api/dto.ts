@@ -26,6 +26,13 @@ export interface HighlightsDto {
   mainCause: number | null;
 }
 
+export interface OutageDurationDto {
+  records: number;
+  bandShares: number[];
+  coversNinetyPercentMinutes: number;
+  worstDayShare: number;
+}
+
 interface PlaceDto {
   circuitCount: number;
   customers: number;
@@ -36,6 +43,8 @@ interface PlaceDto {
   causeShares: number[];
   season: SeasonEntryDto | null;
   highlights: HighlightsDto;
+  /** Chegou em dezembro de 2026; a API anterior não o envia. */
+  duration?: OutageDurationDto | null;
 }
 
 export interface CircuitDto {

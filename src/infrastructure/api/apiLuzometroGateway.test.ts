@@ -36,6 +36,7 @@ const responses: Record<string, unknown> = {
   } satisfies StateMunicipalityListDto,
   '/v1/municipalities/2304400': {
     ...place, code: '2304400', name: 'Fortaleza', position: 1, state: 'ce', distributors: [{ code: 'enel_ce', name: 'Enel CE' }],
+    duration: { records: 400, bandShares: [0.7, 0.2, 0.06, 0.04], coversNinetyPercentMinutes: 236, worstDayShare: 0.1 },
     circuits: [{ code: 'X1', hidden: true, customers: null, hours: null, interruptions: null, relevantDays: null, chances: { week: null, month: null } }],
   } satisfies MunicipalityDto,
   '/v1/showcase': {
@@ -101,6 +102,13 @@ describe('adaptador da API', () => {
     expect(m.distributors).toEqual([{ code: 'enel_ce', name: 'Enel CE' }]);
     expect(m.circuits[0]).toMatchObject({ hidden: true, hours: null });
     expect(m.season?.scenarios?.tipico?.central).toBe(5.1);
+  });
+
+  it('tempo de volta da luz: o da API; nulo quando ela não manda', async () => {
+    expect((await gateway.getMunicipality('2304400')).duration).toEqual({
+      records: 400, bandShares: [0.7, 0.2, 0.06, 0.04], coversNinetyPercentMinutes: 236, worstDayShare: 0.1,
+    });
+    expect((await gateway.getState({ code: 'sp', name: 'São Paulo' })).duration).toBeNull();
   });
 
   it('lista do estado: cidades com ficha e, à parte, as sem ficha com o motivo', async () => {

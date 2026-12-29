@@ -57,6 +57,21 @@ describe('endereços da v1', () => {
   });
 
   it.each([
+    ['#quanto-tempo-sem-luz', { kind: 'duration', code: null }],
+    ['#cidade=2304400', { kind: 'duration', code: '2304400' }],
+    ['#cidade=', { kind: 'duration', code: null }],
+  ])('rotas do tempo de volta da luz: %s', (hash, route) => {
+    expect(parseHash(hash)).toEqual(route);
+  });
+
+  it('na página estática do tempo de volta, o endereço sem # abre a escolha; trocar de cidade não sai dela', () => {
+    const anchor = { kind: 'duration', code: null } as const;
+    expect(parseHash('', anchor)).toEqual(anchor);
+    expect(isSamePage(parseHash('#cidade=2304400', anchor), anchor)).toBe(true);
+    expect(parseHash('#busca', anchor)).toEqual({ kind: 'home', focusSearch: true });
+  });
+
+  it.each([
     ['#direitos', { kind: 'rights' }],
     ['#mcp', { kind: 'assistant' }],
     ['#privacidade', { kind: 'privacy' }],
@@ -138,6 +153,21 @@ describe('useHashRoute', () => {
     } finally {
       delete document.documentElement.dataset.semLuz;
     }
+  });
+
+  it('na página estática do tempo de volta, escolher a cidade guarda o caminho', () => {
+    document.documentElement.dataset.pagina = 'quanto-tempo-sem-luz';
+    window.history.replaceState(null, '', '/quanto-tempo-sem-luz');
+    const { result } = renderHook(() => useHashRoute());
+    expect(result.current.route).toEqual({ kind: 'duration', code: null });
+    act(() => {
+      window.history.replaceState(null, '', '/quanto-tempo-sem-luz#cidade=2304400');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(result.current.route).toEqual({ kind: 'duration', code: '2304400' });
+    expect(window.location.pathname).toBe('/quanto-tempo-sem-luz');
+    delete document.documentElement.dataset.pagina;
+    window.history.replaceState(null, '', '/');
   });
 
   it('voltar no navegador até a página estática mostra essa página de novo, não o início', () => {

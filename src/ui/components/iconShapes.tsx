@@ -12,6 +12,12 @@ export const ICON_SHAPES = {
       <path d="M9.5 19h5M10.5 21.5h3" />
     </>
   ),
+  relogio: (
+    <>
+      <Accent d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z" />
+      <path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2" />
+    </>
+  ),
   raio: (
     <>
       <Accent d="M13 2 4 14h7l-1 8 10-13h-7z" />

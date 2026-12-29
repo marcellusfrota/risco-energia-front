@@ -6,6 +6,7 @@ import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { privacyText } from '../../domain/rules/privacy/notice.ts';
 import { soleCityNote } from '../../domain/rules/soleCity.ts';
 import { Icon } from '../components/Icon.tsx';
+import { DurationButton } from '../duration/DurationButton.tsx';
 import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { HomeNotice } from '../home/HomeNotice.tsx';
@@ -83,6 +84,7 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
         <div className="flex flex-wrap gap-3">
           {chosen && <StateHistoryLink state={chosen} soleCity={soleCity} noteId={SOLE_CITY_NOTE_ID} />}
           <OutageButton />
+          <DurationButton />
         </div>
         <AssistantNews />
         <InstallInvite />
