@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { DISTRIBUTOR_SCREEN_IDS } from '../../domain/rules/distributor/screens.ts';
+import { SCREEN_IDS } from '../../domain/rules/screens.ts';
 import { screenLayout } from './screenLayout.ts';
 
 const classes = (value: string) => value.split(/\s+/).filter(Boolean);
 
 describe('disposição das telas', () => {
+  it('toda tela começa e termina com o cabeçalho e o rodapé, sem recuo só dela', () => {
+    for (const id of [...SCREEN_IDS, ...DISTRIBUTOR_SCREEN_IDS]) {
+      const { section, content } = screenLayout(id, true);
+      expect(classes(content), id).toEqual(expect.arrayContaining(['mx-auto', 'w-full', 'max-w-site']));
+      expect(classes(section), id).toContain('px-page');
+      expect(section, id).not.toMatch(/\bp[lr]-/);
+    }
+  });
+
   it('a quadra divide a tela ao meio, com as colunas alinhadas pelo topo', () => {
     const content = classes(screenLayout('quadra', true).content);
     expect(content).toContain('wide:grid-cols-2');
@@ -50,7 +61,6 @@ describe('disposição das telas', () => {
   it('a duração da distribuidora é centralizada, como a abertura (2ª rodada do QA)', () => {
     expect(classes(screenLayout('duracao', false).content)).toContain('text-center');
     expect(classes(screenLayout('duracao', false).text)).toContain('justify-items-center');
-    expect(classes(screenLayout('duracao', false).section)).toContain('wide:pl-[calc(var(--page-margin)+8rem)]');
   });
 
   it('com o visual ao lado, o texto continua à esquerda da coluna dele', () => {

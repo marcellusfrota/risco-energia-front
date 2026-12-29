@@ -48,8 +48,8 @@ export interface ScreenLayout {
 }
 
 /**
- * Classes das partes de uma tela, iguais às regras do CSS da v1: telas centralizadas com margem
- * igual dos dois lados no computador; texto e visual lado a lado nas demais (em metades iguais na
+ * Classes das partes de uma tela. Todas têm a largura do cabeçalho e do rodapé, e o progresso lateral cabe
+ * na margem. Umas são centralizadas; nas demais, texto e visual ficam lado a lado (em metades iguais na
  * quadra), exceto circuitos e produtos (e os dados e o modelo da distribuidora), que ficam numa coluna.
  * Numa coluna só (visual embaixo, ou sem visual), o bloco do texto fica centralizado, com o texto à
  * esquerda, como no F.A.Q.: no computador, nada de um buraco à direita (QA de 2026-12-22).
@@ -71,12 +71,10 @@ export function screenLayout(id: AnyScreenId, hasVisual: boolean): ScreenLayout 
   return {
     section: [
       'relative grid min-h-svh snap-start items-center px-page pt-[calc(var(--bar-height)+2rem)] pb-12',
-      'wide:pr-[calc(var(--page-margin)+8rem)]',
-      centered ? 'wide:pl-[calc(var(--page-margin)+8rem)]' : '',
       BACKGROUNDS[id],
     ].join(' '),
     content: [
-      'appear-on-scroll mx-auto grid w-full max-w-[75rem] min-w-0 gap-10',
+      'appear-on-scroll mx-auto grid w-full max-w-site min-w-0 gap-10',
       columns,
       centered ? 'justify-items-center text-center' : '',
     ].join(' '),
