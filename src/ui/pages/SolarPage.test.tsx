@@ -56,7 +56,7 @@ describe('Calculadora solar: como abre', () => {
     await goToStep(user, 'resultado');
     expect(result().getByText('226 kWh por mês')).toBeInTheDocument();
     expect(result().getByText(/Escolha a cidade para ver o gasto/)).toBeInTheDocument();
-    expect(result().queryByText(/painéis de 550 W/)).not.toBeInTheDocument();
+    expect(result().queryByText(/painéis solares de 550 W/)).not.toBeInTheDocument();
     expect(document.querySelector('[rel~="sponsored"]')).toBeNull();
   });
 
@@ -67,10 +67,13 @@ describe('Calculadora solar: como abre', () => {
     expect(await screen.findByText('Fortaleza (CE)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Trocar cidade' })).toHaveFocus();
     await goToStep(user, 'resultado');
-    expect(result().getByText('5 painéis de 550 W')).toBeInTheDocument();
+    expect(result().getByText('5 painéis solares de 550 W')).toBeInTheDocument();
     expect(result().getByText('R$ 216')).toBeInTheDocument();
     expect(result().getByText('R$ 2.588')).toBeInTheDocument();
     expect(result().getByText('R$ 25.885')).toBeInTheDocument();
+    expect(within(result().getByRole('list', { name: 'Gasto com energia hoje' })).getAllByRole('listitem').map((card) => card.textContent)).toEqual([
+      'R$ 216por mês', 'R$ 2.588por ano', 'R$ 25.885em 10 anos, sem contar aumento de tarifa',
+    ]);
     expect(result().getByText(/Preço usado: R\$ 0,70 por kWh, da Enel CE, em vigor desde 26\/08\/2026/)).toBeInTheDocument();
     expect(result().getByText('De R$ 21 a R$ 106 por mês')).toBeInTheDocument();
     expect(result().getByText('1 bateria de 5,12 kWh')).toBeInTheDocument();
@@ -85,7 +88,7 @@ describe('Calculadora solar: como abre', () => {
     expect(await screen.findByText('Fortaleza (CE)')).toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Escolha a cidade' })).not.toBeInTheDocument();
     await goToStep(user, 'resultado');
-    expect(result().getByText('5 painéis de 550 W')).toBeInTheDocument();
+    expect(result().getByText('5 painéis solares de 550 W')).toBeInTheDocument();
   });
 
   it.each([['estragada', 'x{'], ['de outra versão', { version: 9 }], ['com cidade que não existe', { ...EMPTY_DRAFT, city: '2399999' }]])(
@@ -110,7 +113,7 @@ describe('Calculadora solar: a cidade e o preço', () => {
     await screen.findByRole('combobox', { name: 'Qual é a sua distribuidora?' });
     await goToStep(user, 'resultado');
     expect(result().getByText(/Escolha a distribuidora para ver o gasto/)).toBeInTheDocument();
-    expect(result().getByText(/painéis de 550 W/)).toBeInTheDocument();
+    expect(result().getByText(/painéis solares de 550 W/)).toBeInTheDocument();
     await user.click(result().getByRole('button', { name: 'Escolher a distribuidora' }));
     await user.selectOptions(inStep('cidade').getByRole('combobox', { name: 'Qual é a sua distribuidora?' }), 'CPFL Piratininga');
     await goToStep(user, 'resultado');
@@ -127,11 +130,13 @@ describe('Calculadora solar: a cidade e o preço', () => {
     const { user } = await openResult(FORTALEZA);
     await findResult('R$ 216');
     await user.click(result().getByRole('button', { name: 'Usar o preço da minha conta' }));
-    await user.type(result().getByRole('textbox', { name: 'Preço do kWh na sua conta' }), '1,00');
+    expect(result().getByRole('textbox', { name: 'Preço do kWh na sua conta' })).toHaveFocus();
+    await user.keyboard('1,00');
     expect(result().getByText('R$ 307')).toBeInTheDocument();
     expect(result().getByText('Preço usado: R$ 1,00 por kWh, da sua conta.')).toBeInTheDocument();
     await user.click(result().getByRole('button', { name: 'Voltar ao preço da ANEEL' }));
     expect(result().getByText('R$ 216')).toBeInTheDocument();
+    expect(result().getByRole('button', { name: 'Usar o preço da minha conta' })).toHaveFocus();
   });
 
   it('preço vencido continua valendo, com o aviso', async () => {
@@ -144,7 +149,7 @@ describe('Calculadora solar: a cidade e o preço', () => {
   it('sem o preço da distribuidora, pede o da conta e mostra o resto', async () => {
     await openResult(FORTALEZA, solarGateway({ listDistributors: () => Promise.resolve(ceDistributors) }));
     expect(await findResult(/Ainda não temos o preço da Enel CE/)).toBeInTheDocument();
-    expect(result().getByText('5 painéis de 550 W')).toBeInTheDocument();
+    expect(result().getByText('5 painéis solares de 550 W')).toBeInTheDocument();
   });
 
   it('de 2029 em diante, sem a conta com painéis, e diz por quê', async () => {
@@ -170,42 +175,28 @@ describe('Calculadora solar: o sistema', () => {
     await user.click(system.getByRole('radio', { name: /Sem a rede da rua/ }));
     expect(system.getByText(/8 painéis/)).toBeInTheDocument();
     await goToStep(user, 'resultado');
-    expect(result().getByText('8 painéis de 550 W')).toBeInTheDocument();
+    expect(result().getByText('8 painéis solares de 550 W')).toBeInTheDocument();
     expect(result().getByText('8 baterias de 5,12 kWh')).toBeInTheDocument();
     expect(result().getByText('Inversor off-grid a partir de 4,1 kW')).toBeInTheDocument();
     expect(result().queryByText(/9 de cada 10 quedas/)).not.toBeInTheDocument();
   });
 
-  it('os ajustes mudam a conta; número fora do limite não', async () => {
-    const { user } = await openResult(FORTALEZA);
-    await findResult('5 painéis de 550 W');
-    const settings = await goToStep(user, 'ajustes');
-    const watts = settings.getByRole('textbox', { name: 'Potência de cada painel, em W' });
-    await user.clear(watts);
-    await user.type(watts, '400');
-    expect(settings.getByText(/7 painéis/)).toBeInTheDocument();
-    await user.clear(watts);
-    await user.type(watts, '9');
-    await user.tab();
-    expect(watts).toHaveAccessibleDescription(/Digite de 50 a 1\.000\. A conta segue com 400\./);
-    await user.click(settings.getByRole('radio', { name: 'Chumbo' }));
-    await goToStep(user, 'resultado');
-    expect(result().getByText('7 painéis de 400 W')).toBeInTheDocument();
-    expect(result().getByText('2 baterias de 5,12 kWh')).toBeInTheDocument();
-  });
-
-  it('o orçamento vira tempo de conta de luz, sem falar em retorno garantido', async () => {
+  it('o preço do sistema vira tempo de conta de luz, sem falar em retorno garantido', async () => {
     const { user } = await openResult(FORTALEZA);
     await findResult('R$ 216');
-    await user.type(result().getByRole('textbox', { name: /orçamento/ }), '20.000');
-    expect(result().getByText('R$ 20.000 equivalem a 7 anos e 8 meses do gasto calculado aqui.')).toBeInTheDocument();
+    expect(result().getByRole('heading', { level: 3, name: 'Compare com um orçamento' })).toBeInTheDocument();
+    await user.type(result().getByRole('textbox', { name: 'Preço do sistema instalado, em reais' }), '20.000');
+    const sentence = result().getByText('Com R$ 20.000 você pagaria a sua conta de luz de hoje, de R$ 216 por mês, durante 7 anos e 8 meses.');
+    // O valor não pode se separar do "R$" na virada da linha.
+    expect(sentence.textContent).toContain('de R$\u00a0216 por mês');
+    expect(result().getByText(/^Esse não é o tempo para o sistema se pagar\. Mesmo com painéis solares, uma parte da conta de luz continua\./)).toBeInTheDocument();
   });
 
   it('só baixa os modelos quando a pessoa pede', async () => {
     const { user, gateway } = open(FORTALEZA);
     await goToStep(user, 'aparelhos');
     await goToStep(user, 'resultado');
-    await findResult('5 painéis de 550 W');
+    await findResult('5 painéis solares de 550 W');
     await waitFor(() => { expect(gateway.listAppliances).toHaveBeenCalledTimes(1); });
     expect(gateway.listApplianceModels).not.toHaveBeenCalled();
   });

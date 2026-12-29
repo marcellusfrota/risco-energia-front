@@ -6,10 +6,10 @@ export const METHOD_TITLE = 'Como fazemos esta conta';
 /** A conta em palavras, na ordem em que ela acontece. */
 export const METHOD: readonly string[] = [
   'Consumo: a potência do aparelho vezes as horas de uso. Quando há etiqueta do Inmetro, vale o consumo dela.',
-  'Painéis: o consumo do dia dividido pelo sol da cidade, contando que 25% se perde no caminho. Sem a rede da rua, vale o mês com menos sol.',
+  'Painéis solares: o consumo do dia dividido pelo sol da cidade, contando que 25% se perde no caminho. Sem a rede da rua, vale o mês com menos sol.',
   'Bateria: o que você marcou, pelo tempo que a luz costuma faltar na cidade. Entram as perdas, o limite de descarga e a folga para ela envelhecer.',
   'Inversor: a soma da potência do que liga junto. Com a rede da rua, também a dos painéis.',
-  'Conta com painéis: o menor valor é o de quem usa quase tudo na hora do sol. O maior é o de quem manda tudo para a rede e busca de volta. Usar de dia o que gasta mais baixa a conta.',
+  'Conta com painéis solares: o menor valor é o de quem usa quase tudo na hora do sol. O maior é o de quem manda tudo para a rede e busca de volta. Usar de dia o que gasta mais baixa a conta.',
 ];
 
 const FIXED_SOURCES: readonly Source[] = [

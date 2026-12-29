@@ -37,8 +37,19 @@ interface OutagePlace {
   readonly stateIn: string;
 }
 
+const timeOf = (hours: number) => (Number.isInteger(hours * 2) ? hoursLabel(hours) : `${formatDecimal(hours)} horas`);
+
+/** O que vale enquanto a pessoa não escolhe as horas: o que `outageBasis` dá sem a escolha dela. */
+export function blankHours({ hours, source }: OutageBasis, place: OutagePlace | null): string {
+  if (place === null) return 'Em branco, vale o tempo que a luz costuma faltar na sua cidade.';
+  const used = `Em branco, usamos ${timeOf(hours)}`;
+  const mostEnd = '9 de cada 10 quedas acabam até aí.';
+  if (source === 'city') return `${used}: em ${place.city}, ${mostEnd}`;
+  return source === 'state' ? `${used}: ${place.stateIn}, ${mostEnd}` : `${used}.`;
+}
+
 function timeSentence({ hours, source }: OutageBasis, { city, stateIn }: OutagePlace): string {
-  const time = Number.isInteger(hours * 2) ? hoursLabel(hours) : `${formatDecimal(hours)} horas`;
+  const time = timeOf(hours);
   const mostEnd = `9 de cada 10 quedas acabam em até ${time}.`;
   switch (source) {
     case 'own':
@@ -48,7 +59,7 @@ function timeSentence({ hours, source }: OutageBasis, { city, stateIn }: OutageP
     case 'state':
       return `${city} não tem um número próprio. ${capitalize(stateIn)}, ${mostEnd}`;
     case 'default':
-      return `Não temos o tempo das quedas daqui, e a conta usa ${time}. Você pode mudar nos ajustes.`;
+      return `Não temos o tempo das quedas daqui, e a conta usa ${time}. Você pode mudar no passo Equipamentos.`;
   }
 }
 

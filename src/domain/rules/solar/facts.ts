@@ -17,6 +17,7 @@ export interface Fact {
 
 /** Um valor em reais e o que ele cobre. */
 export interface Amount {
+  readonly id: 'month' | 'year' | 'decade';
   readonly value: string;
   readonly detail: string;
 }
@@ -25,7 +26,8 @@ type Terms = Pick<SolarInput, 'settings' | 'price' | 'tariff' | 'year'>;
 
 const panelsCount = ({ count }: Panels) => `${formatInteger(count)} ${plural(count, 'painel', 'painéis')}`;
 const batteriesCount = (units: number) => `${formatInteger(units)} ${plural(units, 'bateria', 'baterias')}`;
-const panelsValue = (panels: Panels, { panelWatts }: Settings) => `${panelsCount(panels)} de ${formatInteger(panelWatts)} W`;
+const panelsValue = (panels: Panels, { panelWatts }: Settings) =>
+  `${panelsCount(panels)} ${plural(panels.count, 'solar', 'solares')} de ${formatInteger(panelWatts)} W`;
 const batteryValue = (units: number, { batteryKwh }: Settings) => `${batteriesCount(units)} de ${formatDecimal(batteryKwh)} kWh`;
 
 function billFact({ low, high }: BillRange, today: number, year: number): Fact {
@@ -60,7 +62,7 @@ function gridFacts(system: GridSystem, bill: SolarResult['bill'], { settings, ye
     {
       id: 'inverter',
       value: `Inversor híbrido a partir de ${formatDecimal(inverterKw)} kW`,
-      detail: system.battery === null ? 'recebe a rede e os painéis, e aceita bateria depois' : 'recebe a rede, os painéis e a bateria',
+      detail: system.battery === null ? 'recebe a rede e os painéis solares, e aceita bateria depois' : 'recebe a rede, os painéis solares e a bateria',
     },
   ];
 }
@@ -110,9 +112,9 @@ export function billNote(result: SolarResult | null, { price, tariff, year }: Te
 export function billAmounts(bill: SolarResult['bill']): readonly Amount[] {
   if (bill === null) return [];
   return [
-    { value: formatMoney(bill.month), detail: 'por mês' },
-    { value: formatMoney(bill.year), detail: 'por ano' },
-    { value: formatMoney(bill.decade), detail: 'em 10 anos, sem contar aumento de tarifa' },
+    { id: 'month', value: formatMoney(bill.month), detail: 'por mês' },
+    { id: 'year', value: formatMoney(bill.year), detail: 'por ano' },
+    { id: 'decade', value: formatMoney(bill.decade), detail: 'em 10 anos, sem contar aumento de tarifa' },
   ];
 }
 

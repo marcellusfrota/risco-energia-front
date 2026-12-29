@@ -21,6 +21,8 @@
   --color-data-dark: #0b5a5a;
   --color-data-support: #9cc5c2;
   --color-sun: #e9b44c;
+  /* Só em botão que apaga o que a pessoa fez: 7:1 sobre o branco e sobre o papel. */
+  --color-danger: #a3271b;
   --color-paper: #fbfaf7;
   --color-white: #ffffff;
   --color-track: rgb(30 27 24 / 0.12);

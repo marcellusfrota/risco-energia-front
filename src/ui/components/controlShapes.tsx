@@ -37,6 +37,15 @@ export const CONTROL_SHAPES = {
       <path d="M4.5 16A1.5 1.5 0 0 1 3 14.5V5a2 2 0 0 1 2-2h9.5A1.5 1.5 0 0 1 16 4.5" />
     </>
   ),
+  /** Lápis, para o que a pessoa pode digitar. */
+  lapis: (
+    <>
+      <Accent d="M5 15.5 15.5 5 19 8.5 8.5 19 4 20z" />
+      <path d="M5 15.5 15.5 5a1.4 1.4 0 0 1 2 0L19 6.5a1.4 1.4 0 0 1 0 2L8.5 19 4 20zM13 7.5l3.5 3.5" />
+    </>
+  ),
+  /** Voltar ao começo: a volta inteira, com a seta para trás. */
+  recomecar: <path d="M4 4.5V10h5.5M4.6 10a8 8 0 1 1-.4 4.5" />,
   /** Impressora com a folha saindo. */
   imprimir: (
     <>

@@ -30,5 +30,6 @@ describe('lista da pessoa na página', () => {
   it('volta com a lista guardada; a estragada vira a do começo', () => {
     expect(setup({ ...EMPTY_DRAFT, city: '2304400', items: [] }).result.current).toMatchObject({ items: [], draft: { city: '2304400' } });
     expect(setup({ version: 9 }).result.current.items).toHaveLength(3);
+    expect(setup({ ...EMPTY_DRAFT, items: [{ id: 'tv-43', name: 'TV' }] }).result.current.items).toHaveLength(3);
   });
 });

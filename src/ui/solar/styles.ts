@@ -13,10 +13,14 @@ export const SOLID_BUTTON =
   'min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-5 text-rot font-bold text-white hover:bg-data-dark disabled:cursor-default ' +
   'disabled:bg-track disabled:text-ink-2';
 
+const OUTLINE =
+  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[0.7rem] border-2 bg-white px-5 py-1 text-start text-rot font-bold hover:text-white ';
 /** Botão com contorno, de ícone e texto. */
-export const OUTLINE_BUTTON =
-  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-[0.7rem] border-2 border-data bg-white px-5 text-rot font-bold ' +
-  'text-data hover:bg-data hover:text-white';
+export const OUTLINE_BUTTON = `${OUTLINE} border-data text-data hover:bg-data`;
+
+/** Os dois do que apaga: o que pergunta e o que confirma. O ícone e o texto dizem o mesmo que a cor. */
+export const DANGER_OUTLINE_BUTTON = `${OUTLINE} border-danger text-danger hover:bg-danger`;
+export const DANGER_BUTTON = 'min-h-12 cursor-pointer rounded-[0.7rem] bg-danger px-5 text-rot font-bold text-white hover:bg-ink';
 
 /** Ação secundária, com cara de link e altura para o toque. */
 export const TEXT_BUTTON =

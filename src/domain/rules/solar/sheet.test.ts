@@ -71,7 +71,7 @@ describe('a folha inteira', () => {
     expect(amounts.map(({ value }) => value)).toEqual(['R$ 216', 'R$ 2.588', 'R$ 25.885']);
     expect(price[0]).toMatch(/^Preço usado: R\$ 0,70 por kWh, da Enel CE, em vigor desde 26\/08\/2026/);
     expect(system?.title).toBe('Com a rede da rua');
-    expect(system?.facts.map(({ value }) => value)).toContain('5 painéis de 550 W');
+    expect(system?.facts.map(({ value }) => value)).toContain('5 painéis solares de 550 W');
     expect(system?.notes).toEqual([
       'Em Fortaleza, 9 de cada 10 quedas acabam em até 4 horas. Para isso, bastaria uma bateria de 1,9 kWh.',
       'Conta feita para bateria de lítio e ligação monofásica.',

@@ -26,6 +26,11 @@ function List() {
 beforeEach(() => { vi.mocked(labels.itemConsumption).mockClear(); });
 
 describe('Linha da lista', () => {
+  it('a lista explica o que já vem marcado para ficar ligado sem luz', () => {
+    renderWithProviders(<List />);
+    expect(screen.getByText(/^Em "Fica ligado sem luz", marque o que a bateria deve manter/)).toBeInTheDocument();
+  });
+
   it('mexer num aparelho só redesenha a linha dele: com 60 linhas, o toque não pode ficar lento', async () => {
     renderWithProviders(<List />);
     expect(new Set(drawn()).size).toBe(house.length);

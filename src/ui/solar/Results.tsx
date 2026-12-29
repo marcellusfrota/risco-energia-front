@@ -50,7 +50,7 @@ export function Results({ draft, city, report, sheet, dispatch, onGo }: Props) {
         </div>
       )}
       {result.system !== null && <SystemBlock report={report} mode={draft.settings.mode} />}
-      {result.bill !== null && <BudgetField value={draft.budget} monthlyBill={result.bill.month} dispatch={dispatch} />}
+      {result.bill !== null && <BudgetField value={draft.budget} monthlyBill={result.bill.month} mode={draft.settings.mode} dispatch={dispatch} />}
       <WarningList warnings={report.warnings} withLinks />
       {/* Enquanto a cidade carrega, a folha sairia sem o preço e sem o sistema. */}
       {city.status !== 'loading' && <PrintButton sheet={sheet} />}

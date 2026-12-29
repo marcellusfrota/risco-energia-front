@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { CONTROL_SHAPES } from './controlShapes.tsx';
 import { Accent } from './iconAccent.tsx';
+import { SOLAR_SHAPES } from './solarShapes.tsx';
 
 /** Traços dos ícones (24×24): os dos assuntos do site, aqui, e os dos controles e das marcas de fora. */
 export const ICON_SHAPES = {
   ...CONTROL_SHAPES,
+  ...SOLAR_SHAPES,
   /** Lâmpada da marca (2026-12-13). */
   lampada: (
     <>
@@ -153,14 +155,6 @@ export const ICON_SHAPES = {
       <circle cx="12" cy="12" r="9" className="fill-sun" stroke="none" opacity={0.55} />
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z" />
-    </>
-  ),
-  /** Painel solar no pé, com o sol nascendo atrás. */
-  solar: (
-    <>
-      <Accent d="M8.2 10a3.8 3.8 0 0 1 7.6 0z" />
-      <path d="M8.2 10a3.8 3.8 0 0 1 7.6 0M12 2v1.6M5.6 4.6l1.2 1.1M18.4 4.6l-1.2 1.1" />
-      <path d="M6 10h12l2.5 8h-17zM12 10v8M4.8 14h14.4M12 18v3.5M8.5 21.5h7" />
     </>
   ),
   /** Loja: o toldo e a porta. */

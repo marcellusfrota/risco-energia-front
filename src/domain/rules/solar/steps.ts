@@ -1,7 +1,7 @@
 import { LIST_LEAD } from './texts.ts';
 
 /** Um passo da calculadora. O `id` fica guardado no histórico do navegador. */
-export type StepId = 'cidade' | 'aparelhos' | 'sistema' | 'ajustes' | 'resultado';
+export type StepId = 'cidade' | 'aparelhos' | 'sistema' | 'equipamentos' | 'resultado';
 
 interface Step {
   readonly id: StepId;
@@ -20,8 +20,8 @@ export const STEPS: readonly Step[] = [
   { id: 'aparelhos', name: 'Aparelhos', title: 'Adicione os seus aparelhos', lead: LIST_LEAD },
   { id: 'sistema', name: 'Sistema', title: 'Escolha o tipo de sistema', lead: 'Você quer continuar ligado à rede da rua?' },
   {
-    id: 'ajustes', name: 'Ajustes', title: 'Ajustes',
-    lead: 'Já preenchemos com o que é mais comum. Mude só se você já sabe o que vai comprar.',
+    id: 'equipamentos', name: 'Equipamentos', title: 'Confira os equipamentos',
+    lead: 'Já preenchemos com tamanhos comuns. Se você ainda não pesquisou o que comprar, deixe assim e veja o resultado.',
   },
   { id: 'resultado', name: 'Resultado', title: 'Resultado', lead: null },
 ];

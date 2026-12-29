@@ -13,6 +13,11 @@ export function formatList(items: readonly string[]): string {
   return listFormat.format(items);
 }
 
+/** Prende o "R$" e a unidade ao número, com espaço que não quebra: a virada da linha não separa os dois. */
+export function keepUnits(text: string): string {
+  return text.replace(/R\$ (?=\d)/g, 'R$$\u00a0').replace(/(\d) (?=(?:kWh|kW|W|V|Ah)(?![\p{L}\d]))/gu, '$1\u00a0');
+}
+
 /** Nome para comparar na busca: sem acentos, minúsculo e sem espaços nas pontas. */
 export function normalizeName(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();

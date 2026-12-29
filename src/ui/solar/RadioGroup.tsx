@@ -1,21 +1,21 @@
 import { useId } from 'react';
+import { keepUnits } from '../../domain/format/text.ts';
 import { CHOICE, CHOICE_INPUT } from './styles.ts';
 
 interface Props<T extends string> {
   readonly legend: string;
-  readonly options: readonly { readonly id: T; readonly name: string }[];
+  readonly options: readonly { readonly id: T; readonly name: string; readonly detail: string }[];
   readonly value: T;
-  readonly help?: string;
   readonly onChange: (value: T) => void;
 }
 
-/** Poucas opções, todas à vista, uma escolhida por vez. */
-export function RadioGroup<T extends string>({ legend, options, value, help, onChange }: Props<T>) {
+/** Poucas opções, todas à vista, uma escolhida por vez, com o que cada uma muda. */
+export function RadioGroup<T extends string>({ legend, options, value, onChange }: Props<T>) {
   const id = useId();
   return (
-    <fieldset aria-describedby={help === undefined ? undefined : `${id}-ajuda`}>
+    <fieldset>
       <legend className="text-rot font-bold">{legend}</legend>
-      <div className="flex flex-wrap gap-x-6">
+      <div className="grid">
         {options.map((option) => (
           <label key={option.id} className={CHOICE}>
             <input
@@ -26,11 +26,13 @@ export function RadioGroup<T extends string>({ legend, options, value, help, onC
               onChange={() => { onChange(option.id); }}
               className={CHOICE_INPUT}
             />
-            {option.name}
+            <span>
+              {option.name}
+              <span className="text-note text-ink-2">{`: ${keepUnits(option.detail)}`}</span>
+            </span>
           </label>
         ))}
       </div>
-      {help !== undefined && <p id={`${id}-ajuda`} className="text-note text-ink-2">{help}</p>}
     </fieldset>
   );
 }

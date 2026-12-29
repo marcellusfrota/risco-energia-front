@@ -3,7 +3,7 @@ import type { ApplianceType } from '../../domain/models/appliance.ts';
 import type { DraftAction } from '../../domain/rules/solar/draftActions.ts';
 import type { Item } from '../../domain/rules/solar/items.ts';
 import { MAX_ITEMS } from '../../domain/rules/solar/limits.ts';
-import { LIST_EMPTY, LIST_FULL, LIST_PRIVACY } from '../../domain/rules/solar/texts.ts';
+import { IN_OUTAGE_HELP, LIST_EMPTY, LIST_FULL, LIST_PRIVACY } from '../../domain/rules/solar/texts.ts';
 import { useAnnounce } from '../components/LiveAnnouncer.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { ADD_FIELD, AddAppliance } from './AddAppliance.tsx';
@@ -56,6 +56,7 @@ export function ApplianceSection({ types, items, dispatch }: Props) {
 
   return (
     <Fragment key={restarts}>
+      <Note>{IN_OUTAGE_HELP}</Note>
       {items.length === 0 ? (
         <Paragraph>{LIST_EMPTY}</Paragraph>
       ) : (
@@ -87,8 +88,8 @@ export function ApplianceSection({ types, items, dispatch }: Props) {
           dispatch({ type: 'addFree', appliance });
         }}
       />
-      <RestartButton onRestart={restart} />
       <Note>{LIST_PRIVACY}</Note>
+      <RestartButton onRestart={restart} />
     </Fragment>
   );
 }

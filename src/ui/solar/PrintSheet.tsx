@@ -44,7 +44,7 @@ export function PrintSheet({ sheet: { subtitle, items, consumption, amounts, pri
         </ul>
       </div>
       <div className="grid gap-3 break-inside-avoid">
-        <h2 className={SUBHEADING}>Hoje, sem painéis</h2>
+        <h2 className={SUBHEADING}>Hoje, sem energia solar</h2>
         <p>Consumo: <strong>{consumption}</strong></p>
         <BillAmounts amounts={amounts} />
         {price.map((text) => <p key={text} className="text-note text-ink-2">{text}</p>)}

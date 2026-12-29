@@ -1,9 +1,11 @@
+import { formatInteger } from '../../format/numbers.ts';
 import type { ApplianceUsage } from '../../models/appliance.ts';
-import type { Chemistry, Connection, Mode } from './settings.ts';
+import { CHEMISTRY } from './battery.ts';
+import { type Chemistry, type Connection, MINIMUM_KWH, type Mode } from './settings.ts';
 
 export const SOLAR_TITLE = 'Calculadora de energia solar';
 export const SOLAR_LEAD =
-  'Monte a lista dos seus aparelhos e veja quanto você gasta hoje com energia e quantos painéis, quantas baterias e que ' +
+  'Monte a lista dos seus aparelhos e veja quanto você gasta hoje com energia e quantos painéis solares, quantas baterias e que ' +
   'inversor a sua casa pediria.';
 
 export const SOLAR_UNAVAILABLE = {
@@ -17,8 +19,8 @@ export const CITY_SEARCH = {
   offline: 'Sem internet, a busca por cidade não funciona. Ela volta sozinha com a internet.',
 };
 
-export const LIST_LEAD = 'A lista começa com três aparelhos, como exemplo. Mude o uso deles e adicione os da sua casa.';
-export const LIST_EMPTY = 'A lista está vazia.';
+export const LIST_LEAD = 'Deixe a lista como a sua casa: adicione aparelhos, tire os que não tem e diga quanto tempo cada um fica ligado.';
+export const LIST_EMPTY = 'A lista está vazia. Adicione o primeiro aparelho.';
 export const LIST_FULL = 'A lista chegou ao limite de 60 linhas. Remova uma para adicionar outra.';
 export const LIST_PRIVACY = 'A sua lista fica guardada só neste aparelho. Nada é enviado.';
 export const MAXIMUM_NOTE = 'Este valor é o máximo.';
@@ -32,6 +34,9 @@ export const USE_LABELS: Readonly<Record<ApplianceUsage, string>> = {
 };
 export const ALL_DAY = 'Ligado o dia todo';
 export const IN_OUTAGE = 'Fica ligado sem luz';
+export const IN_OUTAGE_HELP =
+  `Em "${IN_OUTAGE}", marque o que a bateria deve manter quando a energia cair. O essencial, como geladeira, TV e internet, já ` +
+  'vem marcado. Mude como quiser.';
 /** No aparelho fora da lista em que a pessoa deu o consumo do mês, não há horas para escolher. */
 export const OWN_MONTHLY_USE = 'Consumo do mês informado por você.';
 
@@ -60,23 +65,32 @@ export const MODES: readonly { readonly id: Mode; readonly name: string; readonl
     id: 'grid',
     name: 'Com a rede da rua',
     kind: 'Sistema híbrido',
-    detail: 'A rede, os painéis e a bateria trabalham juntos. Quando falta luz, a bateria segura o que você marcou.',
+    detail: 'A rede, os painéis solares e a bateria trabalham juntos. Quando falta luz, a bateria segura o que você marcou.',
   },
   {
     id: 'offGrid',
     name: 'Sem a rede da rua',
     kind: 'Sistema off-grid',
-    detail: 'Só painéis e bateria, sem ligação com a distribuidora. Pede mais painéis e muito mais bateria.',
+    detail: 'Só painéis solares e bateria, sem ligação com a distribuidora. Pede mais painéis e muito mais bateria.',
   },
 ];
 
-export const CHEMISTRIES: readonly { readonly id: Chemistry; readonly name: string }[] = [
-  { id: 'lithium', name: 'Lítio' },
-  { id: 'lead', name: 'Chumbo' },
+/** Uma opção de escolha única, com o que ela muda. */
+interface Option<Id> {
+  readonly id: Id;
+  readonly name: string;
+  readonly detail: string;
+}
+
+const depthOf = (chemistry: Chemistry) => `${formatInteger(CHEMISTRY[chemistry].depth * 100)}%`;
+export const CHEMISTRIES: readonly Option<Chemistry>[] = [
+  { id: 'lithium', name: 'Lítio', detail: `dá para usar até ${depthOf('lithium')} da carga` },
+  { id: 'lead', name: 'Chumbo', detail: `só dá para usar até ${depthOf('lead')} da carga, por isso pede mais baterias` },
 ];
 
-export const CONNECTIONS: readonly { readonly id: Connection; readonly name: string }[] = [
-  { id: 'single', name: 'Monofásica' },
-  { id: 'two', name: 'Bifásica' },
-  { id: 'three', name: 'Trifásica' },
+const minimumOf = (connection: Connection) => `paga pelo menos ${MINIMUM_KWH[connection]} kWh por mês`;
+export const CONNECTIONS: readonly Option<Connection>[] = [
+  { id: 'single', name: 'Monofásica', detail: minimumOf('single') },
+  { id: 'two', name: 'Bifásica', detail: minimumOf('two') },
+  { id: 'three', name: 'Trifásica', detail: minimumOf('three') },
 ];

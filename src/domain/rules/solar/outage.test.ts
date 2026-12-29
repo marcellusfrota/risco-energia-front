@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OutageDuration } from '../../models/duration.ts';
-import { outageBasis, outageSentence } from './outage.ts';
+import { blankHours, outageBasis, outageSentence } from './outage.ts';
 
 const lasting = (minutes: number): OutageDuration => ({
   records: 1000, bandShares: [0.6, 0.3, 0.07, 0.03], coversNinetyPercentMinutes: minutes, worstDayShare: 0.1,
@@ -29,6 +29,20 @@ describe('horas sem luz que a bateria precisa cobrir', () => {
   });
 });
 
+describe('o que vale com o campo das horas em branco', () => {
+  it('diz o número e de onde ele vem', () => {
+    expect(blankHours({ hours: 4, source: 'city' }, { ...place, city: 'Fortaleza' })).toBe(
+      'Em branco, usamos 4 horas: em Fortaleza, 9 de cada 10 quedas acabam até aí.',
+    );
+    expect(blankHours({ hours: 5, source: 'state' }, place)).toBe('Em branco, usamos 5 horas: no Ceará, 9 de cada 10 quedas acabam até aí.');
+    expect(blankHours({ hours: 4, source: 'default' }, place)).toBe('Em branco, usamos 4 horas.');
+  });
+
+  it('sem cidade, diz de onde o número virá', () => {
+    expect(blankHours({ hours: 4, source: 'default' }, null)).toBe('Em branco, vale o tempo que a luz costuma faltar na sua cidade.');
+  });
+});
+
 describe('frase das horas sem luz', () => {
   it('diz de onde veio o número e a bateria que bastaria', () => {
     expect(outageSentence({ hours: 4, source: 'city' }, { ...place, city: 'Fortaleza' }, battery)).toBe(
@@ -41,7 +55,7 @@ describe('frase das horas sem luz', () => {
       'Você quer aguentar 8 horas sem luz. Para isso, bastaria uma bateria de 1,9 kWh.',
     );
     expect(outageSentence({ hours: 4, source: 'default' }, place, battery)).toBe(
-      'Não temos o tempo das quedas daqui, e a conta usa 4 horas. Você pode mudar nos ajustes. Para isso, bastaria uma bateria de 1,9 kWh.',
+      'Não temos o tempo das quedas daqui, e a conta usa 4 horas. Você pode mudar no passo Equipamentos. Para isso, bastaria uma bateria de 1,9 kWh.',
     );
   });
 

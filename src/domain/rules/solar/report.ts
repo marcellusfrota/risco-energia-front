@@ -5,7 +5,7 @@ import { creditYear } from './creditRules.ts';
 import type { Draft } from './draft.ts';
 import { billNote, type Fact, summaryParts, systemFacts } from './facts.ts';
 import type { Item } from './items.ts';
-import { outageBasis, outageSentence } from './outage.ts';
+import { blankHours, outageBasis, outageSentence } from './outage.ts';
 import { type PriceBasis, priceBasis } from './prices.ts';
 import { type SolarInput, type SolarResult, solarResult } from './result.ts';
 import { type Warning, warnings } from './warnings.ts';
@@ -33,6 +33,8 @@ export interface SolarReport {
   readonly billNote: string | null;
   /** Quanto tempo a luz costuma faltar; só com a rede da rua. */
   readonly outage: string | null;
+  /** O que vale com o campo das horas sem luz em branco. */
+  readonly blankHours: string;
   readonly warnings: readonly Warning[];
   readonly summary: readonly string[];
 }
@@ -47,7 +49,9 @@ interface Known {
 export function solarReport({ draft, items, place }: Known, today: string): SolarReport {
   const { settings, ownPrice } = draft;
   const price = priceBasis({ own: ownPrice, distributor: place?.distributor ?? null }, today);
-  const basis = outageBasis({ own: settings.outageHours, city: place?.duration ?? null, state: place?.stateDuration ?? null });
+  const durations = { city: place?.duration ?? null, state: place?.stateDuration ?? null };
+  const basis = outageBasis({ own: settings.outageHours, ...durations });
+  const names = place === null ? null : { city: place.name, stateIn: place.stateIn };
   const input: SolarInput = {
     items,
     sun: place?.sun ?? null,
@@ -64,7 +68,8 @@ export function solarReport({ draft, items, place }: Known, today: string): Sola
     result,
     facts: result === null ? [] : systemFacts(result, input),
     billNote: billNote(result, input),
-    outage: place === null || system?.kind !== 'grid' ? null : outageSentence(basis, { city: place.name, stateIn: place.stateIn }, system.battery),
+    outage: names === null || system?.kind !== 'grid' ? null : outageSentence(basis, names, system.battery),
+    blankHours: blankHours(outageBasis({ own: null, ...durations }), names),
     warnings: warnings({ mode: settings.mode, items, priceSource: price.source }),
     summary: summaryParts(result),
   };

@@ -2,8 +2,15 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useHashRoute } from './useHashRoute.ts';
 
-/** O jsdom avisa a mudança de endereço em duas etapas; sem esta espera, o aviso de um teste cai no seguinte. */
-const settle = () => new Promise((resolve) => { setTimeout(resolve, 20); });
+/**
+ * O jsdom avisa a mudança de endereço em etapas, uma por volta da fila; sem esta espera, o aviso de um teste cai no seguinte.
+ * São voltas, e não um tempo fixo: com o computador ocupado, o tempo acaba antes da segunda etapa.
+ */
+const settle = async () => {
+  for (let turn = 0; turn < 6; turn += 1) {
+    await new Promise((resolve) => { setTimeout(resolve, 2); });
+  }
+};
 
 /** Um link na página, como os do rodapé; o clique cai no texto dentro dele. */
 function linkTo(href: string): HTMLAnchorElement {

@@ -1,3 +1,4 @@
+import { keepUnits } from '../../domain/format/text.ts';
 import type { SolarReport } from '../../domain/rules/solar/report.ts';
 import type { Mode } from '../../domain/rules/solar/settings.ts';
 import { MODES } from '../../domain/rules/solar/texts.ts';
@@ -16,7 +17,7 @@ export function SystemBlock({ report: { facts, billNote, outage }, mode }: { rep
       </div>
       <FactList facts={facts} />
       {billNote !== null && <Note>{billNote}</Note>}
-      {outage !== null && <Paragraph>{outage}</Paragraph>}
+      {outage !== null && <Paragraph>{keepUnits(outage)}</Paragraph>}
     </div>
   );
 }

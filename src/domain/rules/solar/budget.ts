@@ -1,17 +1,31 @@
 import { plural } from '../../format/text.ts';
 import { budgetTime } from './money.ts';
 import { formatMoney } from './numbers.ts';
+import type { Mode } from './settings.ts';
 
-/** O orçamento da pessoa contado em tempo de conta de luz. Não fala em retorno. */
+export const BUDGET_TEXTS = {
+  title: 'Compare com um orçamento',
+  text: 'Já sabe quanto custa instalar? Digite o preço para comparar com o que você gasta hoje.',
+  label: 'Preço do sistema instalado, em reais',
+};
+
+/** Por quanto tempo o dinheiro do sistema pagaria a conta de luz de hoje. Não fala em retorno. */
 export function budgetSentence(amount: number, monthlyBill: number): string | null {
   const time = budgetTime(amount, monthlyBill);
   if (time === null) return null;
   const { years, months } = time;
+  const [money, bill] = [formatMoney(amount), formatMoney(monthlyBill)];
+  if (years === 0 && months === 0) return `${money} é menos que um mês da sua conta de luz de hoje, de ${bill}.`;
   const parts = [
     ...(years > 0 ? [`${years} ${plural(years, 'ano', 'anos')}`] : []),
     ...(months > 0 ? [`${months} ${plural(months, 'mês', 'meses')}`] : []),
   ];
-  return `${formatMoney(amount)} equivalem a ${parts.join(' e ') || 'menos de 1 mês'} do gasto calculado aqui.`;
+  return `Com ${money} você pagaria a sua conta de luz de hoje, de ${bill} por mês, durante ${parts.join(' e ')}.`;
 }
 
-export const BUDGET_CAVEAT = 'Não é o tempo de retorno: com painéis, uma parte da conta de luz continua.';
+/** Sem a rede da rua não há conta de luz; com ela, uma parte continua. */
+export function budgetCaveat(mode: Mode): string {
+  const notPayback = 'Esse não é o tempo para o sistema se pagar.';
+  if (mode === 'offGrid') return `${notPayback} Manutenção e troca de peças ficam de fora.`;
+  return `${notPayback} Mesmo com painéis solares, uma parte da conta de luz continua. Manutenção e troca de peças também ficam de fora.`;
+}

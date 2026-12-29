@@ -21,16 +21,16 @@ const only = (id: string, change: Partial<Item> = {}) => ({ items: items.filter(
 describe('o sistema, em frases', () => {
   it('com a rede da rua', () => {
     expect(texts()).toEqual([
-      '5 painéis de 550 W: geram, na média do ano, o que a casa consome',
+      '5 painéis solares de 550 W: geram, na média do ano, o que a casa consome',
       'De R$ 21 a R$ 106 por mês: sua conta em 2027, em vez de R$ 216',
       '1 bateria de 5,12 kWh: dura cerca de 25 horas com o que você marcou',
-      'Inversor híbrido a partir de 2,1 kW: recebe a rede, os painéis e a bateria',
+      'Inversor híbrido a partir de 2,1 kW: recebe a rede, os painéis solares e a bateria',
     ]);
   });
 
   it('sem a rede da rua, não há conta com painéis', () => {
     expect(texts(settings({ mode: 'offGrid' }))).toEqual([
-      '8 painéis de 550 W: dão conta da casa até no mês com menos sol',
+      '8 painéis solares de 550 W: dão conta da casa até no mês com menos sol',
       '8 baterias de 5,12 kWh: aguentam cerca de 2 dias e meio com pouco sol',
       'Inversor off-grid a partir de 4,1 kW: liga tudo da lista ao mesmo tempo',
     ]);
@@ -44,7 +44,7 @@ describe('o sistema, em frases', () => {
 
   it('um painel só, e várias baterias', () => {
     const [panels] = texts(only('lampada-led', { quantity: 20 }));
-    expect(panels).toBe('1 painel de 550 W: gera, na média do ano, o que a casa consome');
+    expect(panels).toBe('1 painel solar de 550 W: gera, na média do ano, o que a casa consome');
     expect(texts(settings({ batteryKwh: 1 }))[2]).toMatch(/^2 baterias de 1 kWh: duram cerca de/);
   });
 

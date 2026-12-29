@@ -33,6 +33,13 @@ describe('leitura da lista guardada no aparelho', () => {
     expect(readDraft(item(change))?.items).toEqual([free]);
   });
 
+  it('lista em que nada se aproveita, de uma versão antiga: vale a do começo; a que a pessoa esvaziou continua vazia', () => {
+    // Quem guardou antes de haver "Ligado o dia todo" não tem o campo.
+    const old = { ...free, allDay: undefined };
+    expect(readDraft(stored({ items: [old, { ...old, id: 'n3' }] }))).toMatchObject({ city: '2304400', items: null });
+    expect(readDraft(stored({ items: [] }))?.items).toEqual([]);
+  });
+
   it('linhas repetidas não entram duas vezes', () => {
     expect(readDraft(stored({ items: [free, free] }))?.items).toEqual([free]);
   });

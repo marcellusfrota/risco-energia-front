@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { commonHouse } from '../../../test/fixtures-solar.ts';
-import { budgetSentence } from './budget.ts';
+import { budgetCaveat, budgetSentence } from './budget.ts';
 import { warnings } from './warnings.ts';
 
 const items = commonHouse;
@@ -29,11 +29,19 @@ describe('avisos junto do resultado', () => {
 });
 
 describe('orçamento comparado com a conta de luz', () => {
-  it('em anos e meses do gasto calculado', () => {
-    expect(budgetSentence(20_000, 215.7)).toBe('R$ 20.000 equivalem a 7 anos e 8 meses do gasto calculado aqui.');
-    expect(budgetSentence(215.7 * 12, 215.7)).toBe('R$ 2.588 equivalem a 1 ano do gasto calculado aqui.');
-    expect(budgetSentence(500, 215.7)).toBe('R$ 500 equivalem a 2 meses do gasto calculado aqui.');
-    expect(budgetSentence(100, 215.7)).toBe('R$ 100 equivalem a menos de 1 mês do gasto calculado aqui.');
+  it('por quanto tempo o dinheiro pagaria a conta de hoje', () => {
+    const today = 'você pagaria a sua conta de luz de hoje, de R$ 216 por mês, durante';
+    expect(budgetSentence(20_000, 215.7)).toBe(`Com R$ 20.000 ${today} 7 anos e 8 meses.`);
+    expect(budgetSentence(215.7 * 12, 215.7)).toBe(`Com R$ 2.588 ${today} 1 ano.`);
+    expect(budgetSentence(500, 215.7)).toBe(`Com R$ 500 ${today} 2 meses.`);
+    expect(budgetSentence(100, 215.7)).toBe('R$ 100 é menos que um mês da sua conta de luz de hoje, de R$ 216.');
+  });
+
+  it('não é o tempo para se pagar: com a rede, uma parte da conta continua; sem ela, não há conta', () => {
+    expect(budgetCaveat('grid')).toBe(
+      'Esse não é o tempo para o sistema se pagar. Mesmo com painéis solares, uma parte da conta de luz continua. Manutenção e troca de peças também ficam de fora.',
+    );
+    expect(budgetCaveat('offGrid')).toBe('Esse não é o tempo para o sistema se pagar. Manutenção e troca de peças ficam de fora.');
   });
 
   it('sem gasto, sem comparação', () => {

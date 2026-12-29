@@ -52,6 +52,7 @@ function readItem(raw: unknown): Item | null {
   return { id, typeId, name, model, quantity, usage, use, allDay, watts, energyKwh, inOutage, motor, maximum };
 }
 
+/** Nula quando nada se aproveita (o formato mudou, por exemplo): vale a lista do começo. A que a pessoa esvaziou continua vazia. */
 function readItems(raw: unknown): readonly Item[] | null {
   if (!Array.isArray(raw)) return null;
   const byId = new Map<string, Item>();
@@ -59,7 +60,7 @@ function readItems(raw: unknown): readonly Item[] | null {
     const item = readItem(entry);
     if (item !== null && !byId.has(item.id)) byId.set(item.id, item);
   }
-  return [...byId.values()];
+  return raw.length > 0 && byId.size === 0 ? null : [...byId.values()];
 }
 
 function readSettings(raw: unknown): Settings {

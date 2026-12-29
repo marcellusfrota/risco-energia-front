@@ -60,7 +60,7 @@ describe('Imprimir lista', () => {
   it('mostra os aparelhos, o resultado, o preço e os avisos', async () => {
     const { dialog } = await openDialog();
     expect(within(dialog.getByRole('list', { name: 'Aparelhos' })).getAllByRole('listitem')).toHaveLength(10);
-    expect(dialog.getByText('5 painéis de 550 W')).toBeInTheDocument();
+    expect(dialog.getByText('5 painéis solares de 550 W')).toBeInTheDocument();
     expect(dialog.getByText(/^Preço usado: R\$ 0,70/)).toBeInTheDocument();
     expect(dialog.getByText(/^Valor aproximado, de acordo com a lista/)).toBeInTheDocument();
   });
@@ -68,7 +68,7 @@ describe('Imprimir lista', () => {
   it('"Imprimir" chama a impressão, com a folha pronta fora da janela', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     const { user, dialog } = await openDialog();
-    expect(paper()).toHaveTextContent('5 painéis de 550 W');
+    expect(paper()).toHaveTextContent('5 painéis solares de 550 W');
     await user.click(dialog.getByRole('button', { name: 'Imprimir' }));
     expect(print).toHaveBeenCalledOnce();
     expect(screen.getByRole('dialog', { name: SHEET })).toBeInTheDocument();

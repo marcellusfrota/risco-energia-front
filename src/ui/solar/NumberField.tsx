@@ -1,4 +1,5 @@
 import { type ReactNode, useId } from 'react';
+import { keepUnits } from '../../domain/format/text.ts';
 import type { Range } from '../../domain/rules/solar/limits.ts';
 import { ERROR, FIELD } from './styles.ts';
 import { useNumberText } from './useNumberText.ts';
@@ -47,9 +48,9 @@ export function NumberField(props: RequiredProps | OptionalProps) {
   });
   const describedBy = [help !== undefined && `${id}-ajuda`, error !== null && `${id}-erro`].filter((part) => part !== false).join(' ');
   return (
-    <div className={`grid justify-items-start gap-1 ${sideBySide ? 'row-span-3 grid-rows-subgrid' : ''}`}>
+    <div className={`grid min-w-0 justify-items-start gap-1 ${sideBySide ? 'row-span-3 grid-rows-subgrid' : ''}`}>
       <label htmlFor={id} className={sideBySide ? 'self-end text-note leading-tight' : 'text-rot font-bold'}>{label}</label>
-      <div className="flex min-w-0 gap-1">
+      <div className="flex max-w-full min-w-0 gap-1">
         {before}
         <input
           id={id}
@@ -68,7 +69,7 @@ export function NumberField(props: RequiredProps | OptionalProps) {
         />
         {after}
       </div>
-      {help !== undefined && <p id={`${id}-ajuda`} className="max-w-[34rem] text-note text-ink-2">{help}</p>}
+      {help !== undefined && <p id={`${id}-ajuda`} className="max-w-[34rem] text-note text-ink-2">{keepUnits(help)}</p>}
       {error !== null && <p id={`${id}-erro`} className={ERROR}>{error}</p>}
     </div>
   );

@@ -5,10 +5,10 @@ import { printSheet } from '../../domain/rules/solar/sheet.ts';
 import { useToday } from '../hooks/useToday.ts';
 import { ApplianceSection } from './ApplianceSection.tsx';
 import { CityStep } from './CityStep.tsx';
+import { EquipmentStep } from './EquipmentStep.tsx';
 import { Method } from './Method.tsx';
 import { ModeStep } from './ModeStep.tsx';
 import { Results } from './Results.tsx';
-import { SettingsPanel } from './SettingsPanel.tsx';
 import { StepButtons } from './StepButtons.tsx';
 import { StepCard } from './StepCard.tsx';
 import { StepNav } from './StepNav.tsx';
@@ -18,7 +18,7 @@ import { useSolarCity } from './useSolarCity.ts';
 import { useSolarDraft } from './useSolarDraft.ts';
 import { useStep } from './useStep.ts';
 
-/** A calculadora, um passo de cada vez: a cidade, os aparelhos, o tipo de sistema, os ajustes e o resultado. */
+/** A calculadora, um passo de cada vez: a cidade, os aparelhos, o tipo de sistema, os equipamentos e o resultado. */
 export function SolarCalculator({ appliances: { types, sources } }: { appliances: ApplianceList }) {
   const { draft, items, dispatch } = useSolarDraft(types);
   const city = useSolarCity(draft.city, draft.distributor);
@@ -53,9 +53,9 @@ export function SolarCalculator({ appliances: { types, sources } }: { appliances
             <SummaryBar parts={report.summary} onShowResult={showResult} />
           </>
         )}
-        {step === 'ajustes' && (
+        {step === 'equipamentos' && (
           <>
-            <SettingsPanel settings={draft.settings} dispatch={dispatch} />
+            <EquipmentStep settings={draft.settings} blankHours={report.blankHours} dispatch={dispatch} />
             <SummaryBar parts={report.summary} />
           </>
         )}

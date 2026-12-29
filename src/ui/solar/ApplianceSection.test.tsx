@@ -114,13 +114,13 @@ describe('Lista de aparelhos', () => {
     expect(screen.queryByRole('group', { name: 'Geladeira duplex' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remover TV de 43 polegadas' })).toHaveFocus();
     for (const button of screen.getAllByRole('button', { name: /^Remover / })) await user.click(button);
-    expect(screen.getByText('A lista está vazia.')).toBeInTheDocument();
+    expect(screen.getByText('A lista está vazia. Adicione o primeiro aparelho.')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Adicionar aparelho' })).toHaveFocus();
     const result = await goToStep(user, 'resultado');
     expect(result.getByText('Adicione um aparelho, com o tempo de uso, para ver o resultado.')).toBeInTheDocument();
     expect(result.queryByText(/kWh por mês/)).not.toBeInTheDocument();
     await user.click(result.getByRole('button', { name: 'Voltar aos aparelhos' }));
-    expect(inStep('aparelhos').getByText('A lista está vazia.')).toBeInTheDocument();
+    expect(inStep('aparelhos').getByText('A lista está vazia. Adicione o primeiro aparelho.')).toBeInTheDocument();
   });
 
   it('adiciona da lista, separada por assunto', async () => {

@@ -8,7 +8,7 @@ export function solarSummary(): StaticSummary {
   return {
     title: `${SOLAR_TITLE} e baterias · Luzômetro`,
     description:
-      'Monte a lista dos seus aparelhos e veja o gasto com energia e quantos painéis, baterias e que inversor a sua ' +
+      'Monte a lista dos seus aparelhos e veja o gasto com energia e quantos painéis solares, baterias e que inversor a sua ' +
       'casa pediria, com o preço da sua distribuidora.',
     heading: SOLAR_TITLE,
     paragraphs: [

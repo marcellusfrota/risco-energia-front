@@ -47,12 +47,12 @@ describe('Passos da calculadora', () => {
     expect(current()).toHaveAccessibleName('Passo 2: Aparelhos');
     await user.click(button('Continuar'));
     await user.click(button('Continuar'));
-    expect(inStep('ajustes').getByRole('textbox', { name: 'Potência de cada painel, em W' })).toBeInTheDocument();
+    expect(inStep('equipamentos').getByRole('textbox', { name: 'Potência de cada painel solar, em watts (W)' })).toBeInTheDocument();
     await user.click(button('Ver o resultado'));
     expect(inStep('resultado').getByRole('button', { name: 'Imprimir lista' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
     await user.click(button('Voltar'));
-    expect(screen.getByRole('heading', { name: 'Ajustes' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Confira os equipamentos' })).toHaveFocus();
   });
 
   it('dá para ir direto a qualquer passo, e o resumo da lista leva ao resultado', async () => {
