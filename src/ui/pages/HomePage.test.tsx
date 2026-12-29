@@ -32,9 +32,21 @@ describe('tela inicial', () => {
     expect(gateway.getState).not.toHaveBeenCalled();
   });
 
-  it('quem está sem luz tem o botão', async () => {
+  it('as ferramentas ficam num quadro próprio, depois da pesquisa', async () => {
     renderWithProviders(<HomePage {...props} />);
-    expect(await screen.findByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
+    const tools = await screen.findByRole('region', { name: 'Conheça algumas de nossas ferramentas' });
+    expect(within(tools).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(tools).getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
+    expect(within(tools).getByRole('link', { name: 'Quanto tempo sem luz?' })).toHaveAttribute('href', '#quanto-tempo-sem-luz');
+    const history = screen.getByRole('link', { name: 'Ver histórico do estado: Ceará' });
+    expect(tools).not.toContainElement(history);
+    expect(history.compareDocumentPosition(tools)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('a calculadora ainda não existe: aparece desativada, com o aviso', async () => {
+    renderWithProviders(<HomePage {...props} />);
+    const calculator = await screen.findByRole('button', { name: /^Calculadora de painel solar\s*Em breve$/ });
+    expect(calculator).toBeDisabled();
   });
 
   it('a novidade do Claude vem depois dos botões e fecha a página', async () => {

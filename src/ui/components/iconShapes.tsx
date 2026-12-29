@@ -178,6 +178,14 @@ export const ICON_SHAPES = {
       <path d="M9 18.4c-2.6.7-3.7-.6-4.3-1.6-.3-.5-.7-.9-1.2-1.1" />
     </>
   ),
+  /** Painel solar no pé, com o sol nascendo atrás. */
+  solar: (
+    <>
+      <Accent d="M8.2 10a3.8 3.8 0 0 1 7.6 0z" />
+      <path d="M8.2 10a3.8 3.8 0 0 1 7.6 0M12 2v1.6M5.6 4.6l1.2 1.1M18.4 4.6l-1.2 1.1" />
+      <path d="M6 10h12l2.5 8h-17zM12 10v8M4.8 14h14.4M12 18v3.5M8.5 21.5h7" />
+    </>
+  ),
   /** Copiar: duas folhas sobrepostas. */
   copiar: (
     <>

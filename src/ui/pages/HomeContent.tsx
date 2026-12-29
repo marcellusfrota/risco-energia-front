@@ -4,13 +4,12 @@ import { placeHash } from '../../domain/rules/addresses.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { soleCityNote } from '../../domain/rules/soleCity.ts';
 import { Icon } from '../components/Icon.tsx';
-import { DurationButton } from '../duration/DurationButton.tsx';
 import { AssistantNews } from '../home/AssistantNews.tsx';
 import { CitySearch } from '../home/CitySearch.tsx';
 import { InstallInvite } from '../home/InstallInvite.tsx';
-import { OutageButton } from '../home/OutageButton.tsx';
 import { StateHistoryLink } from '../home/StateHistoryLink.tsx';
 import { StateSelect } from '../home/StateSelect.tsx';
+import { ToolsPanel } from '../home/ToolsPanel.tsx';
 import type { HomePageProps } from './HomePage.tsx';
 import type { SearchData } from './useSearchCities.ts';
 
@@ -75,11 +74,12 @@ export function HomeContent({ errorMessage, focusSearch, moveFocus, navigationId
             onPick={openCity}
           />
         )}
-        <div className="flex flex-wrap gap-3">
-          {chosen && <StateHistoryLink state={chosen} soleCity={soleCity} noteId={SOLE_CITY_NOTE_ID} />}
-          <OutageButton />
-          <DurationButton />
-        </div>
+        {chosen && (
+          <div>
+            <StateHistoryLink state={chosen} soleCity={soleCity} noteId={SOLE_CITY_NOTE_ID} />
+          </div>
+        )}
+        <ToolsPanel />
         <AssistantNews />
         <InstallInvite />
       </div>
