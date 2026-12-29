@@ -75,12 +75,13 @@ export function complaintSteps(guide: OutageGuide | null): string[] {
   ];
 }
 
-const independence = (whom: string) =>
-  `O Luzômetro é um projeto independente, sem relação com ${whom}. Não registramos a falta de luz, não sabemos ` +
-  'quando ela volta e não pedimos seus dados.';
+/** Quem lê não pode achar que avisou a distribuidora por aqui. */
+export const NOT_RECORDED = 'Não registramos a falta de luz, não sabemos quando ela volta e não pedimos seus dados.';
 
-export const OUTAGE_NOTICE = independence('as distribuidoras');
+const outageNotice = (whom: string) => `O Luzômetro não avisa a ${whom} por você. ${NOT_RECORDED}`;
+
+export const OUTAGE_NOTICE = outageNotice('distribuidora');
 
 export function guideNotice(name: string): string {
-  return independence(`a ${name}`);
+  return outageNotice(name);
 }

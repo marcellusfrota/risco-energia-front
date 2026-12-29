@@ -136,7 +136,7 @@ describe('Estou sem luz: guia de uma distribuidora', () => {
     expect(document.title).toBe(`Sem luz na área da ${name}: como avisar · Luzômetro`);
   });
 
-  it('segurança, conta por perto, protocolo, data da conferência, fontes e o aviso de independência', () => {
+  it('segurança, conta por perto, protocolo, data da conferência, fontes e o aviso de que o site não registra a falta', () => {
     open('#sem-luz=enel-ce');
     const main = within(screen.getByRole('main'));
     expect(main.getByRole('link', { name: 'Ligar para os bombeiros: 193' })).toHaveAttribute('href', 'tel:193');

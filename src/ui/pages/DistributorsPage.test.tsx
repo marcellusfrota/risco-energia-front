@@ -1,8 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NotFoundError } from '../../application/errors.ts';
+import { DataUnavailableError, NotFoundError } from '../../application/errors.ts';
 import { App } from '../../app/App.tsx';
+import { distributorHash } from '../../domain/rules/distributor/addresses.ts';
 import { DISTRIBUTOR_NOTICE } from '../../domain/rules/distributor/opening.ts';
+import { OUTAGE_GUIDES } from '../../domain/rules/outage/guides/index.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { dfGateway } from '../../test/fixtures-df.ts';
 import { renderWithProviders } from '../../test/render.tsx';
@@ -23,6 +25,36 @@ beforeEach(async () => {
 afterEach(() => {
   delete document.documentElement.dataset.distribuidoras;
   window.history.replaceState(null, '', '/');
+});
+
+describe('todas as distribuidoras', () => {
+  it('por estado, cada nome leva à página dela, sem esperar a API', () => {
+    open('#distribuidoras', fakeGateway({ listStates: () => Promise.reject(new DataUnavailableError('x')) }));
+    expect(screen.getByRole('heading', { level: 1, name: 'As distribuidoras de energia' })).toBeInTheDocument();
+    const main = within(screen.getByRole('main'));
+    expect(main.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Ceará', 'Distrito Federal', 'Espírito Santo', 'São Paulo',
+    ]);
+    const links = OUTAGE_GUIDES.map((guide) => main.getByRole('link', { name: guide.name }).getAttribute('href'));
+    expect(links).toEqual(OUTAGE_GUIDES.map((guide) => distributorHash(guide.code)));
+    expect(document.title).toBe('Distribuidoras de energia por estado · Luzômetro');
+  });
+
+  it('onde há mais de uma, leva também à lista do estado, com o tamanho de cada uma', () => {
+    open('#distribuidoras');
+    const main = within(screen.getByRole('main'));
+    const lists = main.getAllByRole('link', { name: /^Cidades e consumidores/ });
+    expect(lists.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Cidades e consumidores das distribuidoras do Espírito Santo', '#distribuidoras=es'],
+      ['Cidades e consumidores das distribuidoras do estado de São Paulo', '#distribuidoras=sp'],
+    ]);
+  });
+
+  it('na página estática, a marca vazia abre a lista de todas', () => {
+    document.documentElement.dataset.distribuidoras = '';
+    open('');
+    expect(screen.getByRole('heading', { level: 1, name: 'As distribuidoras de energia' })).toBeInTheDocument();
+  });
 });
 
 describe('listagem das distribuidoras', () => {

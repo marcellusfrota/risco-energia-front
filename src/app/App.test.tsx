@@ -29,9 +29,9 @@ describe('app', () => {
 
   it('o rodapé com o formulário fica em todas as páginas', async () => {
     renderWithProviders(<App />);
-    expect(await screen.findByRole('link', { name: /Preencha o formulário/ })).toHaveAttribute('rel', 'noopener');
+    expect(await screen.findByRole('link', { name: /^Anuncie/ })).toHaveAttribute('rel', 'noopener');
     navigate('#m=ce');
     expect(await screen.findByRole('navigation', { name: 'Telas de Ceará' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Preencha o formulário/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Anuncie/ })).toBeInTheDocument();
   });
 });

@@ -1,4 +1,3 @@
-import { INDEPENDENCE } from '../independence.ts';
 import type { StaticSummary } from '../staticSummary.ts';
 import {
   ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_TITLE, CONNECT_BY_ADDRESS,
@@ -21,7 +20,6 @@ export function assistantSummary(): StaticSummary {
       `Perguntas para começar: ${ASSISTANT_EXAMPLES.join(' ')}`,
       `${WIDGET_TITLE}. Peça ao Claude: “${WIDGET_REQUEST}” ${WIDGET_LIMITS}`,
       ASSISTANT_PRIVACY,
-      INDEPENDENCE,
     ],
     link: { href: '/', text: 'Ver como é a energia na sua cidade' },
   };

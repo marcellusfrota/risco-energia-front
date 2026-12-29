@@ -3,7 +3,6 @@ import {
   ASSISTANT_CONTACT, ASSISTANT_EXAMPLES, ASSISTANT_LEAD, ASSISTANT_OTHERS, ASSISTANT_PRIVACY, ASSISTANT_TITLE,
   CONNECT_BY_ADDRESS, CONNECT_BY_SEARCH, CONNECTORS_LINK, MCP_COPY, MCP_URL, POLICY_LINK,
 } from '../../domain/rules/assistant/texts.ts';
-import { INDEPENDENCE } from '../../domain/rules/independence.ts';
 import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 import { CopyField } from '../components/CopyField.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
@@ -64,7 +63,6 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
           {ASSISTANT_CONTACT.label}
           <span className="sr-only"> (abre em nova aba)</span>
         </a>
-        <Note>{INDEPENDENCE}</Note>
       </div>
     </OutageSection>
   );

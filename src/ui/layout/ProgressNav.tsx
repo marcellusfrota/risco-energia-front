@@ -10,8 +10,9 @@ interface Props<T extends AnyScreenId> {
   readonly onSelect: (id: T) => void;
 }
 
+// O miolo claro mantém a bolinha visível quando ela passa sobre o rodapé, que é escuro.
 const DOT =
-  'size-3 rounded-full border-2 border-ink-2 transition duration-200 motion-reduce:transition-none ' +
+  'size-3 rounded-full border-2 border-ink-2 bg-paper transition duration-200 motion-reduce:transition-none ' +
   'group-aria-[current=step]/link:scale-130 group-aria-[current=step]/link:border-data group-aria-[current=step]/link:bg-data ' +
   'forced-colors:forced-color-adjust-none forced-colors:group-aria-[current=step]/link:bg-[CanvasText]';
 

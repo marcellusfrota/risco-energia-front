@@ -61,6 +61,14 @@ describe('arquivo de dados para assistentes', () => {
     expect(data.rights.path).toBe('/direitos');
   });
 
+  it('cada resposta é lida fora do site: os avisos dizem quem faz e que a falta não é registrada', () => {
+    expect(data.notice).toBe('O Luzômetro é um projeto independente de pesquisa, sem relação com as distribuidoras nem com a ANEEL.');
+    expect(data.outage.notice).toBe(
+      'O Luzômetro é um projeto independente, sem relação com as distribuidoras. Não registramos a falta de luz, não sabemos ' +
+        'quando ela volta e não pedimos seus dados.',
+    );
+  });
+
   it('a chance vem com a explicação do site, como frase inteira', () => {
     expect(data.chanceNote).toBe(
       'Chance de faltar luz para 100 ou mais consumidores em pelo menos um dia, no circuito de um consumidor típico da cidade.',

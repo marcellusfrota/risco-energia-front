@@ -4,10 +4,9 @@ import type { DistributorPage } from '../../models/distributorPage.ts';
 import type { StateRef } from '../../models/states.ts';
 import { statePhrases } from '../states.ts';
 
-/** Aviso fixo da página: estimativa, não indicador oficial, sem vínculo com a distribuidora. */
+/** Aviso fixo da página: estimativa, e não indicador oficial. */
 export const DISTRIBUTOR_NOTICE =
-  'São estimativas de um projeto independente, feitas com os dados abertos da ANEEL. Não são os indicadores ' +
-  'oficiais de continuidade (DEC e FEC) e não têm relação com a distribuidora nem com a ANEEL.';
+  'São estimativas feitas com os dados abertos da ANEEL. Não são os indicadores oficiais de continuidade (DEC e FEC).';
 
 function sheetSentence(withSheet: number, without: number): string {
   if (withSheet + without === 1) return `A cidade ${without === 0 ? 'tem' : 'não tem'} ficha própria no Luzômetro.`;

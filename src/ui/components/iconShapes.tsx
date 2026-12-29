@@ -163,6 +163,14 @@ export const ICON_SHAPES = {
       <path d="M12 15V3M8.5 6.2 12 2.8l3.5 3.4" />
     </>
   ),
+  /** Câmera, para o Instagram, no traço da casa. Sem a mancha de sol: ela só aparece sobre o fundo escuro. */
+  instagram: (
+    <>
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M16.8 7.2h.01" strokeWidth={2.5} />
+    </>
+  ),
   /** Copiar: duas folhas sobrepostas. */
   copiar: (
     <>

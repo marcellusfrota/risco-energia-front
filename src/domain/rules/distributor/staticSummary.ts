@@ -3,9 +3,11 @@ import type { DistributorList } from '../../models/distributorList.ts';
 import type { DistributorPage } from '../../models/distributorPage.ts';
 import type { StateIdentity } from '../../models/states.ts';
 import { placePath, statePath } from '../addresses.ts';
+import { guidesByState } from '../outage/byState.ts';
 import type { StaticSummary } from '../staticSummary.ts';
 import { statePhrases } from '../states.ts';
-import { distributorsTitle } from './list.ts';
+import { distributorPath } from './addresses.ts';
+import { ALL_DISTRIBUTORS_LEAD, ALL_DISTRIBUTORS_PAGE_TITLE, ALL_DISTRIBUTORS_TITLE, distributorsTitle } from './list.ts';
 import { DISTRIBUTOR_NOTICE, openingParagraphs } from './opening.ts';
 import { recentSentences } from './series.ts';
 
@@ -38,6 +40,20 @@ export function distributorSummary(page: DistributorPage, state: StateIdentity, 
     heading,
     paragraphs: [...(opening === undefined ? [] : [opening]), ...recentSentences(page.series.recent), DISTRIBUTOR_NOTICE],
     link: stateLink(state, sole),
+  };
+}
+
+/** Resumo da página estática com todas as distribuidoras (`/distribuidoras`). */
+export function allDistributorsSummary(): StaticSummary {
+  const states = guidesByState();
+  return {
+    title: `${ALL_DISTRIBUTORS_PAGE_TITLE} · Luzômetro`,
+    description: `As distribuidoras de energia ${formatList(states.map((state) => statePhrases(state).of))}, com a página de cada uma. ${SOURCE}`,
+    heading: ALL_DISTRIBUTORS_TITLE,
+    intro: [ALL_DISTRIBUTORS_LEAD],
+    links: states.flatMap((state) => state.guides.map((guide) => ({ href: distributorPath(guide.code), text: `${guide.name} (${state.name})` }))),
+    paragraphs: [],
+    link: { href: '/', text: 'Ver como é a energia na sua cidade' },
   };
 }
 

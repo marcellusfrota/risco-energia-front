@@ -46,7 +46,6 @@ export const seasonOutlook: SeasonOutlook = {
 
 export const meta: Meta = {
   generatedLabel: '5 de dezembro de 2026, 07:10',
-  notice: 'São estimativas de um projeto independente de pesquisa.',
   forecast,
   sheet: {
     start: '2025-10-01', endExclusive: '2026-10-01', label: 'outubro de 2025 a setembro de 2026', withheldLabel: null,

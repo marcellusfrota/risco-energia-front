@@ -51,7 +51,7 @@ const responses: Record<string, unknown> = {
     advertiserFormUrl: 'http://forms.example/sem-https',
   } satisfies ShowcaseDto,
   '/v1/states/sp/meta': {
-    generatedLabel: 'g', notice: 'n',
+    generatedLabel: 'g',
     forecast: {
       today: '2026-12-05', todayLabel: 't', weekStart: '2026-12-07', weekLabel: 'w', monthStart: '2027-01-01',
       monthLabel: 'm', dataUntil: '2026-10-31', dataUntilLabel: 'd', fitUntilLabel: 'f', finalTest: null,

@@ -63,8 +63,6 @@ export interface Coverage {
 
 export interface Meta {
   readonly generatedLabel: string;
-  /** "São estimativas de um projeto independente..." (sem o "Não." da pergunta da v1). */
-  readonly notice: string;
   readonly forecast: ForecastCalendar;
   readonly sheet: SheetPeriod;
   readonly monthProfile: MonthProfile;

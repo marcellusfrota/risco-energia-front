@@ -100,7 +100,6 @@ export interface SeasonOutlookDto {
 
 export interface MetaDto {
   generatedLabel: string;
-  notice: string;
   forecast: {
     today: string;
     todayLabel: string;

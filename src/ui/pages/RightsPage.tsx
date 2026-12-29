@@ -1,5 +1,4 @@
 import { formatDate } from '../../domain/format/dates.ts';
-import { INDEPENDENCE } from '../../domain/rules/independence.ts';
 import { outageHash } from '../../domain/rules/outage/links.ts';
 import {
   RIGHTS_DISCLAIMER, RIGHTS_LEAD, RIGHTS_OTHER, RIGHTS_OTHER_SOURCE, RIGHTS_TITLE,
@@ -48,7 +47,6 @@ export function RightsPage({ moveFocus, navigationId }: Props) {
         </a>
         <Note>{RIGHTS_OTHER}</Note>
         <SourceLinks sources={[RIGHTS_OTHER_SOURCE]} />
-        <Note>{INDEPENDENCE}</Note>
       </div>
     </OutageSection>
   );

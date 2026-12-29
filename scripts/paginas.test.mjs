@@ -33,7 +33,21 @@ describe('páginas estáticas: coleta na API', () => {
     const paths = (await collectSite(fakeGateway({ getMunicipality }))).pages.map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
-    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'quanto-tempo-sem-luz']));
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'quanto-tempo-sem-luz', 'sobre', 'distribuidoras']));
+  });
+
+  it('a lista de todas as distribuidoras leva a cada uma, com a marca vazia', async () => {
+    const { pages } = await collectSite(fakeGateway({ getMunicipality }));
+    const all = pages.find((p) => p.path === '/distribuidoras');
+    expect(all).toMatchObject({ kind: 'distributors', attribute: 'data-distribuidoras', code: '', name: 'As distribuidoras de energia' });
+    expect(all.summary.links).toHaveLength(11);
+    expect(all.summary.links).toContainEqual({ href: '/distribuidora/enel-ce', text: 'Enel CE (Ceará)' });
+  });
+
+  it('só a página do projeto diz quem faz o site', async () => {
+    const { pages } = await collectSite(fakeGateway({ getMunicipality }));
+    const says = pages.filter((p) => /projeto independente|sem relação com/.test(JSON.stringify(p.summary)));
+    expect(says.map((p) => p.path)).toEqual(['/sobre']);
   });
 
   it('a página da distribuidora leva o slug no atributo', async () => {
@@ -86,7 +100,10 @@ describe('páginas estáticas: coleta na API', () => {
     expect(pages.find((p) => p.path === '/privacidade')).toMatchObject({
       kind: 'help', attribute: 'data-pagina', code: 'privacidade', name: 'Política de privacidade',
     });
-    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(4);
+    expect(pages.find((p) => p.path === '/sobre')).toMatchObject({
+      kind: 'help', attribute: 'data-pagina', code: 'sobre', name: 'Sobre o projeto',
+    });
+    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(5);
   });
 
   it('a página do tempo de volta traz o número e o período de cada estado, sem a chance', async () => {

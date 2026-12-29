@@ -2,6 +2,7 @@ import type { Meta } from '../models/meta.ts';
 import type { CityWithoutSheet } from '../models/withoutSheet.ts';
 import { statePath } from './addresses.ts';
 import { distributorLine } from './distributors.ts';
+import { ESTIMATE_NOTICE } from './estimates.ts';
 import type { StaticSummary } from './staticSummary.ts';
 import { statePhrases } from './states.ts';
 import { REASON_LABELS, reasonText } from './withoutSheet.ts';
@@ -20,7 +21,7 @@ export function withoutSheetSummary(city: CityWithoutSheet, meta: Meta): StaticS
     paragraphs: [
       ...(line === null ? [] : [line]),
       reasonText(city.reason, city.name, phrases.of, meta.forecast.dataUntil),
-      meta.notice,
+      ESTIMATE_NOTICE,
     ],
     link: { href: statePath(meta.state.name), text: `Ver a ficha ${phrases.of} no Luzômetro` },
   };

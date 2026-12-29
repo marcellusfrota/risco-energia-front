@@ -5,6 +5,7 @@ import type { Meta } from '../models/meta.ts';
 import type { Place } from '../models/place.ts';
 import { statePath } from './addresses.ts';
 import { causeLead } from './causes.ts';
+import { ESTIMATE_NOTICE } from './estimates.ts';
 import { periodLabel } from './period.ts';
 import { rankFromEnd } from './position.ts';
 import { soleCityNote } from './soleCity.ts';
@@ -96,7 +97,7 @@ export function staticSummary(place: Place, meta: Meta, { sole = false }: { read
     monthParagraph(place),
     causeParagraph(place, meta),
     CHANCE,
-    meta.notice,
+    ESTIMATE_NOTICE,
   ].filter((text): text is string => text !== null);
   return {
     title: `Falta de energia ${where}${isState ? '' : ` (${meta.state.abbreviation})`} · Luzômetro`,

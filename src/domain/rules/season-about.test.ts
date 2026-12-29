@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { meta, seasonOutlook } from '../../test/fixtures.ts';
 import { aboutQuestions } from './about.ts';
+import { ESTIMATE_NOTICE } from './estimates.ts';
 import { mechanismArrow, mechanismParagraphs, mechanismTrend, seasonWarnings } from './season.ts';
 
 describe('quadra chuvosa', () => {
@@ -64,6 +65,6 @@ describe('perguntas do Sobre', () => {
   it('responde a chance com o teste final', () => {
     const answer = aboutQuestions(meta, false, 'p', CE).find((x) => x.question === 'Como a chance é calculada?');
     expect(answer?.answer).toContain('previu em média 36% para a semana, e aconteceu em 38% das semanas');
-    expect(aboutQuestions(meta, false, 'p', CE)[0]?.answer).toBe(`Não. ${meta.notice}`);
+    expect(aboutQuestions(meta, false, 'p', CE)[0]?.answer).toBe(`Não. ${ESTIMATE_NOTICE}`);
   });
 });

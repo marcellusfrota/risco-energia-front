@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fortaleza, meta, state } from '../../test/fixtures.ts';
 import { brasilia, dfMeta } from '../../test/fixtures-df.ts';
 import { campinas, holambra, saoPaulo, spMeta, spState } from '../../test/fixtures-sp.ts';
+import { ESTIMATE_NOTICE } from './estimates.ts';
 import { staticSummary } from './staticSummary.ts';
 import { withoutSheetSummary } from './staticSummaryWithoutSheet.ts';
 
@@ -20,7 +21,7 @@ describe('resumo da página estática', () => {
       'Abril é o mês em que a energia mais falta. Na quadra chuvosa, de fevereiro a maio, ficam 57% das horas sem energia do ano.',
       'A maior parte das horas sem energia (60%) veio da natureza: chuva, raios, vento e árvores.',
       'A chance de uma interrupção relevante na próxima semana e no próximo mês é recalculada toda semana e aparece na página interativa.',
-      meta.notice,
+      ESTIMATE_NOTICE,
     ]);
     expect(summary.paragraphs.join(' ')).not.toMatch(/40%|70%/);
     expect(summary.link).toEqual({ href: '/estado/ceara', text: 'Ver as outras cidades do Ceará no Luzômetro' });
@@ -105,14 +106,14 @@ describe('resumo da cidade sem ficha', () => {
     );
     expect(summary.paragraphs[0]).toBe('Distribuidora: CPFL Paulista');
     expect(summary.paragraphs[1]).toMatch(/^Parte das interrupções registradas em Campinas/);
-    expect(summary.paragraphs.at(-1)).toBe(spMeta.notice);
+    expect(summary.paragraphs.at(-1)).toBe(ESTIMATE_NOTICE);
     expect(summary.link).toEqual({ href: '/estado/sao-paulo', text: 'Ver a ficha do estado de São Paulo no Luzômetro' });
   });
 
   it('sem distribuidora (Holambra), só o motivo e o aviso', () => {
     expect(withoutSheetSummary(holambra, spMeta).paragraphs).toEqual([
       'O arquivo de interrupções que a ANEEL publica para 2026 não tem nenhum registro de Holambra.',
-      spMeta.notice,
+      ESTIMATE_NOTICE,
     ]);
   });
 });

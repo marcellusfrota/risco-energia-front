@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTooltip } from '../ui/components/Tooltip.tsx';
 import { Footer } from '../ui/layout/Footer.tsx';
 import { SkipLink } from '../ui/layout/SkipLink.tsx';
+import { AllDistributorsPage } from '../ui/pages/AllDistributorsPage.tsx';
 import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
@@ -11,6 +12,7 @@ import { NotFoundPage } from '../ui/pages/NotFoundPage.tsx';
 import { OutagePage } from '../ui/pages/OutagePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
 import { PrivacyPage } from '../ui/pages/PrivacyPage.tsx';
+import { ProjectPage } from '../ui/pages/ProjectPage.tsx';
 import { RightsPage } from '../ui/pages/RightsPage.tsx';
 import { useHashRoute, type HashRouteState } from './routing/useHashRoute.ts';
 
@@ -24,7 +26,11 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
         <DistributorPage slug={route.slug} screen={route.screen} moveFocus={fromHashChange} navigationId={navigationId} />
       );
     case 'distributors':
-      return <DistributorsPage state={route.state} moveFocus={fromHashChange} navigationId={navigationId} />;
+      return route.state === null ? (
+        <AllDistributorsPage moveFocus={fromHashChange} navigationId={navigationId} />
+      ) : (
+        <DistributorsPage state={route.state} moveFocus={fromHashChange} navigationId={navigationId} />
+      );
     case 'outage':
       return <OutagePage slug={route.slug} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'duration':
@@ -33,6 +39,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'assistant':
       return <AssistantPage moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'project':
+      return <ProjectPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'privacy':
       return <PrivacyPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'notFound':
@@ -51,7 +59,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#mcp`, `#privacidade`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#quanto-tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#mcp`, `#sobre`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

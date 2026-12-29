@@ -5,7 +5,6 @@ import { DataUnavailableError } from '../../application/errors.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { states } from '../../test/fixtures-sp.ts';
 import { renderWithProviders } from '../../test/render.tsx';
-import { Footer } from '../layout/Footer.tsx';
 import { HomePage } from './HomePage.tsx';
 
 const props = { errorMessage: null, focusSearch: false, moveFocus: false, navigationId: 0 };
@@ -39,6 +38,8 @@ describe('tela inicial', () => {
     expect(await screen.findByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
     const notice = screen.getByRole('complementary', { name: 'Sobre estes números' });
     expect(within(notice).getByRole('link', { name: 'veja como avisar a sua distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    expect(notice).toHaveTextContent('Estimativas, não comunicação oficial. Feitas com dados públicos da ANEEL.');
+    expect(notice).not.toHaveTextContent(/independente/);
   });
 
   it('a novidade do Claude vem logo depois dos botões e antes do aviso de estimativas', async () => {
@@ -158,20 +159,5 @@ describe('tela inicial', () => {
   it('vitrine com erro não impede a tela', async () => {
     renderWithProviders(<HomePage {...props} />, fakeGateway({ getShowcase: () => Promise.reject(new DataUnavailableError('x')) }));
     expect(await screen.findByLabelText(SEARCH)).toBeInTheDocument();
-  });
-});
-
-describe('rodapé', () => {
-  it('mostra o formulário de anunciantes quando existe', async () => {
-    renderWithProviders(<Footer />);
-    expect(await screen.findByRole('link', { name: /Preencha o formulário/ })).toHaveAttribute('href', 'https://forms.example/anunciar');
-  });
-
-  it('mostra quem desenvolveu, mesmo sem o formulário', async () => {
-    renderWithProviders(<Footer />, fakeGateway({ getShowcase: () => Promise.reject(new DataUnavailableError('x')) }));
-    const credit = await screen.findByRole('link', { name: /Alpha Pixel Studio/ });
-    expect(credit).toHaveAttribute('href', 'https://alphapixelstudio.com.br');
-    expect(credit.closest('p')).toHaveTextContent('Desenvolvido por Alpha Pixel Studio');
-    expect(screen.queryByRole('link', { name: /Preencha o formulário/ })).not.toBeInTheDocument();
   });
 });

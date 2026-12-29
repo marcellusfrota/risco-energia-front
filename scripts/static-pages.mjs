@@ -123,8 +123,8 @@ export function assertUniquePaths(pages) {
 
 /** Título da seção de quem está sem luz no llms.txt. */
 export const OUTAGE_SECTION = 'Falta de luz: como avisar a distribuidora';
-/** Título da seção das páginas de um endereço só (tempo de volta, direitos e conector) no llms.txt. */
-export const HELP_SECTION = 'Tempo sem luz, direitos e assistentes';
+/** Título da seção das páginas de um endereço só (tempo de volta, direitos, conector, projeto e privacidade) no llms.txt. */
+export const HELP_SECTION = 'Tempo sem luz, direitos, assistentes e o projeto';
 
 /**
  * Seções das páginas para o fim do llms.txt: { states, cities, distributors?, outage?, help? }, cada uma uma

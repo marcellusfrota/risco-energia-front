@@ -75,6 +75,8 @@ describe('endereços da v1', () => {
     ['#direitos', { kind: 'rights' }],
     ['#mcp', { kind: 'assistant' }],
     ['#privacidade', { kind: 'privacy' }],
+    ['#sobre', { kind: 'project' }],
+    ['#distribuidoras', { kind: 'distributors', state: null }],
   ] as const)('página fixa: %s, também sem # na página estática dela', (hash, route) => {
     expect(parseHash(hash)).toEqual(route);
     expect(parseHash('', route)).toEqual(route);

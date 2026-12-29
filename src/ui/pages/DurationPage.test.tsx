@@ -50,7 +50,8 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     await user.click(screen.getByRole('button', { name: 'Ver' }));
     const title = await findTitle(resultTitle('Fortaleza'));
     expect(window.location.hash).toBe('#cidade=2304400');
-    const others = screen.getAllByRole('link').filter((link) => link.getAttribute('href') === '#quanto-tempo-sem-luz');
+    // Fora do rodapé, que leva a esta página em todo lugar.
+    const others = screen.getAllByRole('link').filter((link) => link.closest('footer') === null && link.getAttribute('href') === '#quanto-tempo-sem-luz');
     expect(others.map((link) => link.textContent)).toEqual(['Trocar cidade']);
     await waitFor(() => { expect(title).toHaveFocus(); });
   });

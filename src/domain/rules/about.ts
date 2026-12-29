@@ -3,6 +3,7 @@ import { capitalize, formatList } from '../format/text.ts';
 import type { Meta } from '../models/meta.ts';
 import { sheetStartQuestion } from './aboutSheetStart.ts';
 import { damagedAppliances } from './damagedAppliances.ts';
+import { ESTIMATE_NOTICE } from './estimates.ts';
 import { periodLabel } from './period.ts';
 
 /** Fonte citada numa resposta, com o endereço. */
@@ -116,7 +117,7 @@ export function aboutQuestions(
   distributorNames: readonly string[],
 ): Question[] {
   const list: (Question | null)[] = [
-    q('Isso é oficial?', `Não. ${meta.notice}`),
+    q('Isso é oficial?', `Não. ${ESTIMATE_NOTICE}`),
     q('De onde vêm os números?', sourcesAnswer(meta)),
     q('As horas são o DEC oficial?', officialAnswer(meta)),
     q('O que é uma interrupção relevante?', relevantAnswer(meta)),

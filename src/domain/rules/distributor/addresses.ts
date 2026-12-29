@@ -23,9 +23,9 @@ export function distributorHash(code: string, screen?: DistributorScreenId | nul
   return `#d=${distributorSlug(code)}${screen ? `&tela=${screen}` : ''}`;
 }
 
-/** Listagem das distribuidoras de um estado (sigla em minúsculas). */
-export function distributorsHash(state: string): string {
-  return `#distribuidoras=${encodeURIComponent(state)}`;
+/** Listagem das distribuidoras de um estado (sigla em minúsculas); sem ele, a de todas. */
+export function distributorsHash(state?: string): string {
+  return state === undefined ? '#distribuidoras' : `#distribuidoras=${encodeURIComponent(state)}`;
 }
 
 /** Página estática de uma distribuidora (`/distribuidora/enel-sp`). */
@@ -33,7 +33,7 @@ export function distributorPath(code: string): string {
   return `/distribuidora/${distributorSlug(code)}`;
 }
 
-/** Página estática da listagem de um estado (`/distribuidoras/sao-paulo`). */
-export function distributorsPath(stateName: string): string {
-  return `/distribuidoras/${slugify(stateName)}`;
+/** Página estática da listagem de um estado (`/distribuidoras/sao-paulo`); sem ele, a de todas (`/distribuidoras`). */
+export function distributorsPath(stateName?: string): string {
+  return stateName === undefined ? '/distribuidoras' : `/distribuidoras/${slugify(stateName)}`;
 }

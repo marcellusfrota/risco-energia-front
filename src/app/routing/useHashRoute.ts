@@ -14,8 +14,8 @@ function pageAnchor(): PageAnchor | null {
   const { lugar, distribuidora, distribuidoras, semLuz, pagina } = document.documentElement.dataset;
   if (lugar) return { kind: 'place', code: lugar };
   if (distribuidora) return { kind: 'distributor', slug: distribuidora };
-  if (distribuidoras) return { kind: 'distributors', state: distribuidoras };
-  // `data-sem-luz=""` é a página de escolha: o valor vazio também conta.
+  // `data-distribuidoras=""` é a lista de todas, e `data-sem-luz=""`, a página de escolha: o valor vazio também conta.
+  if (distribuidoras !== undefined) return { kind: 'distributors', state: distribuidoras === '' ? null : distribuidoras };
   if (semLuz !== undefined) return { kind: 'outage', slug: semLuz === '' ? null : semLuz };
   return namedPage(pagina);
 }
@@ -39,11 +39,19 @@ function readRoute(): Route {
   return route;
 }
 
+/** O clique é num link para o endereço que já está aberto? Aí ele não muda, e o navegador não avisa. */
+function repeatsAddress(event: MouseEvent): boolean {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false;
+  const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+  return link !== null && link.getAttribute('href') === window.location.hash;
+}
+
 /**
  * Rota atual. Na página estática de um lugar ou de uma distribuidora, a primeira carga sem `#`
  * abre essa página; ao navegar para outra página ou para o início, o caminho volta para `/`
  * (o endereço não fica `/cidade/fortaleza` mostrando outra cidade). Voltar no navegador até o
- * endereço da página estática mostra essa página de novo.
+ * endereço da página estática mostra essa página de novo. Um link para a página já aberta conta como
+ * navegação: volta ao topo e ao título.
  */
 export function useHashRoute(): HashRouteState {
   const [state, setState] = useState<HashRouteState>(() => ({
@@ -68,11 +76,16 @@ export function useHashRoute(): HashRouteState {
     const onPopState = () => {
       if (window.location.pathname !== path) sync();
     };
+    const onClick = (event: MouseEvent) => {
+      if (repeatsAddress(event)) sync();
+    };
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', onPopState);
+    document.addEventListener('click', onClick);
     return () => {
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('popstate', onPopState);
+      document.removeEventListener('click', onClick);
     };
   }, []);
   return state;

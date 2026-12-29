@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { Icon } from '../components/Icon.tsx';
+import type { IconName } from '../components/iconShapes.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar, type TopBarAction } from '../layout/TopBar.tsx';
@@ -11,15 +12,16 @@ interface Props {
   readonly barTitle: string;
   /** Linha curta acima do título. */
   readonly eyebrow?: string;
+  readonly icon?: IconName;
   readonly action: TopBarAction;
   readonly moveFocus: boolean;
   readonly navigationId: number;
   readonly children: ReactNode;
 }
 
-/** Moldura das páginas de apoio (falta de luz, direitos, conector e privacidade): barra, título e o foco nele depois de navegar. Sem publicidade. */
+/** Moldura das páginas de apoio (falta de luz, direitos, distribuidoras, conector, projeto e privacidade): barra, título e o foco nele depois de navegar. Sem publicidade. */
 export function OutageSection({
-  title, documentTitle, barTitle, eyebrow = 'Falta de luz', action, moveFocus, navigationId, children,
+  title, documentTitle, barTitle, eyebrow = 'Falta de luz', icon = 'raio', action, moveFocus, navigationId, children,
 }: Props) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${documentTitle} · Luzômetro`);
@@ -40,7 +42,7 @@ export function OutageSection({
         >
           <div className="mx-auto grid w-full max-w-[46rem] gap-6">
             <p className="flex items-center gap-[0.6rem] text-rot font-bold">
-              <Icon name="raio" />
+              <Icon name={icon} />
               <span>{eyebrow}</span>
             </p>
             <h1

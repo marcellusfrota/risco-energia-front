@@ -28,12 +28,11 @@ describe('textos do guia', () => {
     expect(energisa && complaintSteps(energisa)[1]).toBe('Se não resolver, fale com a ouvidoria da Energisa Sul-Sudeste.');
   });
 
-  it('o aviso diz que o projeto não é a distribuidora e não registra a falta', () => {
+  it('o aviso diz que o site não avisa a distribuidora nem registra a falta', () => {
     expect(guideNotice('Enel CE')).toBe(
-      'O Luzômetro é um projeto independente, sem relação com a Enel CE. Não registramos a falta de luz, não sabemos ' +
-        'quando ela volta e não pedimos seus dados.',
+      'O Luzômetro não avisa a Enel CE por você. Não registramos a falta de luz, não sabemos quando ela volta e não pedimos seus dados.',
     );
-    expect(OUTAGE_NOTICE).toMatch(/^O Luzômetro é um projeto independente, sem relação com as distribuidoras\. Não registramos/);
+    expect(OUTAGE_NOTICE).toMatch(/^O Luzômetro não avisa a distribuidora por você\. Não registramos/);
   });
 
   it('o caminho no aplicativo, só quando a distribuidora o descreve', () => {

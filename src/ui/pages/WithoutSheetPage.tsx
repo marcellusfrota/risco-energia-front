@@ -3,6 +3,7 @@ import type { Meta } from '../../domain/models/meta.ts';
 import type { CityWithoutSheet } from '../../domain/models/withoutSheet.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { distributorLine } from '../../domain/rules/distributors.ts';
+import { ESTIMATE_NOTICE } from '../../domain/rules/estimates.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { reasonText } from '../../domain/rules/withoutSheet.ts';
 import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
@@ -63,7 +64,7 @@ export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props)
               <span aria-hidden="true">→</span>
             </a>
             <OutageLinks codes={city.distributors} />
-            <Note>{meta.notice}</Note>
+            <Note>{ESTIMATE_NOTICE}</Note>
           </div>
         </section>
       </Main>

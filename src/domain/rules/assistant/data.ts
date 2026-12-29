@@ -8,7 +8,7 @@ import { chanceSentence, cityWideChance } from '../chance.ts';
 import { INDEPENDENCE } from '../independence.ts';
 import { OUTAGE_GUIDES } from '../outage/guides/index.ts';
 import { outagePath } from '../outage/links.ts';
-import { appLine, CHANNEL_LABELS, complaintSteps, HAVE_BILL, OUTAGE_NOTICE, SAFETY } from '../outage/texts.ts';
+import { appLine, CHANNEL_LABELS, complaintSteps, HAVE_BILL, NOT_RECORDED, SAFETY } from '../outage/texts.ts';
 import { RIGHTS_DISCLAIMER, RIGHTS_OTHER, RIGHTS_OTHER_SOURCE } from '../rights/texts.ts';
 import { RIGHT_TOPICS } from '../rights/topics.ts';
 import { soleCity, soleCityNote } from '../soleCity.ts';
@@ -87,7 +87,8 @@ export function buildAssistantData({ states, site, generatedOn }: Input): Assist
       path: outagePath(),
       safety: `${SAFETY.title} ${SAFETY.text}`,
       haveBill: HAVE_BILL,
-      notice: OUTAGE_NOTICE,
+      // A resposta do assistente é lida fora do site: aqui, quem faz continua junto.
+      notice: `O Luzômetro é um projeto independente, sem relação com as distribuidoras. ${NOT_RECORDED}`,
       guides: OUTAGE_GUIDES.map(guideData),
     },
     rights: {

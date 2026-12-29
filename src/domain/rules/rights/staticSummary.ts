@@ -1,6 +1,5 @@
 import { formatDate } from '../../format/dates.ts';
 import type { RightTopic } from '../../models/right.ts';
-import { INDEPENDENCE } from '../independence.ts';
 import { outagePath } from '../outage/links.ts';
 import type { StaticSummary } from '../staticSummary.ts';
 import { RIGHTS_DISCLAIMER, RIGHTS_LEAD, RIGHTS_OTHER, RIGHTS_TITLE } from './texts.ts';
@@ -22,7 +21,6 @@ export function rightsSummary(): StaticSummary {
         (topic) => `${topic.title}: ${topic.text.join(' ')} Fontes: ${sourceList(topic)}. Conferido em ${formatDate(topic.checkedOn)}.`,
       ),
       RIGHTS_OTHER,
-      INDEPENDENCE,
     ],
     link: { href: outagePath(), text: 'Está sem luz? Veja como avisar a distribuidora' },
   };

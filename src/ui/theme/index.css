@@ -27,6 +27,9 @@
   --color-paper-glass: rgb(251 250 247 / 0.94);
   --color-paper-soft: rgb(251 250 247 / 0.92);
   --color-white-soft: rgb(255 255 255 / 0.72);
+  /* Sobre a tinta, só no rodapé: o papel tem 16:1, este tom 10:1 e o sol 9:1. */
+  --color-paper-dim: #cfc9bf;
+  --color-line-ink: rgb(251 250 247 / 0.24);
 
   --color-bg-hours: #e4ecef;
   --color-bg-position: #f1eadf;
@@ -95,12 +98,6 @@
     scroll-padding-block-start: var(--bar-height);
   }
 
-  /* Nas páginas em telas, o rodapé também é ponto de encaixe. Sem isso, no celular a página volta
-     sozinha para a última tela e esconde o rodapé, que é mais baixo que o alcance do encaixe. */
-  main:has(section[data-screen]) ~ footer {
-    scroll-snap-align: end;
-  }
-
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -165,6 +162,12 @@
   tbody th {
     font-weight: 700;
   }
+}
+
+/* Nas páginas em telas, o fim rola livre. Com encaixe na última tela, quem rola devagar é puxado de
+   volta para ela e nunca vê o rodapé. Fora das camadas, para valer mais que o `snap-start` da tela. */
+section[data-screen]:last-child {
+  scroll-snap-align: none;
 }
 
 /* Cada tela surge ao entrar na janela, só quando o navegador sabe animar pela rolagem e a

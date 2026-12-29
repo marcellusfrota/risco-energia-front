@@ -5,19 +5,25 @@ import { isScreenId, type ScreenId } from './screens.ts';
 /**
  * Endereços por hash, iguais aos da v1: `#busca`, `#m=<código>` e `#m=<código>&tela=<id>`.
  * Assim os links já compartilhados continuam valendo, em qualquer hospedagem estática.
- * As distribuidoras: `#d=<slug>&tela=<id>` e a listagem de um estado, `#distribuidoras=<sigla>`.
+ * As distribuidoras: `#d=<slug>&tela=<id>`, todas em `#distribuidoras` e as de um estado em `#distribuidoras=<sigla>`.
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
  * Quanto tempo a luz demora para voltar: `#quanto-tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
- * Páginas fixas: `#direitos` (regras da ANEEL), `#mcp` (conector para assistentes) e `#privacidade`.
+ * Páginas fixas: `#direitos` (regras da ANEEL), `#mcp` (conector para assistentes), `#sobre` (o projeto) e `#privacidade`.
  */
 export type Route =
   | { readonly kind: 'home'; readonly focusSearch: boolean }
   | { readonly kind: 'place'; readonly code: string; readonly screen: ScreenId | null }
   | { readonly kind: 'distributor'; readonly slug: string; readonly screen: DistributorScreenId | null }
-  | { readonly kind: 'distributors'; readonly state: string }
+  | DistributorsRoute
   | { readonly kind: 'outage'; readonly slug: string | null }
   | DurationRoute
   | FixedPage;
+
+/** As distribuidoras de um estado; sem ele, todas. */
+export interface DistributorsRoute {
+  readonly kind: 'distributors';
+  readonly state: string | null;
+}
 
 /** Quanto tempo a luz demora para voltar: a escolha da cidade (sem código) ou o resultado de uma. */
 export interface DurationRoute {
@@ -25,15 +31,16 @@ export interface DurationRoute {
   readonly code: string | null;
 }
 
-/** Páginas sem parâmetro: direitos, conector, política de privacidade e a de endereço que não existe. */
+/** Páginas sem parâmetro: direitos, conector, projeto, política de privacidade e a de endereço que não existe. */
 export interface FixedPage {
-  readonly kind: 'rights' | 'assistant' | 'privacy' | 'notFound';
+  readonly kind: 'rights' | 'assistant' | 'project' | 'privacy' | 'notFound';
 }
 
 export const SEARCH_HASH = '#busca';
 export const RIGHTS_HASH = '#direitos';
 export const DURATION_HASH = '#quanto-tempo-sem-luz';
 export const ASSISTANT_HASH = '#mcp';
+export const PROJECT_HASH = '#sobre';
 export const PRIVACY_HASH = '#privacidade';
 /** Marca (`data-pagina`) da página servida no lugar de um endereço que não existe. */
 export const NOT_FOUND_PAGE = 'nao-encontrada';
@@ -44,6 +51,7 @@ const NAMED_PAGES: ReadonlyMap<string | undefined, FixedPage | DurationRoute> = 
 >([
   ['direitos', { kind: 'rights' }],
   ['mcp', { kind: 'assistant' }],
+  ['sobre', { kind: 'project' }],
   ['privacidade', { kind: 'privacy' }],
   [DURATION_HASH.slice(1), { kind: 'duration', code: null }],
   [NOT_FOUND_PAGE, { kind: 'notFound' }],
@@ -58,7 +66,7 @@ export function namedPage(name: string | undefined): FixedPage | DurationRoute |
 export type PageAnchor =
   | { readonly kind: 'place'; readonly code: string }
   | { readonly kind: 'distributor'; readonly slug: string }
-  | { readonly kind: 'distributors'; readonly state: string }
+  | DistributorsRoute
   | { readonly kind: 'outage'; readonly slug: string | null }
   | DurationRoute
   | FixedPage;
@@ -78,6 +86,7 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
       return { kind: 'duration', code: anchor.code };
     case 'rights':
     case 'assistant':
+    case 'project':
     case 'privacy':
     case 'notFound':
       return { kind: anchor.kind };
@@ -86,7 +95,7 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
 
 /**
  * Lê o hash. Na página estática (`anchor`), um hash vazio ou só com a tela abre essa página;
- * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras=`, `#sem-luz`, `#cidade=` e as páginas com nome valem como
+ * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras`, `#sem-luz`, `#cidade=` e as páginas com nome valem como
  * em qualquer página.
  */
 export function parseHash(hash: string, anchor: PageAnchor | null = null): Route {
@@ -97,7 +106,7 @@ export function parseHash(hash: string, anchor: PageAnchor | null = null): Route
   const slug = params.get('d');
   if (slug) return { kind: 'distributor', slug, screen: isDistributorScreenId(screen) ? screen : null };
   const state = params.get('distribuidoras');
-  if (state) return { kind: 'distributors', state };
+  if (state !== null) return { kind: 'distributors', state: state === '' ? null : state };
   const outage = params.get('sem-luz');
   if (outage !== null) return { kind: 'outage', slug: outage === '' ? null : outage };
   const city = params.get('cidade');

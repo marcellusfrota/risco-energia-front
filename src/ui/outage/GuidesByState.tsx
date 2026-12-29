@@ -1,9 +1,10 @@
 import { guidesByState } from '../../domain/rules/outage/byState.ts';
+import { outageHash } from '../../domain/rules/outage/links.ts';
 import { BILL_HINT } from '../../domain/rules/outage/texts.ts';
+import { DistributorLinks } from '../components/DistributorLinks.tsx';
 import { Note } from '../components/text.tsx';
-import { GuideLinks } from './GuideLinks.tsx';
 
-/** As 8 distribuidoras, por estado: funciona sem a API e sem saber a cidade. */
+/** Todas as distribuidoras, por estado: funciona sem a API e sem saber a cidade. */
 export function GuidesByState() {
   return (
     <div className="grid gap-5">
@@ -14,7 +15,7 @@ export function GuidesByState() {
           <h3 id={`sem-luz-${state.code}`} className="text-note font-bold text-ink-2">
             {state.name}
           </h3>
-          <GuideLinks guides={state.guides} labelledBy={`sem-luz-${state.code}`} />
+          <DistributorLinks items={state.guides} hrefOf={outageHash} labelledBy={`sem-luz-${state.code}`} />
         </div>
       ))}
     </div>

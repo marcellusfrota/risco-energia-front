@@ -1,8 +1,8 @@
 // Gera em dist/, depois do build, as páginas estáticas dos estados (estado/<slug>/index.html), das
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
-// (distribuidora/<slug>/index.html), das listagens por estado (distribuidoras/<slug>/index.html) e de
+// (distribuidora/<slug>/index.html), das listagens (distribuidoras/index.html e distribuidoras/<slug>/index.html) e de
 // quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
-// (quanto-tempo-sem-luz/index.html, direitos/index.html, mcp/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
+// (quanto-tempo-sem-luz/index.html, direitos/index.html, mcp/index.html, sobre/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
 // o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
-import { ASSISTANT_HASH, DURATION_HASH, placePath, PRIVACY_HASH, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
+import { ASSISTANT_HASH, DURATION_HASH, placePath, PRIVACY_HASH, PROJECT_HASH, RIGHTS_HASH, statePath } from '../src/domain/rules/addresses.ts';
 import { buildAssistantData } from '../src/domain/rules/assistant/data.ts';
 import { assistantSummary } from '../src/domain/rules/assistant/staticSummary.ts';
 import { policySummary } from '../src/domain/rules/privacy/policySummary.ts';
@@ -22,10 +22,11 @@ import { durationPath } from '../src/domain/rules/duration/links.ts';
 import { durationSummary } from '../src/domain/rules/duration/staticSummary.ts';
 import { distributorPath, distributorSlug, distributorsPath } from '../src/domain/rules/distributor/addresses.ts';
 import { distributorsTitle } from '../src/domain/rules/distributor/list.ts';
-import { distributorSummary, distributorsSummary } from '../src/domain/rules/distributor/staticSummary.ts';
+import { allDistributorsSummary, distributorSummary, distributorsSummary } from '../src/domain/rules/distributor/staticSummary.ts';
 import { guideByCode, OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
 import { outagePath } from '../src/domain/rules/outage/links.ts';
 import { outageChoiceSummary, outageGuideSummary } from '../src/domain/rules/outage/staticSummary.ts';
+import { projectSummary } from '../src/domain/rules/project/staticSummary.ts';
 import { rightsSummary } from '../src/domain/rules/rights/staticSummary.ts';
 import { soleCity } from '../src/domain/rules/soleCity.ts';
 import { statePhrases } from '../src/domain/rules/states.ts';
@@ -120,6 +121,12 @@ async function distributorPages(gateway, ref, sole) {
   return { distributors: list.items, pages: listing };
 }
 
+/** Todas as distribuidoras, por estado: a lista dos guias, que `outagePages` confere com a da API. */
+function allDistributorsPage() {
+  const summary = allDistributorsSummary();
+  return { kind: 'distributors', attribute: 'data-distribuidoras', code: '', name: summary.heading, path: distributorsPath(), summary };
+}
+
 /** A escolha da distribuidora e o guia de cada uma. Não vêm da API, mas toda distribuidora dela precisa ter guia. */
 function outagePages(distributors) {
   const missing = distributors.filter((d) => guideByCode(d.code) === null).map((d) => d.name);
@@ -141,7 +148,7 @@ function requireDuration({ meta, duration }) {
   return { meta, duration };
 }
 
-/** As páginas de um endereço só, tempo de volta, direitos, conector e privacidade: o nome é o do hash e o de `data-pagina`. */
+/** As páginas de um endereço só, tempo de volta, direitos, conector, projeto e privacidade: o nome é o do hash e o de `data-pagina`. */
 function helpPages(states) {
   const page = (hash, summary) => ({
     kind: 'help', attribute: 'data-pagina', code: hash.slice(1), name: summary.heading, path: `/${hash.slice(1)}`, summary,
@@ -150,6 +157,7 @@ function helpPages(states) {
     page(DURATION_HASH, durationSummary(states.map(requireDuration))),
     page(RIGHTS_HASH, rightsSummary()),
     page(ASSISTANT_HASH, assistantSummary()),
+    page(PROJECT_HASH, projectSummary()),
     page(PRIVACY_HASH, policySummary()),
   ];
 }
@@ -171,7 +179,7 @@ export async function collectSite(gateway, today = new Date()) {
     states.push({ meta, cities, duration });
   }
   return {
-    pages: [...pages, ...outagePages(distributors), ...helpPages(states)],
+    pages: [...pages, allDistributorsPage(), ...outagePages(distributors), ...helpPages(states)],
     assistant: buildAssistantData({ states, site: SITE, generatedOn: isoDay(today) }),
   };
 }

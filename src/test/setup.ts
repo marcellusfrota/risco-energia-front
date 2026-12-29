@@ -1,7 +1,10 @@
 // Preparação dos testes: o jsdom não tem algumas APIs do navegador que as telas usam.
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+
+// O padrão é 1 s. Com a suíte inteira nos 8 núcleos, só montar a primeira página de um arquivo já passa disso.
+configure({ asyncUtilTimeout: 4000 });
 
 afterEach(() => {
   cleanup();

@@ -4,7 +4,7 @@ import { EXCLUSION_CAVEAT, EXCLUSION_EXPLAINED } from './extremes.ts';
 const q = (question: string, answer: string): Question => ({ question, answer });
 
 /**
- * Perguntas e respostas da página da distribuidora: método, ressalvas e quem faz. `shortCut`: as
+ * Perguntas e respostas da página da distribuidora: método e ressalvas. `shortCut`: as
  * interrupções curtas ficam de fora dos números dela.
  */
 export function distributorQuestions(name: string, shortCut: boolean): Question[] {
@@ -36,11 +36,6 @@ export function distributorQuestions(name: string, shortCut: boolean): Question[
       'Isto é um ranking de distribuidoras?',
       'Não. Cada página fala de uma distribuidora, com as mesmas regras para todas. As listas vêm em ordem ' +
         'alfabética, e a página não compara distribuidoras entre si.',
-    ),
-    q(
-      'Quem faz o Luzômetro?',
-      `Um projeto independente de pesquisa, sem relação com a ${name} nem com a ANEEL. Se a luz faltou agora, use ` +
-        'os canais de atendimento da distribuidora.',
     ),
   ];
 }

@@ -26,7 +26,7 @@ describe('endereço que não existe', () => {
 
   it('ao seguir um link, o endereço errado sai da barra do navegador', async () => {
     renderWithProviders(<App />);
-    await userEvent.setup().click(screen.getByRole('link', { name: 'Estou sem luz' }));
+    await userEvent.setup().click(within(screen.getByRole('main')).getByRole('link', { name: 'Estou sem luz' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Estou sem luz' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/');
   });

@@ -26,7 +26,6 @@ function mapSeasonOutlook(dto: SeasonOutlookDto | null): SeasonOutlook | null {
 export function mapMeta(dto: MetaDto): Meta {
   return {
     generatedLabel: dto.generatedLabel,
-    notice: dto.notice,
     forecast: { ...dto.forecast },
     sheet: {
       ...dto.sheet,

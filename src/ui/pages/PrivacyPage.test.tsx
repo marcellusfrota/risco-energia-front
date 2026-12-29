@@ -41,7 +41,7 @@ describe('Política de privacidade', () => {
   it.each(['#mcp', '#direitos', '#sem-luz'])('o rodapé de %s leva à política', (hash) => {
     open(hash);
     const footer = within(screen.getByRole('contentinfo'));
-    expect(footer.getByRole('link', { name: 'Política de privacidade' })).toHaveAttribute('href', '#privacidade');
+    expect(footer.getByRole('link', { name: 'Privacidade' })).toHaveAttribute('href', '#privacidade');
   });
 
   it('a página do Claude também leva à política, na seção de privacidade', () => {
