@@ -49,9 +49,10 @@ export function CitySearch({ label, cities, preferredState, initialError, inputR
         {label}
       </label>
       <div className="relative">
-        <div className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-white py-[0.35rem] pr-[0.35rem] pl-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-data">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-ink bg-white py-[0.35rem] pr-[0.35rem] pl-4 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-data">
           <Icon name="buscar" className="size-[1.4rem] text-ink-2" />
-          {/* `w-0`: sem ele, a largura própria do campo (maior no Safari) empurra a página em telas estreitas. */}
+          {/* `w-0`: sem ele, a largura própria do campo (maior no Safari) empurra a página em telas estreitas.
+              `basis`: com a letra aumentada, o botão desce antes de o campo ficar sem espaço. */}
           <input
             ref={inputRef}
             id="campo-cidade"
@@ -72,11 +73,11 @@ export function CitySearch({ label, cities, preferredState, initialError, inputR
             placeholder="Nome da cidade"
             aria-describedby="busca-ajuda busca-erro"
             aria-invalid={error ? true : undefined}
-            className="min-h-12 w-0 min-w-0 flex-1 border-0 bg-transparent text-txt text-ink placeholder:text-ink-2 focus:outline-none"
+            className="min-h-12 w-0 min-w-0 grow basis-[7.5rem] border-0 bg-transparent text-txt text-ink placeholder:text-ink-2 focus:outline-none"
           />
           <button
             type="submit"
-            className="min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-[1.4rem] font-bold text-white hover:bg-data-dark"
+            className="ml-auto min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-[1.4rem] font-bold text-white hover:bg-data-dark"
           >
             Ver
           </button>
