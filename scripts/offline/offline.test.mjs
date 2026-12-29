@@ -67,7 +67,9 @@ describe('o que entra na cópia', () => {
     expect(pages['/sem-luz']).toBe(' data-sem-luz=""');
     expect(pages['/sem-luz/enel-ce']).toBe(' data-sem-luz="enel-ce"');
     expect(pages['/direitos']).toBe(' data-pagina="direitos"');
-    expect(Object.keys(pages)).toHaveLength(1 + 1 + 11 + 3);
+    // Só a busca precisa da API, e a página diz isso sozinha.
+    expect(pages['/quanto-tempo-sem-luz']).toBe(' data-pagina="quanto-tempo-sem-luz"');
+    expect(Object.keys(pages)).toHaveLength(1 + 1 + 11 + 4);
   });
 });
 

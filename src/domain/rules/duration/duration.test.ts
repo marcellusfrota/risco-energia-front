@@ -14,11 +14,28 @@ describe('faixas de duração', () => {
   it.each([
     [[0.68, 0.229, 0.061, 0.03], [68, 23, 6, 3]],
     [[0.333, 0.333, 0.333, 0.001], [34, 33, 33, 0]],
-    [[0.505, 0.485, 0.005, 0.005], [51, 49, 0, 0]],
+    [[0.505, 0.485, 0.005, 0.005], [51, 48, 1, 0]],
     [[1, 0, 0, 0], [100, 0, 0, 0]],
+    // Caucaia: 89,98% em até 4 horas. A frase diz 8 de cada 10; as barras não podem somar 90%.
+    [[0.6141, 0.2857, 0.0641, 0.0361], [61, 28, 7, 4]],
+    [[0.62, 0.28, 0.06, 0.04], [62, 28, 6, 4]],
   ])('%j vira porcentagens inteiras que somam 100', (shares, percents) => {
-    expect(bandPercents(shares)).toEqual(percents);
-    expect(bandPercents(shares).reduce((a, b) => a + b, 0)).toBe(100);
+    expect(bandPercents(withShares(...shares))).toEqual(percents);
+    expect(percents.reduce((a, b) => a + b, 0)).toBe(100);
+  });
+
+  it('as barras nunca contradizem a frase, e nenhuma se afasta 1 ponto do valor exato', () => {
+    for (let within = 0; within <= 10_000; within += 1) {
+      const shares = [Math.floor(within * 0.63), within - Math.floor(within * 0.63), 0, 0];
+      shares[2] = Math.floor((10_000 - within) * 0.41);
+      shares[3] = 10_000 - within - shares[2];
+      const exact = withShares(...shares.map((x) => x / 10_000));
+      const percents = bandPercents(exact);
+      const early = (percents[0] ?? 0) + (percents[1] ?? 0);
+      expect(percents.reduce((a, b) => a + b, 0)).toBe(100);
+      expect(Math.min(9, Math.floor(early / 10))).toBe(outOfTen(exact));
+      percents.forEach((x, i) => { expect(Math.abs(x - (shares[i] ?? 0) / 100)).toBeLessThan(1); });
+    }
   });
 
   it('cada faixa tem o nome e o valor escrito; a que existe nunca aparece como 0%', () => {

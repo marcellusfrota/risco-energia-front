@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ASSISTANT_HASH, PRIVACY_HASH, RIGHTS_HASH } from '../src/domain/rules/addresses.ts';
+import { ASSISTANT_HASH, DURATION_HASH, PRIVACY_HASH, RIGHTS_HASH } from '../src/domain/rules/addresses.ts';
 import { distributorSlug } from '../src/domain/rules/distributor/addresses.ts';
 import { OUTAGE_GUIDES } from '../src/domain/rules/outage/guides/index.ts';
 import { outagePath } from '../src/domain/rules/outage/links.ts';
@@ -41,9 +41,9 @@ export function offlineFiles(html, files) {
   return [...entry, ...fonts];
 }
 
-/** As páginas que não dependem da API: o endereço e a marca que a página estática leva no `<html>`. */
+/** As páginas que abrem sem a API (nas de busca, só ela fica de fora): o endereço e a marca que a página estática leva no `<html>`. */
 export function offlinePages() {
-  const fixed = [RIGHTS_HASH, ASSISTANT_HASH, PRIVACY_HASH].map((hash) => hash.slice(1));
+  const fixed = [RIGHTS_HASH, DURATION_HASH, ASSISTANT_HASH, PRIVACY_HASH].map((hash) => hash.slice(1));
   return Object.fromEntries([
     ['/', ''],
     [outagePath(), ' data-sem-luz=""'],

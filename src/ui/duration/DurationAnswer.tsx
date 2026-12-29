@@ -4,6 +4,7 @@ import type { Meta } from '../../domain/models/meta.ts';
 import { durationHash } from '../../domain/rules/duration/links.ts';
 import { periodNote, stateSentence } from '../../domain/rules/duration/phrases.ts';
 import { resultPageTitle, resultTitle } from '../../domain/rules/duration/texts.ts';
+import { INDEPENDENCE } from '../../domain/rules/independence.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { Note, Paragraph } from '../components/text.tsx';
 import { changeCity } from '../layout/topBarActions.ts';
@@ -51,6 +52,7 @@ export function DurationAnswer({
         <a href={sheet.href} className="inline-block py-[0.55rem] font-bold">{sheet.text}</a>
         <a href={durationHash()} className="inline-block py-[0.55rem] font-bold">Escolher outra cidade</a>
       </div>
+      <Note>{INDEPENDENCE}</Note>
     </OutageSection>
   );
 }

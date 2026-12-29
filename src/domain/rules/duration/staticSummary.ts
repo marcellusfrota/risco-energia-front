@@ -1,5 +1,6 @@
 import type { OutageDuration } from '../../models/duration.ts';
 import type { Meta } from '../../models/meta.ts';
+import { INDEPENDENCE } from '../independence.ts';
 import { periodLabel } from '../period.ts';
 import { statePhrases } from '../states.ts';
 import type { StaticSummary } from '../staticSummary.ts';
@@ -26,6 +27,7 @@ export function durationSummary(states: readonly StateDuration[]): StaticSummary
       'Cada vez que um consumidor ficou sem luz conta uma vez. Só entram interrupções não programadas, de 3 minutos ' +
         'ou mais, com dados públicos da ANEEL.',
       `${NOT_A_FORECAST.title} ${NOT_A_FORECAST.text}`,
+      INDEPENDENCE,
     ],
     link: { href: '/sem-luz', text: 'Está sem luz? Veja como avisar a distribuidora' },
   };
