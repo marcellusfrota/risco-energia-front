@@ -34,13 +34,17 @@ afterEach(() => {
 });
 
 describe('Imprimir lista', () => {
-  it('mostra a marca, o endereço, a cidade, a data, os aparelhos, o resultado e os avisos', async () => {
+  it('mostra a marca, o endereço, a cidade e a data', async () => {
     const { dialog } = await openDialog();
     expect(dialog.getByRole('heading', { level: 1, name: SHEET })).toBeInTheDocument();
     expect(dialog.getByText('Luzômetro')).toBeInTheDocument();
     expect(dialog.getByText('luzometro.com.br/calculadora-solar')).toBeInTheDocument();
     expect(dialog.getByText(/^O Luzômetro é um projeto independente de pesquisa/)).toBeInTheDocument();
     expect(dialog.getByText('Fortaleza (CE), 29/12/2026')).toBeInTheDocument();
+  });
+
+  it('mostra os aparelhos, o resultado, o preço e os avisos', async () => {
+    const { dialog } = await openDialog();
     expect(within(dialog.getByRole('list', { name: 'Aparelhos' })).getAllByRole('listitem')).toHaveLength(10);
     expect(dialog.getByText('5 painéis de 550 W')).toBeInTheDocument();
     expect(dialog.getByText(/^Preço usado: R\$ 0,70/)).toBeInTheDocument();
