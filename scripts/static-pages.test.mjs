@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertUniquePaths, escapeHtml, llmsPlaces, renderNotFound, renderPage, sitemapXml } from './static-pages.mjs';
+import { assertLinksExist, assertUniquePaths, escapeHtml, llmsPlaces, renderNotFound, renderPage, sitemapXml } from './static-pages.mjs';
 
 const TEMPLATE = `<!doctype html>
 <html lang="pt-BR">
@@ -187,6 +187,23 @@ describe('sitemap e llms.txt', () => {
       assertUniquePaths([
         { path: '/cidade/sao-paulo', name: 'São Paulo (SP)' },
         { path: '/estado/sao-paulo', name: 'Estado de São Paulo' },
+      ]),
+    ).not.toThrow();
+  });
+
+  it('para se um resumo leva a um endereço do site sem página, citando os dois', () => {
+    const page = (path, summary) => ({ path, name: path, summary: { link: { href: '/', text: 'Início' }, ...summary } });
+    const nova = { href: '/distribuidora/nova-sp', text: 'Nova SP' };
+    expect(() => assertLinksExist([page('/distribuidoras', { links: [nova] })])).toThrow(
+      '/distribuidoras leva a /distribuidora/nova-sp, que não tem página',
+    );
+    expect(() => assertLinksExist([page('/sobre', { link: nova })])).toThrow('/sobre leva a /distribuidora/nova-sp');
+    expect(() =>
+      assertLinksExist([
+        page('/distribuidoras', {
+          links: [nova, { href: '/distribuidora/nova-sp#d=nova-sp&tela=anos', text: 'Anos' }, { href: 'https://exemplo.com.br/x', text: 'Fora' }, { href: 'tel:0800', text: 'Ligar' }],
+        }),
+        page('/distribuidora/nova-sp'),
       ]),
     ).not.toThrow();
   });

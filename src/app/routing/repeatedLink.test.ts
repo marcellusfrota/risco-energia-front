@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useHashRoute } from './useHashRoute.ts';
 
@@ -29,6 +29,8 @@ describe('link para a página já aberta', () => {
 
   afterEach(() => {
     document.body.replaceChildren();
+    delete document.documentElement.dataset.pagina;
+    delete document.documentElement.dataset.lugar;
     window.history.replaceState(null, '', '/');
   });
 
@@ -41,6 +43,7 @@ describe('link para a página já aberta', () => {
   it('link de outra página espera o endereço mudar, sem contar duas vezes', async () => {
     const { result } = renderHook(() => useHashRoute());
     click(linkTo('#direitos'));
+    await waitFor(() => { expect(result.current.navigationId).toBeGreaterThan(0); });
     await act(settle);
     expect(result.current).toMatchObject({ route: { kind: 'rights' }, navigationId: 1 });
   });
@@ -54,6 +57,32 @@ describe('link para a página já aberta', () => {
     const { result } = renderHook(() => useHashRoute());
     click(linkTo('#sem-luz'), init);
     expect(result.current.navigationId).toBe(0);
+  });
+
+  it('na página estática, o link para ela mesma não cria outra entrada no histórico', async () => {
+    window.history.replaceState(null, '', '/sobre');
+    document.documentElement.dataset.pagina = 'sobre';
+    const { result } = renderHook(() => useHashRoute());
+    const before = window.history.length;
+    click(linkTo('#sobre'));
+    await act(settle);
+    expect(result.current).toMatchObject({ route: { kind: 'project' }, navigationId: 1 });
+    expect(window.history.length).toBe(before);
+    expect(window.location.pathname + window.location.hash).toBe('/sobre');
+  });
+
+  it('na página estática, o link para uma tela dela ou para outra página segue o caminho normal', async () => {
+    window.history.replaceState(null, '', '/cidade/fortaleza');
+    document.documentElement.dataset.lugar = '2304400';
+    const { result } = renderHook(() => useHashRoute());
+    click(linkTo('#m=2304400&tela=meses'));
+    await waitFor(() => { expect(result.current.navigationId).toBeGreaterThan(0); });
+    await act(settle);
+    expect(result.current).toMatchObject({ route: { kind: 'place', screen: 'meses' }, navigationId: 1 });
+    click(linkTo('#sobre'));
+    await waitFor(() => { expect(result.current.navigationId).toBeGreaterThan(1); });
+    await act(settle);
+    expect(result.current).toMatchObject({ route: { kind: 'project' }, navigationId: 2 });
   });
 
   it('link que a própria página já tratou não conta', () => {

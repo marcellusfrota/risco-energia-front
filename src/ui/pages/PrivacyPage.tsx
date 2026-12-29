@@ -33,7 +33,7 @@ export function PrivacyPage({ moveFocus, navigationId }: Props) {
         </div>
       ))}
       <div className="grid gap-3">
-        <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block justify-self-start py-[0.55rem] font-bold">
+        <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block justify-self-start py-[0.55rem] font-bold wrap-anywhere">
           {CONTACT_EMAIL}
         </a>
         <Note>{`Em vigor desde ${formatDate(POLICY_SINCE)}. ${POLICY_CHANGES}`}</Note>

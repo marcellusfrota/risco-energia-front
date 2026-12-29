@@ -21,6 +21,19 @@ describe('Sobre o projeto', () => {
     expect(text).toMatch(/cerca de dois meses de atraso/);
   });
 
+  it('cita as fontes de clima, além da ANEEL', () => {
+    const sources = PROJECT_SECTIONS.find((s) => s.title === 'De onde vêm os números')?.text.join(' ');
+    expect(sources).toMatch(/ANEEL/);
+    expect(sources).toMatch(/FUNCEME/);
+    expect(sources).toMatch(/NOAA/);
+  });
+
+  // A licença deixa ler e usar, mas não vender: não é "código aberto" no sentido comum do termo.
+  it('diz que o código está publicado, sem chamar de aberto', () => {
+    expect(text).toMatch(/O código está publicado/);
+    expect(text).not.toMatch(/código (é )?aberto|open source/i);
+  });
+
   it('diz que não registra a falta e leva a quem registra', () => {
     const section = PROJECT_SECTIONS.find((s) => s.title === 'O que ele não faz');
     expect(section?.text.join(' ')).toMatch(/Não registramos a falta de luz, não avisamos a distribuidora/);

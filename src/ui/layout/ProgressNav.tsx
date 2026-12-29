@@ -10,7 +10,7 @@ interface Props<T extends AnyScreenId> {
   readonly onSelect: (id: T) => void;
 }
 
-// O miolo claro mantém a bolinha visível quando ela passa sobre o rodapé, que é escuro.
+// O miolo claro mantém a bolinha visível sobre o rodapé, que é escuro.
 const DOT =
   'size-3 rounded-full border-2 border-ink-2 bg-paper transition duration-200 motion-reduce:transition-none ' +
   'group-aria-[current=step]/link:scale-130 group-aria-[current=step]/link:border-data group-aria-[current=step]/link:bg-data ' +
@@ -22,11 +22,11 @@ const NAME =
 
 /**
  * Progresso lateral (só no computador): um link por tela, com o endereço próprio. O clique
- * rola até a tela em vez de navegar, como na v1.
+ * rola até a tela em vez de navegar, como na v1. O rodapé passa por cima dele, menos com o foco do teclado aqui.
  */
 export function ProgressNav<T extends AnyScreenId>({ hrefOf, placeName, order, names, current, onSelect }: Props<T>) {
   return (
-    <nav aria-label={`Telas de ${placeName}`} className="group/nav fixed top-1/2 right-5 z-9 hidden -translate-y-1/2 wide:block">
+    <nav aria-label={`Telas de ${placeName}`} className="group/nav fixed top-1/2 right-5 z-9 has-focus-visible:z-10 hidden -translate-y-1/2 wide:block">
       <ol className="grid gap-[0.2rem]">
         {order.map((id) => (
           <li key={id}>

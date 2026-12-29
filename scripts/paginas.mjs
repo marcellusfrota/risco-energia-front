@@ -35,7 +35,7 @@ import { withoutSheetSummary } from '../src/domain/rules/staticSummaryWithoutShe
 import { ApiLuzometroGateway } from '../src/infrastructure/api/apiLuzometroGateway.ts';
 import { createHttpClient } from '../src/infrastructure/http/httpClient.ts';
 import { API_URL } from './publish-plan.mjs';
-import { HELP_SECTION, OUTAGE_SECTION, SITE, assertUniquePaths, llmsPlaces, renderNotFound, renderPage, sitemapXml } from './static-pages.mjs';
+import { HELP_SECTION, OUTAGE_SECTION, SITE, assertLinksExist, assertUniquePaths, llmsPlaces, renderNotFound, renderPage, sitemapXml } from './static-pages.mjs';
 
 const PARALLEL = 4;
 
@@ -121,7 +121,10 @@ async function distributorPages(gateway, ref, sole) {
   return { distributors: list.items, pages: listing };
 }
 
-/** Todas as distribuidoras, por estado: a lista dos guias, que `outagePages` confere com a da API. */
+/**
+ * Todas as distribuidoras, por estado: a lista dos guias. `outagePages` para se faltar o guia de alguma da API, e
+ * `assertLinksExist`, se sobrar um guia sem página.
+ */
 function allDistributorsPage() {
   const summary = allDistributorsSummary();
   return { kind: 'distributors', attribute: 'data-distribuidoras', code: '', name: summary.heading, path: distributorsPath(), summary };
@@ -194,6 +197,7 @@ export async function generatePages({ api = API_URL, dist = 'dist', today = new 
   const template = readFileSync(join(dist, 'index.html'), 'utf8');
   const { pages, assistant } = await collectSite(gateway, today);
   assertUniquePaths(pages);
+  assertLinksExist(pages);
   for (const page of pages) {
     const dir = join(dist, ...page.path.slice(1).split('/'));
     mkdirSync(dir, { recursive: true });

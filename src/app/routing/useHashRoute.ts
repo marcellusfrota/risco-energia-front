@@ -31,19 +31,32 @@ function tidyAddress(route: Route, anchor: PageAnchor | null): void {
   else if (hash !== '' && isAnchorPage(route, anchor)) window.history.replaceState(null, '', `${pathname}${search}`);
 }
 
+/** A página estática do caminho atual; nula em `/`, mesmo que o site tenha aberto numa delas. */
+function currentAnchor(): PageAnchor | null {
+  return window.location.pathname === '/' ? null : pageAnchor();
+}
+
 /** A rota do endereço atual. */
 function readRoute(): Route {
-  const anchor = window.location.pathname === '/' ? null : pageAnchor();
+  const anchor = currentAnchor();
   const route = parseHash(window.location.hash, anchor);
   tidyAddress(route, anchor);
   return route;
 }
 
-/** O clique é num link para o endereço que já está aberto? Aí ele não muda, e o navegador não avisa. */
+/**
+ * O clique é num link para a página que já está aberta? Com o mesmo `#`, o endereço não muda e o navegador não
+ * avisa; na página estática, sem `#`, mudaria e voltaria (`tidyAddress`), deixando uma entrada repetida no histórico.
+ */
 function repeatsAddress(event: MouseEvent): boolean {
   if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return false;
   const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
-  return link !== null && link.getAttribute('href') === window.location.hash;
+  if (link === null) return false;
+  const href = link.getAttribute('href') ?? '';
+  const { hash } = window.location;
+  if (href === hash) return true;
+  const anchor = currentAnchor();
+  return hash === '' && isAnchorPage(parseHash(href, anchor), anchor);
 }
 
 /**
@@ -77,7 +90,9 @@ export function useHashRoute(): HashRouteState {
       if (window.location.pathname !== path) sync();
     };
     const onClick = (event: MouseEvent) => {
-      if (repeatsAddress(event)) sync();
+      if (!repeatsAddress(event)) return;
+      event.preventDefault();
+      sync();
     };
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', onPopState);

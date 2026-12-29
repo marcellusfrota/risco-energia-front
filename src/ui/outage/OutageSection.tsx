@@ -49,7 +49,7 @@ export function OutageSection({
               id="titulo-sem-luz"
               ref={titleRef}
               tabIndex={-1}
-              className="font-title text-tit font-semibold tracking-[-0.01em] text-balance"
+              className="font-title text-tit font-semibold tracking-[-0.01em] text-balance wrap-anywhere"
             >
               {title}
             </h1>

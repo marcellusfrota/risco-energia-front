@@ -64,7 +64,7 @@
   --text-txt: clamp(1.25rem, 1.2rem + 0.25vw, 1.375rem); /* 20 → 22 px */
   --text-txt--line-height: 1.5;
   --text-note: clamp(1rem, 0.98rem + 0.1vw, 1.0625rem); /* 16 → 17 px */
-  --text-brand: clamp(2rem, 1.6rem + 2vw, 3rem);
+  --text-brand: min(clamp(2rem, 1.6rem + 2vw, 3rem), 11vw); /* 11vw: cabe na tela com a letra aumentada */
   --text-hero: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
   --text-hero--line-height: 1.05;
 

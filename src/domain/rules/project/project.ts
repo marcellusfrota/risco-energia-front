@@ -33,6 +33,7 @@ export const PROJECT_SECTIONS: readonly ProjectSection[] = [
     title: 'De onde vêm os números',
     text: [
       'Das interrupções que as distribuidoras informam à ANEEL, a agência federal que regula a energia elétrica, e dos dados da rede que elas entregam à agência. São dados públicos.',
+      'No Ceará, a perspectiva da quadra chuvosa usa também os dados públicos de chuva e temperatura da FUNCEME, a fundação de meteorologia do estado, e o acompanhamento do El Niño da NOAA, a agência de clima dos Estados Unidos.',
       'A ANEEL publica com cerca de dois meses de atraso. Por isso o site mostra o que já aconteceu, e não o que está acontecendo agora.',
       'Os números são estimativas. Não são os indicadores oficiais nem um aviso de que vai faltar luz.',
     ],
@@ -46,7 +47,7 @@ export const PROJECT_SECTIONS: readonly ProjectSection[] = [
     title: 'Quem faz',
     text: [
       INDEPENDENCE,
-      'Quem desenvolve é a Alpha Pixel Studio. O código é aberto: qualquer pessoa pode ver como as contas são feitas.',
+      'Quem desenvolve é a Alpha Pixel Studio. O código está publicado: qualquer pessoa pode ler como as contas são feitas.',
     ],
     links: [
       { href: API_CODE_URL, text: 'Código dos dados e das contas' },

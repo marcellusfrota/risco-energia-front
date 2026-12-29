@@ -19,17 +19,20 @@ function FooterItem({ href, text, newTab }: FooterLink) {
   );
 }
 
-/** Rodapé de todas as páginas: a marca e a rede social, os caminhos do site em colunas e os créditos. */
+/**
+ * Rodapé de todas as páginas: a marca e a rede social, os caminhos do site em colunas e os créditos. Passa por
+ * cima do progresso lateral, que é fixo e cobriria os links da última coluna.
+ */
 export function Footer() {
   const columns = footerColumns(useShowcase().data?.advertiserFormUrl ?? null);
   return (
-    <footer className="bg-ink px-page pt-12 pb-8 text-note text-paper">
+    <footer className="relative z-9 bg-ink px-page pt-12 pb-8 text-note text-paper">
       <div className="mx-auto grid max-w-[72rem] gap-10">
         <div className="grid gap-10 wide:grid-cols-[2fr_3fr]">
           <div className="grid content-start justify-items-start gap-4">
             <a
               href="#inicio"
-              className={`inline-flex items-center gap-[0.35rem] font-title text-[1.75rem] leading-[1.2] font-bold tracking-[-0.01em] no-underline ${ON_INK}`}
+              className={`inline-flex items-center gap-[0.35rem] font-title text-[min(1.75rem,10vw)] leading-[1.2] font-bold tracking-[-0.01em] no-underline ${ON_INK}`}
             >
               <Icon name="lampada" className="size-[1.15em] [&_.fill-sun]:opacity-100" />
               <span>Luzômetro</span>

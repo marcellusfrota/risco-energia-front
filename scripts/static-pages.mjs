@@ -121,6 +121,17 @@ export function assertUniquePaths(pages) {
   }
 }
 
+/** Para antes de gravar qualquer coisa se um resumo levar a um endereço do site sem página: `pages` = [{ path, name, summary }]. */
+export function assertLinksExist(pages) {
+  const paths = new Set(['/', ...pages.map((page) => page.path)]);
+  for (const { name, summary } of pages) {
+    for (const { href } of [...(summary.links ?? []), summary.link]) {
+      const [path] = href.split('#');
+      if (path.startsWith('/') && !paths.has(path)) throw new Error(`${name} leva a ${path}, que não tem página; nada foi gerado.`);
+    }
+  }
+}
+
 /** Título da seção de quem está sem luz no llms.txt. */
 export const OUTAGE_SECTION = 'Falta de luz: como avisar a distribuidora';
 /** Título da seção das páginas de um endereço só (tempo de volta, direitos, conector, projeto e privacidade) no llms.txt. */

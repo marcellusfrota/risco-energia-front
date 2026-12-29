@@ -36,7 +36,7 @@ describe('a frase de independência mora num lugar só', () => {
   });
 
   it('o que cada página precisa dizer sobre os números continua', () => {
-    expect(ESTIMATE_NOTICE).toMatch(/São estimativas feitas com dados públicos da ANEEL, não avisos oficiais\./);
+    expect(ESTIMATE_NOTICE).toMatch(/São estimativas feitas com dados públicos, não avisos oficiais\./);
     expect(DISTRIBUTOR_NOTICE).toMatch(/Não são os indicadores oficiais de continuidade \(DEC e FEC\)/);
   });
 });
