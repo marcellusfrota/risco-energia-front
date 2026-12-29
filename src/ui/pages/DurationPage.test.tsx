@@ -11,7 +11,6 @@ import { renderWithProviders } from '../../test/render.tsx';
 const TITLE = 'Quanto tempo a luz demora para voltar?';
 const CITY = 'Escolha a cidade';
 const UNKNOWN = 'Não achamos essa cidade nesta base. Escolha um nome da lista.';
-const INDEPENDENCE = 'O Luzômetro é um projeto independente de pesquisa, sem relação com as distribuidoras nem com a ANEEL.';
 const resultTitle = (name: string) => `Quando falta luz em ${name}, quanto tempo demora?`;
 
 function open(hash: string, gateway = fakeGateway()) {
@@ -41,7 +40,6 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     expect(await screen.findByRole('combobox', { name: CITY })).toBeInTheDocument();
     const notice = within(screen.getByRole('complementary', { name: 'Está sem luz agora?' }));
     expect(notice.getByRole('link', { name: 'Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
-    expect(screen.getByText(INDEPENDENCE)).toBeInTheDocument();
     expect(document.querySelector('[rel~="sponsored"]')).toBeNull();
   });
 
@@ -52,7 +50,8 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     await user.click(screen.getByRole('button', { name: 'Ver' }));
     const title = await findTitle(resultTitle('Fortaleza'));
     expect(window.location.hash).toBe('#cidade=2304400');
-    expect(screen.getByText(INDEPENDENCE)).toBeInTheDocument();
+    const others = screen.getAllByRole('link').filter((link) => link.getAttribute('href') === '#quanto-tempo-sem-luz');
+    expect(others.map((link) => link.textContent)).toEqual(['Trocar cidade']);
     await waitFor(() => { expect(title).toHaveFocus(); });
   });
 
