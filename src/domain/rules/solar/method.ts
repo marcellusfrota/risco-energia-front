@@ -3,14 +3,38 @@ import type { Source } from '../about.ts';
 
 export const METHOD_TITLE = 'Como fazemos esta conta';
 
+/** Uma parte da conta: o nome dela, em destaque na tela, e como ela é feita. */
+export interface MethodStep {
+  readonly term: string;
+  readonly text: string;
+}
+
 /** A conta em palavras, na ordem em que ela acontece. */
-export const METHOD: readonly string[] = [
-  'Consumo: a potência do aparelho vezes as horas de uso. Quando há etiqueta do Inmetro, vale o consumo dela.',
-  'Painéis solares: o consumo do dia dividido pelo sol da cidade, contando que 25% se perde no caminho. Sem a rede da rua, vale o mês com menos sol.',
-  'Bateria: o que você marcou, pelo tempo que a luz costuma faltar na cidade. Entram as perdas, o limite de descarga e a folga para ela envelhecer.',
-  'Inversor: a soma da potência do que liga junto. Com a rede da rua, também a dos painéis.',
-  'Conta com painéis solares: o menor valor é o de quem usa quase tudo na hora do sol. O maior é o de quem manda tudo para a rede e busca de volta. Usar de dia o que gasta mais baixa a conta.',
+export const METHOD: readonly MethodStep[] = [
+  {
+    term: 'Consumo',
+    text: 'a potência do aparelho vezes as horas de uso. Quando há etiqueta do Inmetro, vale o consumo dela.',
+  },
+  {
+    term: 'Painéis solares',
+    text: 'o consumo do dia dividido pelo sol da cidade, contando que 25% se perde no caminho. Sem a rede da rua, vale o mês com menos sol.',
+  },
+  {
+    term: 'Bateria',
+    text: 'o que você marcou, pelo tempo que a luz costuma faltar na cidade. Entram as perdas, o limite de descarga e a folga para ela envelhecer.',
+  },
+  {
+    term: 'Inversor',
+    text: 'a soma da potência do que liga junto. Com a rede da rua, também a dos painéis.',
+  },
+  {
+    term: 'Conta com painéis solares',
+    text: 'o menor valor é o de quem usa quase tudo na hora do sol. O maior é o de quem manda tudo para a rede e busca de volta. Usar de dia o que gasta mais baixa a conta.',
+  },
 ];
+
+/** A parte em texto corrido, sem destaque. */
+export const methodLine = ({ term, text }: MethodStep) => `${term}: ${text}`;
 
 const FIXED_SOURCES: readonly Source[] = [
   { label: 'ANEEL, tarifas em vigor', url: 'https://dadosabertos.aneel.gov.br/dataset/tarifas-distribuidoras-energia-eletrica' },

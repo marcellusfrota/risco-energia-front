@@ -6,14 +6,14 @@ import type { StepId } from '../../domain/rules/solar/steps.ts';
 import { CITY_UNAVAILABLE, RESULT_EMPTY } from '../../domain/rules/solar/texts.ts';
 import { RetryButton } from '../components/RetryButton.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
+import { BasisCard } from './BasisCard.tsx';
 import { BillBlock } from './BillBlock.tsx';
-import { BudgetField } from './BudgetField.tsx';
+import { BudgetButton } from './BudgetButton.tsx';
 import { MissingSystem } from './MissingSystem.tsx';
 import { PrintButton } from './PrintButton.tsx';
 import { OUTLINE_BUTTON } from './styles.ts';
 import { SystemBlock } from './SystemBlock.tsx';
 import type { SolarCityLoad } from './useSolarCity.ts';
-import { WarningList } from './WarningList.tsx';
 
 interface Props {
   readonly draft: Draft;
@@ -24,9 +24,10 @@ interface Props {
   readonly onGo: (step: StepId) => void;
 }
 
-/** O gasto de hoje, o tamanho do sistema, o orçamento, os avisos e a folha para imprimir. */
+/** O gasto de hoje, o tamanho do sistema, de onde saem os números, a folha para imprimir e o orçamento. */
 export function Results({ draft, city, report, sheet, dispatch, onGo }: Props) {
-  const { result } = report;
+  const { result, price, outage } = report;
+  const { mode } = draft.settings;
   const chooseCity = () => { onGo('cidade'); };
   if (result === null) {
     return (
@@ -41,7 +42,7 @@ export function Results({ draft, city, report, sheet, dispatch, onGo }: Props) {
   return (
     <>
       <BillBlock
-        result={result} price={report.price} city={city} ownPrice={draft.ownPrice} dispatch={dispatch}
+        result={result} priced={price.price !== null} city={city} ownPrice={draft.ownPrice} dispatch={dispatch}
         onChooseCity={chooseCity}
       />
       {city.status === 'loading' && <div aria-busy="true"><Note>Carregando os dados da cidade…</Note></div>}
@@ -52,12 +53,21 @@ export function Results({ draft, city, report, sheet, dispatch, onGo }: Props) {
         </div>
       )}
       {result.system === null
-        ? <MissingSystem city={city} priced={report.price.price !== null} onChooseCity={chooseCity} />
-        : <SystemBlock report={report} mode={draft.settings.mode} />}
-      {result.bill !== null && <BudgetField value={draft.budget} monthlyBill={result.bill.month} mode={draft.settings.mode} dispatch={dispatch} />}
-      <WarningList warnings={report.warnings} withLinks />
+        ? <MissingSystem city={city} priced={price.price !== null} onChooseCity={chooseCity} />
+        : <SystemBlock report={report} mode={mode} />}
+      <BasisCard price={price} outage={outage} />
       {/* Enquanto a cidade carrega, a folha sairia sem o preço e sem o sistema. */}
-      {city.status !== 'loading' && <PrintButton sheet={sheet} />}
+      {city.status !== 'loading' && (
+        <div className="flex flex-wrap gap-3">
+          <PrintButton sheet={sheet} />
+          {result.bill !== null && (
+            <BudgetButton
+              value={draft.budget} monthlyBill={result.bill.month} mode={mode}
+              onChange={(value) => { dispatch({ type: 'budget', value }); }}
+            />
+          )}
+        </div>
+      )}
     </>
   );
 }

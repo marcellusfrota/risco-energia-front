@@ -7,7 +7,7 @@ const items = commonHouse;
 const ids = (change: Partial<Parameters<typeof warnings>[0]> = {}) =>
   warnings({ mode: 'grid', items, priceSource: 'aneel', ...change }).map(({ id }) => id);
 
-describe('avisos junto do resultado', () => {
+describe('avisos da folha para imprimir', () => {
   it('com a rede e o preço da ANEEL, os quatro', () => {
     expect(ids()).toEqual(['approximate', 'billStays', 'withoutTaxes', 'motor']);
     expect(warnings({ mode: 'grid', items, priceSource: 'aneel' })[0]?.text).toBe(

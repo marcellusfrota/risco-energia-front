@@ -11,7 +11,7 @@ export function Method({ sources }: { sources: readonly ApplianceSource[] }) {
   return (
     <section aria-label="Sobre a conta" className="rounded-card bg-white px-[min(1.25rem,5vw)] wrap-anywhere sm:px-8 [&>div]:border-b-0">
       <AccordionItem question={METHOD_TITLE}>
-        {METHOD.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        {METHOD.map(({ term, text }) => <p key={term}><strong>{term}</strong>{`: ${text}`}</p>)}
         <SourceLinks sources={methodSources(sources)} />
         {readOn !== null && <Note>{`Consumo dos aparelhos lido em ${formatDate(readOn)}. Os que não têm etiqueta vêm da página do fabricante.`}</Note>}
       </AccordionItem>

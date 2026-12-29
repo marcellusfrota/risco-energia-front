@@ -77,7 +77,7 @@ describe('Taxação do sol', () => {
     expect(screen.queryByRole('table', { name: /^Preço de 100 kWh/ })).not.toBeInTheDocument();
   });
 
-  it('leva à calculadora, e o aviso da calculadora traz para cá', async () => {
+  it('leva à calculadora, e o resultado dela traz para cá', async () => {
     const user = open();
     await user.click(screen.getByRole('link', { name: 'Abrir a calculadora' }));
     const result = await goToStep(user, 'resultado');
@@ -87,7 +87,7 @@ describe('Taxação do sol', () => {
     expect(await screen.findByRole('heading', { level: 1, name: TITLE })).toHaveFocus();
   });
 
-  it('no papel, o aviso da calculadora vai sem o link', async () => {
+  it('na folha para imprimir, o aviso da conta vai sem o link', async () => {
     const user = open(solarGateway(), '#calculadora-solar');
     const result = await goToStep(user, 'resultado');
     await result.findByRole('link', { name: 'Entenda a taxação do sol' });

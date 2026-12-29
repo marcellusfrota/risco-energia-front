@@ -11,15 +11,15 @@ describe('política de privacidade', () => {
     expect(text).toMatch(/apagado depois de 14 dias/);
   });
 
-  it('conta da cópia no aparelho, sem prometer que nada fica guardado, e ensina a apagar', () => {
-    expect(text).toMatch(/guarda no seu aparelho uma cópia das próprias páginas/);
+  it('conta da cópia no dispositivo, sem prometer que nada fica guardado, e ensina a apagar', () => {
+    expect(text).toMatch(/guarda no seu dispositivo uma cópia das próprias páginas/);
     expect(text).toMatch(/A cópia não tem dados seus/);
     expect(text).toMatch(/remova o aplicativo, se instalou, e limpe os dados do site no navegador/);
     expect(text).not.toMatch(/não guarda nada no seu navegador/);
   });
 
-  it('conta tudo o que a calculadora guarda no aparelho, e ensina a apagar', () => {
-    expect(text).toMatch(/calculadora de energia solar guarda no seu aparelho o que você preencheu: a cidade, a distribuidora, os aparelhos, os equipamentos, o preço da energia e o orçamento/);
+  it('conta tudo o que a calculadora guarda no dispositivo, e ensina a apagar', () => {
+    expect(text).toMatch(/calculadora de energia solar guarda no seu dispositivo o que você preencheu: a cidade, a distribuidora, os aparelhos, os equipamentos, o preço da energia e o orçamento/);
     expect(text).toMatch(/A lista, os preços e o orçamento não são enviados/);
     expect(text).toMatch(/Para apagar, limpe os dados do site no navegador/);
   });

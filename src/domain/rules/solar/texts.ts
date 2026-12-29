@@ -22,7 +22,7 @@ export const CITY_SEARCH = {
 export const LIST_LEAD = 'Deixe a lista como a sua casa: adicione aparelhos, tire os que não tem e diga quanto tempo cada um fica ligado.';
 export const LIST_EMPTY = 'A lista está vazia. Adicione o primeiro aparelho.';
 export const LIST_FULL = 'A lista chegou ao limite de 60 linhas. Remova uma para adicionar outra.';
-export const LIST_PRIVACY = 'A sua lista fica guardada só neste aparelho e não é enviada.';
+export const LIST_PRIVACY = 'A sua lista fica guardada só neste dispositivo e não é enviada.';
 export const MAXIMUM_NOTE = 'Este valor é o máximo.';
 
 /** Rótulo do campo do uso. */

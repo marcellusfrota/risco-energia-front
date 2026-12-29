@@ -9,7 +9,7 @@ export function PrintButton({ sheet }: { sheet: PrintSheet }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(true); }} className={`${SOLID_BUTTON} inline-flex items-center gap-2 justify-self-start`}>
+      <button type="button" aria-haspopup="dialog" onClick={() => { setOpen(true); }} className={`${SOLID_BUTTON} inline-flex items-center gap-2`}>
         <Icon name="imprimir" className="size-6" />
         Imprimir lista
       </button>

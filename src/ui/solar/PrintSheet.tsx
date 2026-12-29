@@ -56,7 +56,7 @@ export function PrintSheet({ sheet: { subtitle, items, consumption, amounts, pri
           {system.notes.map((text) => <p key={text}>{text}</p>)}
         </div>
       )}
-      <WarningList warnings={warnings} withLinks={false} />
+      <WarningList warnings={warnings} />
     </div>
   );
 }

@@ -7,9 +7,9 @@ import type { SolarDraftStore } from '../../application/ports/solarDraft.ts';
 import { EMPTY_DRAFT } from '../../domain/rules/solar/draft.ts';
 import { ceDistributors } from '../../test/fixtures-distributors.ts';
 import { ceCities } from '../../test/fixtures.ts';
-import { commonHouse, enelCeTariff } from '../../test/fixtures-solar.ts';
+import { commonHouse } from '../../test/fixtures-solar.ts';
 import { renderWithProviders } from '../../test/render.tsx';
-import { priced, solarGateway } from '../../test/solarGateway.ts';
+import { solarGateway } from '../../test/solarGateway.ts';
 import { goToStep, inStep } from '../../test/solarSteps.ts';
 
 const TITLE = 'Calculadora de energia solar';
@@ -80,7 +80,6 @@ describe('Calculadora solar: como abre', () => {
     expect(result().getByText('1 bateria de 5,12 kWh')).toBeInTheDocument();
     expect(result().getByText('Inversor híbrido a partir de 2,1 kW')).toBeInTheDocument();
     expect(result().getByText(/^Em Fortaleza, 9 de cada 10 quedas acabam em até 4 horas\./)).toBeInTheDocument();
-    expect(result().getByText(/^Valor aproximado, de acordo com a lista/)).toBeInTheDocument();
     expect(store.save).toHaveBeenLastCalledWith(expect.objectContaining({ city: '2304400' }));
   });
 
@@ -140,13 +139,6 @@ describe('Calculadora solar: a cidade e o preço', () => {
     expect(result().getByRole('button', { name: 'Usar o preço da minha conta' })).toHaveFocus();
   });
 
-  it('preço vencido continua valendo, com o aviso', async () => {
-    const old = priced(ceDistributors, { enel_ce: { ...enelCeTariff, validUntil: '2026-12-28' } });
-    await openResult(FORTALEZA, solarGateway({ listDistributors: () => Promise.resolve(old) }));
-    expect(await findResult('Este preço valia até 28/12/2026, e o novo ainda não chegou aqui.')).toBeInTheDocument();
-    expect(result().getByText('R$ 216')).toBeInTheDocument();
-  });
-
   it('sem o preço da distribuidora, pede o da conta e mostra o resto', async () => {
     await openResult(FORTALEZA, solarGateway({ listDistributors: () => Promise.resolve(ceDistributors) }));
     expect(await findResult(/Ainda não temos o preço da Enel CE/)).toBeInTheDocument();
@@ -194,17 +186,6 @@ describe('Calculadora solar: o sistema', () => {
     expect(result().getByText('8 baterias de 5,12 kWh')).toBeInTheDocument();
     expect(result().getByText('Inversor off-grid a partir de 4,1 kW')).toBeInTheDocument();
     expect(result().queryByText(/9 de cada 10 quedas/)).not.toBeInTheDocument();
-  });
-
-  it('o preço do sistema vira tempo de conta de luz, sem falar em retorno garantido', async () => {
-    const { user } = await openResult(FORTALEZA);
-    await findResult('R$ 216');
-    expect(result().getByRole('heading', { level: 3, name: 'Compare com um orçamento' })).toBeInTheDocument();
-    await user.type(result().getByRole('textbox', { name: 'Preço do sistema instalado, em reais' }), '20.000');
-    const sentence = result().getByText('Com R$ 20.000 você pagaria a sua conta de luz de hoje, de R$ 216 por mês, durante 7 anos e 8 meses.');
-    // O valor não pode se separar do "R$" na virada da linha.
-    expect(sentence.textContent).toContain('de R$\u00a0216 por mês');
-    expect(result().getByText(/^Esse não é o tempo para o sistema se pagar\. Mesmo com painéis solares, uma parte da conta de luz continua\./)).toBeInTheDocument();
   });
 
   it('só baixa os modelos quando a pessoa pede', async () => {

@@ -4,6 +4,7 @@ import { formatMoney } from './numbers.ts';
 import type { Mode } from './settings.ts';
 
 export const BUDGET_TEXTS = {
+  open: 'Comparar com um orçamento',
   title: 'Compare com um orçamento',
   text: 'Já sabe quanto custa instalar? Digite o preço para comparar com o que você gasta hoje.',
   label: 'Preço do sistema instalado, em reais',
