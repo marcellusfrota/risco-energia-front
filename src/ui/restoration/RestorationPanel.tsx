@@ -52,7 +52,7 @@ export function RestorationPanel({ curve, basis, codes }: Props) {
 
   const answer = since === null ? null : answerTo(since);
   return (
-    <section aria-label={NOW_TITLE} className="grid min-w-0 gap-4 rounded-card border-l-4 border-sun bg-white p-[min(1.25rem,5vw)] sm:p-6">
+    <section aria-label={NOW_TITLE} className="grid min-w-0 gap-4 rounded-card border-l-4 border-sun bg-white p-[min(1.25rem,5vw)] wrap-anywhere sm:p-6">
       {since === null || answer === null ? (
         <SinceForm now={now} input={input} onInput={setInput} moveFocus={changing} onAnswer={ask} />
       ) : (

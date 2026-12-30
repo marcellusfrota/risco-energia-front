@@ -51,7 +51,7 @@ export function SinceForm({ now, input, onInput, moveFocus, onAnswer }: Props) {
           onChange={(event) => { change({ time: event.target.value }); }}
           aria-invalid={error === null ? undefined : true}
           aria-describedby={error === null ? undefined : `${id}-erro`}
-          className={`${FIELD} min-w-[8.5rem]`}
+          className={`${FIELD} min-w-[min(8.5rem,100%)]`}
         />
         {error !== null && <p id={`${id}-erro`} className={ERROR}>{error}</p>}
       </div>
