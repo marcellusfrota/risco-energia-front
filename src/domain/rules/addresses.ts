@@ -9,7 +9,7 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
  * Quanto tempo a luz demora para voltar: `#tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
  * Páginas fixas: `#direitos` (regras da ANEEL), `#calculadora-solar`, `#taxacao-do-sol`, `#mcp` (conector para assistentes), `#empresas`,
- * `#prefeituras`, `#sobre` (o projeto) e `#privacidade`.
+ * `#prefeituras`, `#prepare-seu-negocio`, `#sobre` (o projeto) e `#privacidade`.
  */
 export type Route =
   | { readonly kind: 'home'; readonly focusSearch: boolean }
@@ -32,9 +32,9 @@ export interface DurationRoute {
   readonly code: string | null;
 }
 
-/** Páginas sem parâmetro: direitos, calculadora solar, taxação do sol, conector, os dois públicos, projeto, política de privacidade e a de endereço que não existe. */
+/** Páginas sem parâmetro: direitos, as duas calculadoras, taxação do sol, conector, os dois públicos, projeto, política de privacidade e a de endereço que não existe. */
 export interface FixedPage {
-  readonly kind: 'rights' | 'solar' | 'sunTax' | 'assistant' | 'companies' | 'cityHalls' | 'project' | 'privacy' | 'notFound';
+  readonly kind: 'rights' | 'solar' | 'business' | 'sunTax' | 'assistant' | 'companies' | 'cityHalls' | 'project' | 'privacy' | 'notFound';
 }
 
 export const SEARCH_HASH = '#busca';
@@ -43,6 +43,7 @@ export const DURATION_HASH = '#tempo-sem-luz';
 export const SOLAR_HASH = '#calculadora-solar';
 export const SUN_TAX_HASH = '#taxacao-do-sol';
 export const ASSISTANT_HASH = '#mcp';
+export const BUSINESS_HASH = '#prepare-seu-negocio';
 export const COMPANIES_HASH = '#empresas';
 export const CITY_HALLS_HASH = '#prefeituras';
 export const PROJECT_HASH = '#sobre';
@@ -60,6 +61,7 @@ const NAMED_PAGES: ReadonlyMap<string | undefined, FixedPage | DurationRoute> = 
   ['mcp', { kind: 'assistant' }],
   ['empresas', { kind: 'companies' }],
   ['prefeituras', { kind: 'cityHalls' }],
+  [BUSINESS_HASH.slice(1), { kind: 'business' }],
   ['sobre', { kind: 'project' }],
   ['privacidade', { kind: 'privacy' }],
   [DURATION_HASH.slice(1), { kind: 'duration', code: null }],
@@ -99,6 +101,7 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
     case 'assistant':
     case 'companies':
     case 'cityHalls':
+    case 'business':
     case 'project':
     case 'privacy':
     case 'notFound':

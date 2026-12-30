@@ -22,6 +22,13 @@ const DAY_NAMES = ['na segunda', 'na terça', 'na quarta', 'na quinta', 'na sext
 
 const hoursPerDay = ({ opens, closes }: Schedule) => (closes > opens ? closes - opens : closes - opens + HOURS);
 
+const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
+
+/** As horas em que dá para fechar depois de abrir, em ordem. A própria hora de abrir fica de fora: é não fechar. */
+export function closingHours(opens: number): { readonly sameDay: readonly number[]; readonly nextDay: readonly number[] } {
+  return { sameDay: range(opens + 1, HOURS), nextDay: range(0, opens) };
+}
+
 export function weeklyHours(schedule: Schedule): number {
   return schedule.days.length * hoursPerDay(schedule);
 }

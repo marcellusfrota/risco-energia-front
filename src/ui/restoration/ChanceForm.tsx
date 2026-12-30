@@ -5,8 +5,8 @@ import { LOADING_CHANCE, NO_CITY, notServed, SEE_CHANCE } from '../../domain/rul
 import { ERROR, SOLID_BUTTON } from '../components/formStyles.ts';
 import { Icon } from '../components/Icon.tsx';
 import { useAnnounce } from '../components/LiveAnnouncer.tsx';
+import { CityField } from '../home/CityField.tsx';
 import { useCityCombobox } from '../home/useCityCombobox.ts';
-import { ChanceCityField } from './ChanceCityField.tsx';
 import { SinceFields } from './SinceFields.tsx';
 import type { ChanceBase } from './useChanceBase.ts';
 
@@ -87,7 +87,7 @@ export function ChanceForm({
   return (
     <form noValidate onSubmit={submit} className={base.onlyCity === null ? WITH_CITY : WITHOUT_CITY}>
       {base.onlyCity === null && (
-        <ChanceCityField
+        <CityField
           id={`${id}-cidade`}
           combo={{ ...combo, type: (text) => { edited(); combo.type(text); } }}
           inputRef={cityRef}

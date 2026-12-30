@@ -1,4 +1,5 @@
-import { type Range, readNumber } from '../../format/typedNumber.ts';
+import { formatNumber } from '../../format/numbers.ts';
+import { parseNumber, type Range, readNumber } from '../../format/typedNumber.ts';
 import type { Money } from './estimate.ts';
 import { type Day, EVERY_DAY, MONDAY_TO_FRIDAY, MONDAY_TO_SATURDAY, type Schedule } from './schedule.ts';
 import { WRONG } from './texts.ts';
@@ -45,6 +46,12 @@ export function daysOf({ daysId, customDays }: BusinessInput): readonly Day[] {
 /** Ao passar a escolher os dias um a um, os que já valiam continuam marcados. */
 export function withDays(input: BusinessInput, daysId: DaysId): BusinessInput {
   return { ...input, daysId, customDays: daysOf(input) };
+}
+
+/** O valor com os pontos, para a pessoa conferir os zeros; o que não é número fica como foi digitado. */
+export function tidyAmount(text: string): string {
+  const value = parseNumber(text);
+  return value === null ? text : formatNumber(value, Number.isInteger(value) ? 0 : 2);
 }
 
 export function readBusiness(input: BusinessInput): BusinessReading {

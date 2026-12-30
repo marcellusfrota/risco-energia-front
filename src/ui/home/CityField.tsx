@@ -1,8 +1,7 @@
 import type { RefObject } from 'react';
-import { CITY_LABEL } from '../../domain/rules/restoration/texts.ts';
 import { FIELD } from '../components/formStyles.ts';
-import { CitySuggestions, optionId } from '../home/CitySuggestions.tsx';
-import type { useCityCombobox } from '../home/useCityCombobox.ts';
+import { CitySuggestions, optionId } from './CitySuggestions.tsx';
+import type { useCityCombobox } from './useCityCombobox.ts';
 
 interface Props {
   readonly id: string;
@@ -13,12 +12,12 @@ interface Props {
   readonly className: string;
 }
 
-/** A cidade, com sugestões das que a distribuidora atende. */
-export function ChanceCityField({ id, combo, inputRef, errorId, className }: Props) {
+/** A cidade ao lado de outras perguntas, com sugestões. Para a busca sozinha, use `CitySearch`. */
+export function CityField({ id, combo, inputRef, errorId, className }: Props) {
   const listId = `${id}-lista`;
   return (
     <div className={`grid gap-1 ${className}`}>
-      <label htmlFor={id} className="text-rot font-bold">{CITY_LABEL}</label>
+      <label htmlFor={id} className="text-rot font-bold">Cidade</label>
       <div className="relative">
         <input
           ref={inputRef}

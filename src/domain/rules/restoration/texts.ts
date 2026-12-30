@@ -7,7 +7,6 @@ import { elapsedLabel, hourWithArticle, minutesBetween, type OutageDay } from '.
 export const NOW_TITLE = 'Está sem luz agora?';
 /** O nome da área, para o leitor de tela. */
 export const CHANCE_AREA = 'A chance de a luz voltar';
-export const CITY_LABEL = 'Cidade';
 export const TIME_LABEL = 'Desde que horas?';
 export const DAY_LABEL = 'Dia';
 export const DAYS: readonly { readonly id: OutageDay; readonly name: string }[] = [
