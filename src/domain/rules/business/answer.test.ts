@@ -59,7 +59,7 @@ describe('a resposta para o negócio', () => {
   it('São Paulo: 9 meses, e não um ano', () => {
     const { cards, basis } = answer({ meta: spMeta });
     expect(cards[0]?.text).toBe('sem luz com o negócio aberto, em 9 meses');
-    expect(basis).toContain('de janeiro a outubro de 2026, sem setembro de 2026');
+    expect(basis).toContain('de janeiro a outubro de 2026, sem setembro de 2026, e com o horário');
   });
 
   it('cidade com poucas quedas usa a reserva do estado e diz por quê', () => {

@@ -74,6 +74,7 @@ export function businessAnswer(input: AnswerCase): BusinessAnswer | null {
   const state = statePhrases(meta.state);
   const duration = city.duration ?? stateDuration;
   const own = city.duration !== null;
+  const period = periodLabel(meta.sheet);
   const usual = `o horário em que costuma faltar luz${alone ? '' : ` ${state.in}`}`;
   return {
     reserve: duration === null ? null : reserveOf(duration, own ? `de ${city.name}` : state.in),
@@ -82,7 +83,7 @@ export function businessAnswer(input: AnswerCase): BusinessAnswer | null {
     total: estimate.outages === null ? null : `No total, cerca de ${exactMoney(estimate.total)}.`,
     schedule: `Negócio aberto ${scheduleLabel(schedule)}.`,
     basis:
-      `Conta feita com as quedas de ${city.name} de ${periodLabel(meta.sheet)} e com ${usual}. ` +
+      `Conta feita com as quedas de ${city.name} de ${period}${period.includes(',') ? ',' : ''} e com ${usual}. ` +
       (money.kind === 'monthlySales' ? 'É uma estimativa: parte dos clientes volta depois.' : 'É uma estimativa.'),
   };
 }
