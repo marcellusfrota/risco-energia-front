@@ -2,7 +2,6 @@ import {
   ASSISTANT_HASH, BUSINESS_HASH, DURATION_HASH, PRIVACY_HASH, PROJECT_HASH, RIGHTS_HASH, SEARCH_HASH, SOLAR_HASH, SUN_TAX_HASH,
 } from '../../domain/rules/addresses.ts';
 import { AUDIENCES } from '../../domain/rules/audience/audiences.ts';
-import { BUSINESS_NAME } from '../../domain/rules/business/texts.ts';
 import { distributorsHash } from '../../domain/rules/distributor/addresses.ts';
 import { API_CODE_URL, INSTAGRAM_URL } from '../../domain/rules/project/links.ts';
 import { PROJECT_TITLE } from '../../domain/rules/project/project.ts';
@@ -45,7 +44,7 @@ export function footerColumns(outageHref: string, advertiserFormUrl: string | nu
         { href: outageHref, text: 'Estou sem luz' },
         { href: DURATION_HASH, text: 'Tempo sem luz' },
         { href: RIGHTS_HASH, text: 'Seus direitos' },
-        { href: BUSINESS_HASH, text: BUSINESS_NAME },
+        { href: BUSINESS_HASH, text: 'Seu negócio' },
       ],
     },
     {

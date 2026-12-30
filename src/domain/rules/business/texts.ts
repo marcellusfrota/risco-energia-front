@@ -2,7 +2,7 @@ import type { Money } from './estimate.ts';
 import type { DaysId } from './input.ts';
 import type { Day } from './schedule.ts';
 
-/** Nos botões e no rodapé. */
+/** Nos botões. No rodapé, mais curto. */
 export const BUSINESS_NAME = 'Prepare seu negócio';
 export const BUSINESS_TITLE = 'Prepare seu negócio para a falta de luz';
 export const BUSINESS_LEAD =
