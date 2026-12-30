@@ -25,6 +25,10 @@ Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja 
 
 - "Prepare seu negócio" em https://luzometro.com.br/prepare-seu-negocio: a pessoa informa a cidade, as vendas do mês (ou o valor de uma hora) e o horário em que abre, e vê quantas horas de gerador ou bateria bastam em 9 de cada 10 quedas da cidade, quanto tempo a luz faltou com o negócio aberto e quanto ele vende nesse tempo. É uma estimativa para a cidade, não para um endereço, sem indicar marca nem loja. Nada do que a pessoa digita é guardado nem enviado.
 
+### Prefeituras
+
+- "Relatório do município" em https://luzometro.com.br/relatorio-do-municipio: a pessoa escolhe a cidade e recebe uma folha para imprimir ou salvar em PDF, com as horas sem luz por consumidor, a média do estado, a posição da cidade, a comparação com o ano anterior, as causas, em quanto tempo a luz volta, os circuitos com mais horas e até quatro perguntas para levar à distribuidora, tiradas desses números. Não são os indicadores oficiais (DEC e FEC). A folha de uma cidade tem endereço próprio: https://luzometro.com.br/#relatorio=<código do IBGE>, como https://luzometro.com.br/#relatorio=2312908 para Sobral.
+
 ### De onde vêm os números
 
 - Interrupções que as distribuidoras informam à ANEEL, publicadas como dados abertos, com cerca de dois meses de atraso.

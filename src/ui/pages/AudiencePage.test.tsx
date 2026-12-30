@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { DataUnavailableError } from '../../application/errors.ts';
-import { AUDIENCES, COMPANIES } from '../../domain/rules/audience/audiences.ts';
+import { AUDIENCES, CITY_HALLS, COMPANIES } from '../../domain/rules/audience/audiences.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
@@ -49,5 +49,12 @@ it('para empresas, a ferramenta pronta fica num cartão com o texto e o botão d
   const card = screen.getByRole('region', { name: 'Quanto de gerador ou bateria basta?' });
   expect(card).toHaveTextContent('Veja quantas horas de reserva bastam na maioria das quedas e quanto você vende no tempo sem luz.');
   expect(within(card).getByRole('link', { name: 'Prepare seu negócio' })).toHaveAttribute('href', '#prepare-seu-negocio');
+  expect(card).not.toHaveTextContent('Em breve');
+});
+
+it('para prefeituras, o relatório fica no mesmo tipo de cartão', () => {
+  open(CITY_HALLS.hash);
+  const card = screen.getByRole('region', { name: 'O que levar para a reunião com a distribuidora?' });
+  expect(within(card).getByRole('link', { name: 'Relatório do município' })).toHaveAttribute('href', '#relatorio-do-municipio');
   expect(card).not.toHaveTextContent('Em breve');
 });

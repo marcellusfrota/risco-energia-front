@@ -1,5 +1,5 @@
 import {
-  ASSISTANT_HASH, BUSINESS_HASH, DURATION_HASH, PRIVACY_HASH, PROJECT_HASH, RIGHTS_HASH, SEARCH_HASH, SOLAR_HASH, SUN_TAX_HASH,
+  ASSISTANT_HASH, BUSINESS_HASH, DURATION_HASH, PRIVACY_HASH, PROJECT_HASH, REPORT_HASH, RIGHTS_HASH, SEARCH_HASH, SOLAR_HASH, SUN_TAX_HASH,
 } from '../../domain/rules/addresses.ts';
 import { AUDIENCES } from '../../domain/rules/audience/audiences.ts';
 import { distributorsHash } from '../../domain/rules/distributor/addresses.ts';
@@ -61,6 +61,7 @@ export function footerColumns(outageHref: string, advertiserFormUrl: string | nu
       links: [
         { href: SEARCH_HASH, text: 'Cidades' },
         { href: distributorsHash(), text: 'Distribuidoras' },
+        { href: REPORT_HASH, text: 'Seu município' },
         ...AUDIENCES.map(({ hash, name }) => ({ href: hash, text: name })),
       ],
     },

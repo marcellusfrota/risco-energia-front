@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { guidesByState } from '../outage/byState.ts';
 import { COMING_SOON } from '../tools.ts';
 import { AUDIENCES, type Audience, CITY_HALLS, COMPANIES } from './audiences.ts';
 import { audienceSummary } from './staticSummary.ts';
@@ -51,12 +50,16 @@ it('para empresas, "Prepare seu negócio" está pronta e é o primeiro caminho, 
   expect(textOf(COMPANIES)).not.toMatch(/prejuízo/i);
 });
 
-it('para empresas, depois das ferramentas vêm só como ler os números e o convite para escrever', () => {
-  expect(COMPANIES.sections.map((section) => section.title)).toEqual(['Como ler os números', 'Ajude a escolher']);
+it.each([COMPANIES, CITY_HALLS])('$name: depois das ferramentas vêm só como ler os números e o convite para escrever', ({ sections }) => {
+  expect(sections.map((section) => section.title)).toEqual(['Como ler os números', 'Ajude a escolher']);
 });
 
-it('para prefeituras, cita todos os estados com dados e avisa que os números não são o DEC e o FEC', () => {
-  const text = textOf(CITY_HALLS);
-  for (const state of guidesByState()) expect(text).toContain(state.name);
-  expect(text).toMatch(/não são os indicadores oficiais \(DEC e FEC\)/i);
+it('para prefeituras, o relatório está pronto e só as causas em detalhe ainda vêm aí', () => {
+  expect(CITY_HALLS.ready.map((tool) => tool.link)).toEqual([{ href: '#relatorio-do-municipio', text: 'Relatório do município' }]);
+  expect(audienceSummary(CITY_HALLS).links?.[0]).toEqual({ href: '/relatorio-do-municipio', text: 'Relatório do município' });
+  expect(CITY_HALLS.upcoming.map((tool) => tool.title)).toEqual(['Causas em detalhe']);
+});
+
+it('para prefeituras, avisa que os números não são o DEC e o FEC', () => {
+  expect(textOf(CITY_HALLS)).toMatch(/não são os indicadores oficiais \(DEC e FEC\)/i);
 });

@@ -76,7 +76,8 @@ describe('o que entra na cópia', () => {
     expect(pages['/taxacao-do-sol']).toBe(' data-pagina="taxacao-do-sol"');
     expect(pages['/calculadora-solar']).toBe(' data-pagina="calculadora-solar"');
     expect(pages['/prepare-seu-negocio']).toBe(' data-pagina="prepare-seu-negocio"');
-    expect(Object.keys(pages)).toHaveLength(1 + 1 + 11 + 10 + 1);
+    expect(pages['/relatorio-do-municipio']).toBe(' data-pagina="relatorio-do-municipio"');
+    expect(Object.keys(pages)).toHaveLength(1 + 1 + 11 + 11 + 1);
   });
 });
 

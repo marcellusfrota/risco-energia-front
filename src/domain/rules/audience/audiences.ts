@@ -1,11 +1,7 @@
-import { BUSINESS_HASH, CITY_HALLS_HASH, COMPANIES_HASH, SEARCH_HASH } from '../addresses.ts';
+import { BUSINESS_HASH, CITY_HALLS_HASH, COMPANIES_HASH, REPORT_HASH } from '../addresses.ts';
 import { BUSINESS_NAME } from '../business/texts.ts';
-import { distributorsHash } from '../distributor/addresses.ts';
-import { durationHash } from '../duration/links.ts';
-import { DURATION_BUTTON } from '../duration/texts.ts';
-import { outageHash } from '../outage/links.ts';
-import { OUTAGE_TITLE } from '../outage/texts.ts';
 import { CONTACT_EMAIL } from '../privacy/policy.ts';
+import { REPORT_NAME } from '../report/texts.ts';
 import type { SectionLink, TextSection } from '../textSection.ts';
 
 /** Uma ferramenta que já funciona: o que ela responde, em uma frase, e o botão. */
@@ -40,8 +36,6 @@ export interface Audience {
 
 export const UPCOMING_TITLE = 'O que vem por aí';
 
-const COVERAGE =
-  'Nas cidades com dados suficientes do Ceará, do Distrito Federal, do Espírito Santo e de São Paulo. Gratuito e sem cadastro.';
 const ESTIMATES =
   'São estimativas feitas com dados públicos da ANEEL, que saem com cerca de dois meses de atraso: não são aviso de que vai faltar luz.';
 const PLACE = 'Os números valem para a cidade como um todo, não para um endereço.';
@@ -84,33 +78,24 @@ export const CITY_HALLS: Audience = {
   title: 'A falta de luz no seu município, em números',
   documentTitle: 'Falta de luz para prefeituras',
   description:
-    'Em breve, ferramentas gratuitas para a prefeitura entender as quedas de luz no município. Veja o que já dá para consultar.',
+    'Monte a folha da sua cidade, com os números da falta de luz e as perguntas para a distribuidora. Em breve, as causas em detalhe. Gratuito.',
   lead: [
     'Quando falta luz, a aula é interrompida, o posto de saúde deixa de atender e a água pode não chegar.',
-    'Esta página vai reunir ferramentas gratuitas para a prefeitura entender as quedas no município e conversar com a distribuidora com números na mão. Elas entram aqui nos próximos dias.',
   ],
-  ready: [],
-  upcoming: [
+  ready: [
     {
-      title: 'Relatório do município',
-      text: 'Uma página pronta para imprimir, com as horas sem luz, a posição no estado, as causas e o tempo até a luz voltar. Serve para reunião, ofício e audiência pública.',
+      title: 'O que levar para a reunião com a distribuidora?',
+      text: 'Uma folha pronta para imprimir, com os números da cidade e as perguntas que eles levantam.',
+      link: { href: REPORT_HASH, text: REPORT_NAME },
     },
+  ],
+  upcoming: [
     {
       title: 'Causas em detalhe',
       text: 'Quanto das quedas vem de árvores, de raios ou de falha de equipamento. Um ponto de partida para planejar a poda, por exemplo.',
     },
   ],
   sections: [
-    {
-      title: 'O que já dá para consultar',
-      text: ['De cada cidade, você vê as horas sem luz, as causas e a posição no estado.', COVERAGE],
-      links: [
-        { href: SEARCH_HASH, text: 'Consultar uma cidade' },
-        { href: durationHash(), text: DURATION_BUTTON },
-        { href: outageHash(), text: OUTAGE_TITLE },
-        { href: distributorsHash(), text: 'Os números da distribuidora que atende o município' },
-      ],
-    },
     {
       title: 'Como ler os números',
       text: [PLACE, ESTIMATES, 'Eles também não são os indicadores oficiais (DEC e FEC) que a ANEEL usa para fiscalizar as distribuidoras.'],

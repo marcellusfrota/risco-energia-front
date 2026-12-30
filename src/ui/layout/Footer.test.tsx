@@ -31,6 +31,7 @@ describe('rodapé', () => {
     expect(column('Consultar')).toEqual([
       ['Cidades', '#busca'],
       ['Distribuidoras', '#distribuidoras'],
+      ['Seu município', '#relatorio-do-municipio'],
       ['Para empresas', '#empresas'],
       ['Para prefeituras', '#prefeituras'],
     ]);
