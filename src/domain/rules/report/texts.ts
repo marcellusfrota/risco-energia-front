@@ -19,7 +19,7 @@ export const REPORT_PARTS = {
 export const CIRCUIT_COLUMNS = { code: 'Circuito', hours: 'Horas por consumidor', customers: 'Consumidores' } as const;
 export const singleCircuit = (code: string) => `Um circuito atende a cidade: ${code}.`;
 
-/** O nome da área da folha, para o leitor de tela, enquanto ela não chega. */
+/** O título da aba (e do PDF) e, enquanto a folha não chega, o nome da área dela para o leitor de tela. */
 export const reportOf = (city: string) => `Relatório de ${city}`;
 export const LOADING_REPORT = 'Montando o relatório…';
 export const REPORT_SEARCH = {

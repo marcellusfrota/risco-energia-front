@@ -52,7 +52,7 @@ export function ReportResult({ city, moveFocus }: Props) {
       aria-label={load.status === 'ready' ? load.report.title : reportOf(city.name)}
       aria-describedby={load.status === 'none' ? reasonId : undefined}
       aria-busy={load.status === 'loading' || undefined}
-      className="min-w-0 rounded-card bg-white p-[min(1.25rem,5vw)] wrap-anywhere sm:p-8"
+      className="min-w-0 scroll-mt-4 rounded-card bg-white p-[min(1.25rem,5vw)] wrap-anywhere sm:p-8"
     >
       {contentOf(load, city.name, reasonId)}
     </section>

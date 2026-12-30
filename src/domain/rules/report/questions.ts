@@ -28,9 +28,10 @@ const BY_CAUSE: Readonly<Record<CauseCategory, (city: string) => string>> = {
   other: () => 'Por que tantas ficam sem causa definida?',
 };
 
-/** "1,5 vez", "2 vezes", "5 vezes": a partir de 3, sem casa. */
+/** "1,5 vez", "2 vezes", "cerca de 5 vezes": a partir de 3, sem casa. */
 function timesLabel(times: number): string {
-  return `${formatDecimal(times, times < 3 ? 1 : 0)} ${times < 2 ? 'vez' : 'vezes'}`;
+  if (times >= 3) return `cerca de ${formatDecimal(times, 0)} vezes`;
+  return `${formatDecimal(times, 1)} ${times < 2 ? 'vez' : 'vezes'}`;
 }
 
 function circuitQuestion(city: Municipality): string | null {

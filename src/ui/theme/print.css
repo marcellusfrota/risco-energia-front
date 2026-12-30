@@ -20,7 +20,7 @@
   /* O relatório do município cabe numa página: letra e margem menores que as da tela. Em porcentagem, ele ainda respeita
      quem aumentou a letra do navegador. */
   html:has(> body > [data-print-sheet='report']) {
-    font-size: 75%;
+    font-size: 80%;
   }
 
   [data-print-sheet='report'] {
@@ -28,6 +28,6 @@
   }
 
   @page report {
-    margin: 12mm 14mm;
+    margin: 14mm 14mm 12mm;
   }
 }

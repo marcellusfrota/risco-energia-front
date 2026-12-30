@@ -40,6 +40,13 @@ describe('a folha', () => {
     expect(within(table).getByRole('row', { name: /^SBC01L5/ })).toHaveTextContent('SBC01L545,31.218');
   });
 
+  it('o código comprido pode quebrar só depois do traço, e continua inteiro para quem copia', () => {
+    show({ circuits: { kind: 'list', rows: [{ code: '142044_COLA2_7', hours: '9,0', customers: '1.500' }] } });
+    const code = screen.getByRole('rowheader', { name: '142044_COLA2_7' });
+    expect(code.querySelectorAll('wbr')).toHaveLength(2);
+    expect(code.textContent).toBe('142044_COLA2_7');
+  });
+
   it('as perguntas são numeradas', () => {
     show();
     expect(items('Perguntas para levar à distribuidora')).toHaveLength(report.questions.length);

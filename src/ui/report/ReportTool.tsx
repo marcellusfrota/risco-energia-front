@@ -5,7 +5,8 @@ import { REPORT_SEARCH } from '../../domain/rules/report/texts.ts';
 import { RetryButton } from '../components/RetryButton.tsx';
 import { Note } from '../components/text.tsx';
 import { useOnline } from '../hooks/useOnline.ts';
-import { useSearchCities } from '../pages/useSearchCities.ts';
+import type { Loaded } from '../pages/combineQueries.ts';
+import type { SearchData } from '../pages/useSearchCities.ts';
 import { ReportForm } from './ReportForm.tsx';
 import { ReportResult } from './ReportResult.tsx';
 
@@ -46,8 +47,7 @@ function Chooser({ cities, code, moveFocus, navigationId }: Props & { readonly c
 }
 
 /** A escolha da cidade e a folha dela. A cidade fica no endereço, que dá para mandar a outra pessoa. */
-export function ReportTool(props: Props) {
-  const search = useSearchCities();
+export function ReportTool({ search, ...props }: Props & { readonly search: Loaded<SearchData> }) {
   const online = useOnline();
   switch (search.status) {
     case 'loading':

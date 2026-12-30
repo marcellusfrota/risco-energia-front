@@ -45,6 +45,8 @@ describe('Relatório do município: a escolha', () => {
     await findSheet(FORTALEZA);
     expect(cityField()).toHaveValue('Fortaleza (CE)');
     expect(document.body).toHaveFocus();
+    // O navegador usa este título como nome do PDF.
+    expect(document.title).toBe('Relatório de Fortaleza (CE) · Luzômetro');
   });
 
   it('mexer na cidade tira a folha antiga da tela e do papel; pedir a mesma cidade traz de volta', async () => {
@@ -80,6 +82,7 @@ describe('Relatório do município: a escolha', () => {
     expect(cityField()).toHaveValue('');
     expect(querySheet()).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    expect(document.title).toBe('Relatório do município · Luzômetro');
   });
 
   it('sem cidade, com nome desconhecido ou com código desconhecido: o aviso, no campo', async () => {

@@ -11,7 +11,7 @@ const PRIORITY = 'Hospital, posto de saúde, escola e bombeamento de água têm 
 
 it('Sobral: circuito, ano, causa e prioridade; o mês não coube', () => {
   expect(ask()).toEqual([
-    'O circuito SBC01L5 ficou 45,3 horas sem luz, 5 vezes a média da cidade. O que aconteceu nele e que obra está prevista?',
+    'O circuito SBC01L5 ficou 45,3 horas sem luz, cerca de 5 vezes a média da cidade. O que aconteceu nele e que obra está prevista?',
     'De janeiro a outubro, as horas sem luz subiram de 7,0 em 2025 para 8,6 em 2026. O que explica a diferença?',
     'Cerca de metade das horas veio de problemas na própria rede. Que obras e trocas de equipamento estão previstas para Sobral?',
     PRIORITY,
@@ -24,7 +24,7 @@ describe('circuito', () => {
     circuits: sobral.circuits.slice(0, 2).map((c, i) => (i === 0 ? { ...c, code: 'PIOR', hours, customers } : { ...c, hours: 9 })),
   })[0];
 
-  it.each([[15, '1,5 vez'], [20, '2 vezes'], [24, '2,4 vezes'], [36, '4 vezes']])('%i horas numa cidade de 10: %s a média', (hours, times) => {
+  it.each([[15, '1,5 vez'], [20, '2 vezes'], [24, '2,4 vezes'], [36, 'cerca de 4 vezes']])('%i horas numa cidade de 10: %s a média', (hours, times) => {
     expect(only(hours)).toContain(`ficou ${String(hours)},0 horas sem luz, ${times} a média da cidade.`);
   });
 
