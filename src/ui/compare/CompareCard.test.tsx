@@ -15,7 +15,7 @@ const cellsOf = (table: HTMLElement) =>
   within(table).getAllByRole('row').map((row) => Array.from(row.children, (cell) => cell.textContent));
 
 describe('as duas cidades na tela', () => {
-  it('o veredito, as barras com o número escrito e as duas tabelas', () => {
+  it('o veredito, as barras com o número escrito e a tabela, com os nomes uma vez só', () => {
     show(sobralSide, fortalezaSide);
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Fortaleza ficou menos tempo sem luz que Sobral');
     const bars = screen.getByRole('list', { name: 'Horas sem luz por consumidor' });
@@ -26,12 +26,16 @@ describe('as duas cidades na tela', () => {
       ['Quantas vezes faltou luz', '6,5', '3,6'],
       ['9 de cada 10 quedas voltaram em', 'até 3h17', 'até 3h44'],
       ['8 de cada 10 consumidores ficaram sem luz', 'entre 4,2 e 13,7 horas', 'entre 2,2 e 7,8 horas'],
+      ['De onde veio a falta de luz', '', ''],
+      ['Problemas na própria rede', '53%', '50%'],
+      ['Natureza', '34%', '31%'],
+      ['Ações de terceiros', '9%', '15%'],
+      ['Outras causas', '5%', '4%'],
+      ['Página da cidade', 'Ver cidade: Sobral', 'Ver cidade: Fortaleza'],
     ]);
+    expect(screen.getByRole('heading', { level: 3, name: 'De onde veio a falta de luz' })).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: 'Quantas vezes faltou luz' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'até 3h44' })).toBeInTheDocument();
-    const causes = cellsOf(screen.getByRole('table', { name: 'De onde veio a falta de luz' }));
-    expect(causes[1]).toEqual(['Problemas na própria rede', '53%', '50%']);
-    expect(causes.at(-1)).toEqual(['Página da cidade', 'Ver cidade: Sobral', 'Ver cidade: Fortaleza']);
   });
 
   it('cada cidade tem a cor dela do nome ao botão, e o assunto da linha fica fora das duas', () => {
@@ -46,14 +50,19 @@ describe('as duas cidades na tela', () => {
     }
   });
 
-  it('na caixa estreita, o canto sem texto sai da grade: cada nome fica em cima da coluna da cidade', () => {
+  it('ao rolar, os nomes ficam presos embaixo do cabeçalho do site; o botão não para escondido atrás deles', () => {
     show(sobralSide, fortalezaSide);
-    for (const corner of screen.getAllByRole('columnheader', { name: 'O que se compara' })) {
-      expect(corner).toHaveClass('absolute', '@min-[30rem]:static');
-    }
+    const [head, , , foot] = screen.getAllByRole('rowgroup');
+    expect(head).toHaveClass('sticky', 'top-(--bar-height)');
+    expect(foot).toHaveClass('[&_a]:scroll-mt-28');
   });
 
-  it('embaixo da última tabela, um botão em cada coluna; depois, o lugar dentro da cidade e a outra ferramenta', () => {
+  it('na caixa estreita, o canto sem texto sai da grade: cada nome fica em cima da coluna da cidade', () => {
+    show(sobralSide, fortalezaSide);
+    expect(screen.getByRole('columnheader', { name: 'O que se compara' })).toHaveClass('absolute', '@min-[30rem]:static');
+  });
+
+  it('na última linha da tabela, um botão em cada coluna; depois, o lugar dentro da cidade e a outra ferramenta', () => {
     show(sobralSide, fortalezaSide);
     expect(screen.getByText(/antes de fechar negócio, pergunte aos vizinhos/)).toBeInTheDocument();
     expect(screen.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
