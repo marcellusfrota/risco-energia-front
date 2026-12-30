@@ -5,6 +5,8 @@ export type OutageDay = 'today' | 'yesterday' | 'before';
 
 const MINUTE_MS = 60_000;
 const HALF_HOUR = 30;
+/** O relógio de casa pode estar adiantado: até tantos minutos à frente do aparelho, a luz acabou de cair. */
+const CLOCK_SLACK_MINUTES = 10;
 
 interface TimeOfDay {
   readonly hours: number;
@@ -25,10 +27,15 @@ export function startedAt(day: Exclude<OutageDay, 'before'>, time: string, now: 
   return new Date(now.getFullYear(), now.getMonth(), date, parsed.hours, parsed.minutes);
 }
 
+/** O horário ainda não chegou, e não é só diferença de relógio. */
+export function isAhead(start: Date, now: Date): boolean {
+  return minutesBetween(now, start) > CLOCK_SLACK_MINUTES;
+}
+
 /** 23h informadas à 1h da manhã são de ontem: o horário de hoje ainda não chegou. */
 export function guessDay(time: string, now: Date): Exclude<OutageDay, 'before'> {
   const today = startedAt('today', time, now);
-  return today !== null && today > now ? 'yesterday' : 'today';
+  return today !== null && isAhead(today, now) ? 'yesterday' : 'today';
 }
 
 export function minutesBetween(start: Date, end: Date): number {

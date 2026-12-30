@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../app/App.tsx';
@@ -61,6 +62,8 @@ describe('Desde quando você está sem luz: a pergunta', () => {
     seeChance();
     const field = screen.getByLabelText('Desde que horas?');
     expect(field).toHaveAccessibleDescription('Informe a hora em que a luz caiu.');
+    // Com Enter no próprio campo o foco não muda: só o alerta chega ao leitor de tela.
+    expect(screen.getByRole('alert')).toHaveTextContent('Informe a hora em que a luz caiu.');
     expect(field).toHaveFocus();
     typeTime('23:00');
     expect(field).not.toHaveAttribute('aria-invalid');
@@ -105,6 +108,29 @@ describe('Desde quando você está sem luz: a resposta', () => {
     act(() => { vi.advanceTimersByTime(5 * 60 * 60_000); });
     expect(panel.getByText('Já são mais de 8 horas sem luz.')).toBeInTheDocument();
     expect(panel.queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('quem volta à página vê a hora certa na mesma hora', async () => {
+    const panel = await openAt(at(1));
+    typeTime('00:30');
+    seeChance();
+    vi.setSystemTime(at(3));
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(panel.getByText(/^Sem luz há 2 horas e 30 minutos/)).toBeInTheDocument();
+  });
+
+  it('a resposta continua na tela quando a internet volta e a nova busca falha', async () => {
+    const gateway = fakeGateway();
+    const panel = await openAt(at(1), '#cidade=2304400', gateway);
+    typeTime('23:00');
+    seeChance();
+    act(() => { vi.setSystemTime(at(1, 20)); });
+    const failed = vi.spyOn(gateway, 'getMunicipality').mockRejectedValue(new TypeError('Failed to fetch'));
+    const states = vi.spyOn(gateway, 'listStates').mockRejectedValue(new TypeError('Failed to fetch'));
+    act(() => { onlineManager.setOnline(false); onlineManager.setOnline(true); });
+    await waitFor(() => { expect(failed).toHaveBeenCalled(); expect(states).toHaveBeenCalled(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    expect(panel.getByText('As probabilidades são:')).toBeInTheDocument();
   });
 
   it('"Mudar horário" volta ao campo, já preenchido', async () => {

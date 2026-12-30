@@ -1,4 +1,4 @@
-import { guessDay, type OutageDay, startedAt } from './clock.ts';
+import { guessDay, isAhead, type OutageDay, startedAt } from './clock.ts';
 import { FUTURE_TIME, NO_TIME } from './texts.ts';
 
 /** O que a pessoa preencheu. Sem o dia, o horário decide. */
@@ -19,5 +19,6 @@ export function readSince(input: SinceInput, now: Date): Since | { readonly kind
   if (day === 'before') return { kind: 'before' };
   const start = startedAt(day, input.time, now);
   if (start === null) return { kind: 'error', message: NO_TIME };
-  return start > now ? { kind: 'error', message: FUTURE_TIME } : { kind: 'at', start };
+  if (isAhead(start, now)) return { kind: 'error', message: FUTURE_TIME };
+  return { kind: 'at', start: start > now ? now : start };
 }

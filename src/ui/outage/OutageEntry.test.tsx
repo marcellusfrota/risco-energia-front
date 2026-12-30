@@ -74,6 +74,7 @@ describe('"Estou sem luz" direto na distribuidora', () => {
     open('#sem-luz=enel-ce', memory('enel_ce'));
     expect(screen.getByRole('link', { name: 'Enel CE: trocar distribuidora' })).toHaveAttribute('href', '#sem-luz');
     expect(screen.getByRole('link', { name: 'Escolher outra distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    await goesTo('#sem-luz=enel-ce');
     window.location.hash = '#sem-luz';
     expect(await screen.findByRole('heading', { level: 1, name: 'Estou sem luz' })).toBeInTheDocument();
     await goesTo('#sem-luz');

@@ -14,7 +14,7 @@ import type { StateOverview } from '../../domain/models/state.ts';
 import type { CityWithoutSheet } from '../../domain/models/withoutSheet.ts';
 import { soleCity } from '../../domain/rules/soleCity.ts';
 import { resolvePlace } from '../../domain/rules/states.ts';
-import { combine, type Loaded } from './combineQueries.ts';
+import { combine, failed, type Loaded } from './combineQueries.ts';
 
 /** Um lugar, o estado dele e a lista das cidades. */
 export interface PlaceBaseData {
@@ -57,7 +57,7 @@ export function usePlaceBase(code: string): PlaceState<PlaceBaseData> {
   const listed = isCity && cities.data ? cities.data.withSheet.some((m) => m.code === cityCode) : undefined;
   const municipality = useMunicipality(listed === true ? cityCode : null);
 
-  if (states.isError) return { status: 'error', retry: () => { void states.refetch(); } };
+  if (failed(states)) return { status: 'error', retry: () => { void states.refetch(); } };
   if (target === null) return { status: 'unknown' };
   const without = isCity ? cities.data?.withoutSheet.find((c) => c.code === cityCode) : undefined;
   if (without && meta.data) return { status: 'withoutSheet', data: { meta: meta.data, city: without } };

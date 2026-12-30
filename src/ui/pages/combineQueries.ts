@@ -8,13 +8,18 @@ export type Loaded<T> =
 
 type Results<T extends readonly unknown[]> = { [K in keyof T]: UseQueryResult<T[K]> };
 
-/** Junta consultas obrigatórias: qualquer erro vira "erro" com uma única ação de tentar de novo. */
+/** Falhou e não há nada para mostrar. Se só a atualização falhou, os dados que já estão na tela continuam. */
+export function failed(query: UseQueryResult): boolean {
+  return query.isError && query.data === undefined;
+}
+
+/** Junta consultas obrigatórias: qualquer uma que falha vira "erro" com uma única ação de tentar de novo. */
 export function combine<T extends readonly unknown[]>(...queries: Results<T>): Loaded<T> {
-  if (queries.some((q) => q.isError)) {
+  if (queries.some(failed)) {
     return {
       status: 'error',
       retry: () => {
-        for (const q of queries) if (q.isError) void q.refetch();
+        for (const q of queries) if (failed(q)) void q.refetch();
       },
     };
   }

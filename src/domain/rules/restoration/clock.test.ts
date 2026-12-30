@@ -8,7 +8,12 @@ describe('o dia em que a luz caiu', () => {
     expect(guessDay('23:00', at(1))).toBe('yesterday');
     expect(guessDay('00:30', at(1))).toBe('today');
     expect(guessDay('14:00', at(14))).toBe('today');
-    expect(guessDay('14:01', at(14))).toBe('yesterday');
+    expect(guessDay('14:11', at(14))).toBe('yesterday');
+  });
+
+  it('relógio de casa adiantado até 10 minutos ainda é hoje, e não quase um dia atrás', () => {
+    expect(guessDay('14:01', at(14))).toBe('today');
+    expect(guessDay('14:10', at(14))).toBe('today');
   });
 
   it('junta o dia e a hora, também na virada do mês e do ano', () => {

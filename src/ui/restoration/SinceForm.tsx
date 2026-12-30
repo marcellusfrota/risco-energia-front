@@ -53,7 +53,7 @@ export function SinceForm({ now, input, onInput, moveFocus, onAnswer }: Props) {
           aria-describedby={error === null ? undefined : `${id}-erro`}
           className={`${FIELD} min-w-[min(8.5rem,100%)]`}
         />
-        {error !== null && <p id={`${id}-erro`} className={ERROR}>{error}</p>}
+        {error !== null && <p id={`${id}-erro`} role="alert" className={ERROR}>{error}</p>}
       </div>
       <fieldset>
         <legend className="sr-only">{DAY_LABEL}</legend>

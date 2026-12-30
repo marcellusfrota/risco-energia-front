@@ -18,6 +18,12 @@ describe('desde quando, como a pessoa informou', () => {
     expect(readSince({ time: '23:00', day: 'today' }, at(1))).toEqual({ kind: 'error', message: FUTURE_TIME });
   });
 
+  it('uns minutos à frente do aparelho: acabou de cair', () => {
+    expect(readSince({ time: '14:05', day: null }, at(14))).toEqual({ kind: 'at', start: at(14) });
+    expect(readSince({ time: '14:10', day: 'today' }, at(14))).toEqual({ kind: 'at', start: at(14) });
+    expect(readSince({ time: '14:11', day: 'today' }, at(14))).toEqual({ kind: 'error', message: FUTURE_TIME });
+  });
+
   it('sem horário, pede; antes de ontem, ele não faz falta', () => {
     expect(readSince({ time: '', day: null }, at(1))).toEqual({ kind: 'error', message: NO_TIME });
     expect(readSince({ time: '', day: 'before' }, at(1))).toEqual({ kind: 'before' });
