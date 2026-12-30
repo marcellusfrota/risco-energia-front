@@ -128,6 +128,14 @@ export const ICON_SHAPES = {
       <path d="M4 9h16M4 14.5h16M10 9v11" />
     </>
   ),
+  /** Relatório: a folha com a ponta dobrada e as linhas. */
+  relatorio: (
+    <>
+      <Accent d="M6 3h8l4.5 4.5V21H6z" />
+      <path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9.5a1.5 1.5 0 0 0 1.5-1.5v-12zM14 3v4.5h4.5" />
+      <path d="M9 12h6.5M9 15h6.5M9 18h4" />
+    </>
+  ),
   sacola: (
     <>
       <Accent d="M5 8h14l-1.1 11.6a1.5 1.5 0 0 1-1.5 1.4H7.6a1.5 1.5 0 0 1-1.5-1.4z" />

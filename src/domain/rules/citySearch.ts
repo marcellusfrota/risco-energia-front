@@ -58,5 +58,9 @@ export function findCity(cities: readonly SearchCity[], typed: string, preferred
   return byName.find((c) => c.state === preferredState) ?? byName[0] ?? null;
 }
 
+/** Os avisos de todo campo de cidade. */
+export const NO_CITY = 'Digite o nome da cidade.';
+export const CITIES_OFF = 'A lista de cidades não está disponível agora.';
+export const cityOff = (city: string) => `Não conseguimos carregar os dados de ${city}.`;
 /** O endereço traz o código de uma cidade que não está na base. */
 export const UNKNOWN_CITY = 'Não achamos essa cidade nesta base. Escolha um nome da lista.';

@@ -1,4 +1,4 @@
-import { formatDate, toIsoDay } from '../../format/dates.ts';
+import { formatDate } from '../../format/dates.ts';
 import { monthName } from '../../format/months.ts';
 import { formatInteger, formatNumber, formatPercent } from '../../format/numbers.ts';
 import { capitalize, formatList, plural } from '../../format/text.ts';
@@ -24,7 +24,8 @@ export interface ReportInput {
   readonly alone: boolean;
   /** Os dois anos da distribuidora com mais consumidores na cidade; nula sem ela ou quando a página dela não carrega. */
   readonly recent: RecentComparison | null;
-  readonly today: Date;
+  /** O dia de hoje, em ISO. */
+  readonly today: string;
 }
 
 /** Um número em destaque e o que ele é. */
@@ -108,6 +109,6 @@ export function cityReport(input: ReportInput): CityReport | null {
     back: backOf(input),
     circuits: reportCircuits(city),
     questions: reportQuestions(city, meta),
-    footnote: `${NOTICE} Relatório gerado em ${formatDate(toIsoDay(today))}.`,
+    footnote: `${NOTICE} Relatório gerado em ${formatDate(today)}.`,
   };
 }

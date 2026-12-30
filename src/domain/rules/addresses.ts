@@ -8,6 +8,7 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * As distribuidoras: `#d=<slug>&tela=<id>`, todas em `#distribuidoras` e as de um estado em `#distribuidoras=<sigla>`.
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
  * Quanto tempo a luz demora para voltar: `#tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
+ * Relatório do município: `#relatorio-do-municipio` (escolha) e `#relatorio=<código>` (a folha de uma cidade).
  * Páginas fixas: `#direitos` (regras da ANEEL), `#calculadora-solar`, `#taxacao-do-sol`, `#mcp` (conector para assistentes), `#empresas`,
  * `#prefeituras`, `#prepare-seu-negocio`, `#sobre` (o projeto) e `#privacidade`.
  */
@@ -18,6 +19,7 @@ export type Route =
   | DistributorsRoute
   | { readonly kind: 'outage'; readonly slug: string | null }
   | DurationRoute
+  | ReportRoute
   | FixedPage;
 
 /** As distribuidoras de um estado; sem ele, todas. */
@@ -29,6 +31,12 @@ export interface DistributorsRoute {
 /** Quanto tempo a luz demora para voltar: a escolha da cidade (sem código) ou o resultado de uma. */
 export interface DurationRoute {
   readonly kind: 'duration';
+  readonly code: string | null;
+}
+
+/** O relatório do município: a escolha da cidade (sem código) ou a folha de uma. */
+export interface ReportRoute {
+  readonly kind: 'report';
   readonly code: string | null;
 }
 
@@ -44,6 +52,7 @@ export const SOLAR_HASH = '#calculadora-solar';
 export const SUN_TAX_HASH = '#taxacao-do-sol';
 export const ASSISTANT_HASH = '#mcp';
 export const BUSINESS_HASH = '#prepare-seu-negocio';
+export const REPORT_HASH = '#relatorio-do-municipio';
 export const COMPANIES_HASH = '#empresas';
 export const CITY_HALLS_HASH = '#prefeituras';
 export const PROJECT_HASH = '#sobre';
@@ -51,10 +60,10 @@ export const PRIVACY_HASH = '#privacidade';
 /** Marca (`data-pagina`) da página servida no lugar de um endereço que não existe. */
 export const NOT_FOUND_PAGE = 'nao-encontrada';
 
-const NAMED_PAGES: ReadonlyMap<string | undefined, FixedPage | DurationRoute> = new Map<
-  string | undefined,
-  FixedPage | DurationRoute
->([
+/** O que um nome sozinho no endereço abre: uma página fixa ou a escolha de uma ferramenta. */
+type NamedPage = FixedPage | DurationRoute | ReportRoute;
+
+const NAMED_PAGES: ReadonlyMap<string | undefined, NamedPage> = new Map<string | undefined, NamedPage>([
   ['direitos', { kind: 'rights' }],
   [SOLAR_HASH.slice(1), { kind: 'solar' }],
   [SUN_TAX_HASH.slice(1), { kind: 'sunTax' }],
@@ -65,11 +74,12 @@ const NAMED_PAGES: ReadonlyMap<string | undefined, FixedPage | DurationRoute> = 
   ['sobre', { kind: 'project' }],
   ['privacidade', { kind: 'privacy' }],
   [DURATION_HASH.slice(1), { kind: 'duration', code: null }],
+  [REPORT_HASH.slice(1), { kind: 'report', code: null }],
   [NOT_FOUND_PAGE, { kind: 'notFound' }],
 ]);
 
 /** Página pelo nome no endereço (`direitos`, `mcp`, `privacidade`…), que é também o valor de `data-pagina`. */
-export function namedPage(name: string | undefined): FixedPage | DurationRoute | null {
+export function namedPage(name: string | undefined): NamedPage | null {
   return NAMED_PAGES.get(name) ?? null;
 }
 
@@ -80,6 +90,7 @@ export type PageAnchor =
   | DistributorsRoute
   | { readonly kind: 'outage'; readonly slug: string | null }
   | DurationRoute
+  | ReportRoute
   | FixedPage;
 
 /** Abre a página da âncora, com a tela validada pelo tipo dela. */
@@ -94,7 +105,8 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
     case 'outage':
       return { kind: 'outage', slug: anchor.slug };
     case 'duration':
-      return { kind: 'duration', code: anchor.code };
+    case 'report':
+      return { kind: anchor.kind, code: anchor.code };
     case 'rights':
     case 'solar':
     case 'sunTax':
@@ -111,8 +123,8 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
 
 /**
  * Lê o hash. Na página estática (`anchor`), um hash vazio ou só com a tela abre essa página;
- * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras`, `#sem-luz`, `#cidade=` e as páginas com nome valem como
- * em qualquer página.
+ * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras`, `#sem-luz`, `#cidade=`, `#relatorio=` e as páginas com nome
+ * valem como em qualquer página.
  */
 export function parseHash(hash: string, anchor: PageAnchor | null = null): Route {
   const params = new URLSearchParams(hash.replace(/^#/, ''));
@@ -127,6 +139,8 @@ export function parseHash(hash: string, anchor: PageAnchor | null = null): Route
   if (outage !== null) return { kind: 'outage', slug: outage === '' ? null : outage };
   const city = params.get('cidade');
   if (city !== null) return { kind: 'duration', code: city === '' ? null : city };
+  const report = params.get('relatorio');
+  if (report !== null) return { kind: 'report', code: report === '' ? null : report };
   const named = namedPage([...params.keys()][0]);
   if (named !== null) return named;
   if (anchor && [...params.keys()].every((key) => key === 'tela')) return anchorRoute(anchor, screen);
@@ -140,7 +154,7 @@ export function isSamePage(route: Route, anchor: PageAnchor | null): boolean {
   if (route.kind === 'distributor' && anchor.kind === 'distributor') return route.slug === anchor.slug;
   if (route.kind === 'distributors' && anchor.kind === 'distributors') return route.state === anchor.state;
   if (route.kind === 'outage' && anchor.kind === 'outage') return route.slug === anchor.slug;
-  // Sobram as páginas fixas e a do tempo de volta, que é uma só para todas as cidades: basta o tipo.
+  // Sobram as páginas fixas e as ferramentas de uma página só para todas as cidades: basta o tipo.
   return route.kind === anchor.kind;
 }
 
@@ -148,7 +162,7 @@ export function isSamePage(route: Route, anchor: PageAnchor | null): boolean {
 export function isAnchorPage(route: Route, anchor: PageAnchor | null): boolean {
   if (!isSamePage(route, anchor)) return false;
   if ('screen' in route) return route.screen === null;
-  return route.kind !== 'duration' || route.code === null;
+  return !('code' in route) || route.code === null;
 }
 
 /** Endereço da página estática de uma cidade (`/cidade/juazeiro-do-norte`). */
@@ -159,6 +173,11 @@ export function placePath(name: string): string {
 /** Endereço da página estática de um estado (`/estado/sao-paulo`): o prefixo separa o estado da capital. */
 export function statePath(name: string): string {
   return `/estado/${slugify(name)}`;
+}
+
+/** `#relatorio=2304400`: a folha de uma cidade. */
+export function reportHash(code: string): string {
+  return `#relatorio=${encodeURIComponent(code)}`;
 }
 
 export function placeHash(code: string, screen?: ScreenId | null): string {

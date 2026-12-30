@@ -47,9 +47,13 @@ export function useCityCombobox(
     setOpen(false);
     setActive(-1);
   };
-  const pick = (city: SearchCity) => {
-    setQuery(labelOf(city));
+  /** Põe um texto no campo sem abrir a lista. */
+  const write = (text: string) => {
+    setQuery(text);
     close();
+  };
+  const pick = (city: SearchCity) => {
+    write(labelOf(city));
     onPick(city);
   };
 
@@ -76,5 +80,5 @@ export function useCityCombobox(
     }
   };
 
-  return { query, type, suggestions, active, pick, close, onKeyDown, labelOf };
+  return { query, type, write, suggestions, active, pick, close, onKeyDown, labelOf };
 }

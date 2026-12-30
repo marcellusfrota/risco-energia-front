@@ -1,12 +1,12 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 import { businessAnswer } from '../../domain/rules/business/answer.ts';
-import { BUSINESS_RESULT, cityOff, LOADING_CITY, noCityData, noStateData } from '../../domain/rules/business/texts.ts';
+import { BUSINESS_RESULT, LOADING_CITY, noCityData, noStateData } from '../../domain/rules/business/texts.ts';
+import { cityOff } from '../../domain/rules/citySearch.ts';
 import { soleCity } from '../../domain/rules/soleCity.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { ERROR } from '../components/formStyles.ts';
-import { useAnnounce } from '../components/LiveAnnouncer.tsx';
+import { LoadingNote } from '../components/LoadingNote.tsx';
 import { RetryButton } from '../components/RetryButton.tsx';
-import { Note } from '../components/text.tsx';
 import { type PlaceBaseData, usePlaceBase } from '../pages/usePlaceBase.ts';
 import { BusinessAnswer } from './BusinessAnswer.tsx';
 import type { BusinessQuestion } from './BusinessForm.tsx';
@@ -16,15 +16,6 @@ function NoAnswer({ children }: { children: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => { ref.current?.focus(); }, []);
   return <p ref={ref} tabIndex={-1} className="text-rot font-bold">{children}</p>;
-}
-
-function Loading() {
-  const announce = useAnnounce();
-  useEffect(() => {
-    announce(LOADING_CITY);
-    return () => { announce(''); };
-  }, [announce]);
-  return <Note>{LOADING_CITY}</Note>;
 }
 
 function Calculated({ question, data }: { question: BusinessQuestion; data: PlaceBaseData }) {
@@ -43,7 +34,7 @@ function Calculated({ question, data }: { question: BusinessQuestion; data: Plac
 function contentOf(load: ReturnType<typeof usePlaceBase>, question: BusinessQuestion): ReactNode {
   switch (load.status) {
     case 'loading':
-      return <Loading />;
+      return <LoadingNote>{LOADING_CITY}</LoadingNote>;
     case 'error':
       return (
         <div className="grid justify-items-start gap-3">

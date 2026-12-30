@@ -1,3 +1,4 @@
+import { CITIES_OFF, NO_CITY } from '../citySearch.ts';
 import type { Money } from './estimate.ts';
 import type { DaysId } from './input.ts';
 import type { Day } from './schedule.ts';
@@ -43,19 +44,18 @@ export const DAY_BOXES: readonly { readonly day: Day; readonly short: string; re
 export const CALCULATE = 'Calcular';
 export const LOADING_CITY = 'Carregando os dados da cidade…';
 export const BUSINESS_SEARCH = {
-  off: 'A lista de cidades não está disponível agora.',
+  off: CITIES_OFF,
   offline: 'Sem internet, a conta não abre. Ela volta sozinha com a internet.',
 } as const;
 
 export const noCityData = (city: string) => `${city} ainda não tem dados suficientes para esta conta.`;
 export const noStateData = (inState: string) => `A conta ainda não está disponível ${inState}.`;
-export const cityOff = (city: string) => `Não conseguimos carregar os dados de ${city}.`;
 
 export const BUSINESS_PRIVACY = 'A conta é feita aqui na página: nada do que você digita é guardado nem enviado.';
 
 /** O que está errado em cada campo e como preencher. */
 export const WRONG = {
-  city: 'Digite o nome da cidade.',
+  city: NO_CITY,
   monthlySales: 'Digite quanto você vende por mês, como 50.000.',
   perHour: 'Digite quanto vale uma hora aberta, como 200.',
   outageCost: 'Digite um valor em reais, como 500, ou deixe em branco.',

@@ -3,7 +3,7 @@ import type { IconName } from './iconShapes.tsx';
 
 /** As páginas em que a pessoa escolhe, preenche ou explora. As outras são só para ler. */
 const ICONS: Readonly<Partial<Record<Route['kind'], IconName>>> = {
-  home: 'buscar', place: 'barras', distributor: 'poste', outage: 'raio', duration: 'relogio', solar: 'solar', business: 'bateria',
+  home: 'buscar', place: 'barras', distributor: 'poste', outage: 'raio', duration: 'relogio', solar: 'solar', business: 'bateria', report: 'relatorio',
 };
 
 /** O ícone da página aonde o link leva; nulo na página só de texto e fora do site. */

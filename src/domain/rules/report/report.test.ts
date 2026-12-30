@@ -6,7 +6,7 @@ import { ceReportMeta, ceReportState, sobral } from '../../../test/fixtures-repo
 import { cityReport, type ReportInput } from './report.ts';
 
 const base: ReportInput = {
-  city: sobral, state: ceReportState, meta: ceReportMeta, alone: false, recent: null, today: new Date(2026, 11, 30),
+  city: sobral, state: ceReportState, meta: ceReportMeta, alone: false, recent: null, today: '2026-12-30',
 };
 const report = (change: Partial<ReportInput> = {}) => {
   const made = cityReport({ ...base, ...change });

@@ -18,6 +18,7 @@ import { OutagePage } from '../ui/pages/OutagePage.tsx';
 import { PlacePage } from '../ui/pages/PlacePage.tsx';
 import { PrivacyPage } from '../ui/pages/PrivacyPage.tsx';
 import { ProjectPage } from '../ui/pages/ProjectPage.tsx';
+import { ReportPage } from '../ui/pages/ReportPage.tsx';
 import { RightsPage } from '../ui/pages/RightsPage.tsx';
 import { SolarPage } from '../ui/pages/SolarPage.tsx';
 import { SunTaxPage } from '../ui/pages/SunTaxPage.tsx';
@@ -42,6 +43,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <OutagePage slug={route.slug} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'duration':
       return <DurationPage code={route.code} moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'report':
+      return <ReportPage code={route.code} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'rights':
       return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'solar':
@@ -76,7 +79,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#tempo-sem-luz`, `#cidade=<código>`, `#direitos`, `#calculadora-solar`, `#taxacao-do-sol`, `#mcp`, `#empresas`, `#prefeituras`, `#prepare-seu-negocio`, `#sobre`, `#privacidade`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#tempo-sem-luz`, `#cidade=<código>`, `#relatorio-do-municipio`, `#relatorio=<código>`, `#direitos`, `#calculadora-solar`, `#taxacao-do-sol`, `#mcp`, `#empresas`, `#prefeituras`, `#prepare-seu-negocio`, `#sobre`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

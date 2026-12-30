@@ -10,10 +10,24 @@
   }
 }
 
-/* Com a folha pronta (janela "Imprimir lista" aberta), só ela vai para o papel. Fora das camadas, para valer mais que o
-   `display` de qualquer componente. */
+/* Com a folha pronta (janela "Imprimir lista" aberta ou relatório na tela), só ela vai para o papel. Fora das camadas,
+   para valer mais que o `display` de qualquer componente. */
 @media print {
   body:has(> [data-print-sheet]) > :not([data-print-sheet]) {
     display: none;
+  }
+
+  /* O relatório do município cabe numa página: letra e margem menores que as da tela. Em porcentagem, ele ainda respeita
+     quem aumentou a letra do navegador. */
+  html:has(> body > [data-print-sheet='report']) {
+    font-size: 75%;
+  }
+
+  [data-print-sheet='report'] {
+    page: report;
+  }
+
+  @page report {
+    margin: 12mm 14mm;
   }
 }
