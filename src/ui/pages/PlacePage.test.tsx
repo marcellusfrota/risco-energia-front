@@ -132,7 +132,7 @@ describe('página de um lugar', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Campinas (SP) não tem ficha própria' })).toBeInTheDocument();
     expect(screen.getByText('Distribuidora: CPFL Paulista')).toBeInTheDocument();
     expect(screen.getByText(/não pôde ser ligada a um circuito/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver a ficha do estado de São Paulo' })).toHaveAttribute('href', '#m=sp');
+    expect(screen.getByRole('link', { name: 'Ver a ficha do estado' })).toHaveAttribute('href', '#m=sp');
     expect(within(screen.getByRole('banner')).getByText('Campinas')).toBeInTheDocument();
     expect(document.title).toBe('Campinas (SP) · Luzômetro');
     // Direto na distribuidora dela, quem confere é OutageEntry.test.tsx.
@@ -152,7 +152,7 @@ describe('página de um lugar', () => {
   it('cidade do Ceará sem ficha: os números entram na ficha do Ceará', async () => {
     renderPlace('2301406');
     expect(await screen.findByText(/na ficha do Ceará\.$/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver a ficha do Ceará' })).toHaveAttribute('href', '#m=ce');
+    expect(screen.getByRole('link', { name: 'Ver a ficha do estado' })).toHaveAttribute('href', '#m=ce');
   });
 
   it('estado de São Paulo: sem quadra, "Estado de São Paulo" na barra e no título', async () => {

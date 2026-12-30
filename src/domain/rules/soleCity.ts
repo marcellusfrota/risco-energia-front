@@ -15,6 +15,11 @@ const NOTES: Readonly<Record<string, string>> = {
     'entram no mesmo número.',
 };
 
+/** O estado que os dados tratam como uma cidade só (sigla em minúsculas): dá para saber antes de a lista de cidades chegar. */
+export function isSoleCityState(state: string): boolean {
+  return state in NOTES;
+}
+
 /** Por que o estado aparece como uma cidade só (sigla em minúsculas); nula se não há o que explicar. */
 export function soleCityNote(state: string): string | null {
   return NOTES[state] ?? null;

@@ -28,7 +28,7 @@ export const LOADING_CHANCE = 'Carregando os dados da cidade…';
 /** O botão das outras páginas para esta conta. */
 export const TO_CHANCE = 'Ver a chance de a luz voltar';
 /** Nas páginas prontas para buscadores. */
-export const CHANCE_LEAD = 'Diga a cidade e desde que horas está sem luz e veja a chance de ela voltar em cerca de 2 e de 4 horas.';
+export const CHANCE_LEAD = 'Diga desde que horas está sem luz e veja a chance de ela voltar em cerca de 2 e de 4 horas.';
 
 /** Abaixo disto, a média do estado passa de um terço do número de quem está há muitas horas sem luz. */
 const OWN_RECORDS = 10_000;

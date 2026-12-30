@@ -5,6 +5,7 @@ import {
 } from '../../domain/rules/assistant/texts.ts';
 import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 import { CopyField } from '../components/CopyField.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { ConnectSteps } from './ConnectSteps.tsx';
@@ -32,6 +33,7 @@ export function AssistantPage({ moveFocus, navigationId }: Props) {
         <h2 className={HEADING}>Como conectar</h2>
         <ConnectSteps id="titulo-pela-busca" way={CONNECT_BY_SEARCH}>
           <a href={CONNECTORS_LINK.url} target="_blank" rel="noopener" className={`${OUTLINE_BUTTON} justify-self-start`}>
+            <Icon name="assistente" className="size-5" />
             {CONNECTORS_LINK.label}
             <span className="sr-only"> (abre em nova aba)</span>
           </a>

@@ -21,9 +21,9 @@ export function TopBar({ place, progress, current }: Props) {
   const wide = useWideMenu();
   const { open } = useMenuState();
   return (
-    // Com o menu aberto, o cursor de clique faz o toque na faixa da barra fechá-lo também no iPhone.
+    // Acima de tudo o que rola na página (até z-10). Com o menu aberto, o cursor de clique faz o toque na faixa da barra fechá-lo também no iPhone.
     <header
-      className={`fixed inset-x-0 top-0 z-10 h-(--bar-height) border-b border-line bg-paper-glass px-page backdrop-blur-[6px] ${open ? 'cursor-pointer' : ''}`}
+      className={`fixed inset-x-0 top-0 z-11 h-(--bar-height) border-b border-line bg-paper-glass px-page backdrop-blur-[6px] ${open ? 'cursor-pointer' : ''}`}
     >
       <div className="mx-auto flex h-full max-w-site items-center gap-2 sm:gap-5">
         {/* "#inicio" e não "#" (v1): mesmo destino, a tela inicial, com um endereço válido. */}

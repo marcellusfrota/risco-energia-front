@@ -23,7 +23,7 @@ export function CityWithoutSheetDuration({ meta, city, ...focus }: Props) {
       distributors={city.distributors}
       stateDuration={stateDuration}
       hasNumbers={stateDuration !== null}
-      sheet={{ href: placeHash(meta.state.code), text: `Ver a ficha ${phrases.of}` }}
+      sheet={{ href: placeHash(meta.state.code), text: 'Ver a ficha do estado' }}
       {...focus}
     >
       <Paragraph>{`${city.name} não tem um número próprio.`}</Paragraph>

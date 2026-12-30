@@ -147,8 +147,11 @@ describe('Estou sem luz: guia de uma distribuidora', () => {
     expect(main.getByRole('link', { name: /Enel Ceará, falta de luz/ })).toHaveAttribute('rel', 'noopener');
     expect(main.getByText(guideNotice('Enel CE'))).toBeInTheDocument();
     expect(main.getByRole('button', { name: 'O que fazer quando queimar aparelhos eletrônicos?' })).toBeInTheDocument();
-    expect(main.getByRole('link', { name: 'Escolher outra distribuidora' })).toHaveAttribute('href', '#sem-luz');
-    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Enel CE: trocar distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    const another = main.getByRole('link', { name: 'Escolher outra distribuidora' });
+    const inBar = within(screen.getByRole('banner')).getByRole('link', { name: 'Enel CE: trocar distribuidora' });
+    expect(another).toHaveAttribute('href', '#sem-luz');
+    expect(inBar).toHaveAttribute('href', '#sem-luz');
+    expect(another.querySelector('svg')?.innerHTML).toBe(inBar.querySelector('svg')?.innerHTML);
   });
 
   it('o aplicativo só aparece quando a distribuidora descreve o caminho', () => {

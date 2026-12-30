@@ -44,7 +44,7 @@ export function CitySuggestions({ id, suggestions, active, labelOf = searchLabel
       role="listbox"
       aria-label="Cidades"
       hidden={suggestions.length === 0}
-      className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-card border-2 border-line bg-white py-1"
+      className="absolute inset-x-0 top-full z-10 mt-2 max-h-80 overflow-y-auto rounded-card border-2 border-line bg-white py-1"
     >
       {suggestions.map((city, index) => (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- o teclado age no campo (padrão combobox)

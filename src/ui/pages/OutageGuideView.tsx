@@ -75,7 +75,7 @@ export function OutageGuideView({ guide, moveFocus, navigationId }: Props) {
           <Note>{`Contatos conferidos em ${formatDate(guide.checkedOn)}.`}</Note>
           <SourceLinks sources={[...guide.sources, ...SAFETY.sources, COMPLAINT_SOURCE]} />
           <Note>{guideNotice(guide.name)}</Note>
-          <PageLink href={outageHash()}>Escolher outra distribuidora</PageLink>
+          <PageLink href={outageHash()} icon="trocar">Escolher outra distribuidora</PageLink>
         </div>
       </div>
     </OutageSection>

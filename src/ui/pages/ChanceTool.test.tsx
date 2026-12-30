@@ -1,10 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLocalOutageMemory } from '../../infrastructure/browser/localOutageMemory.ts';
 import {
   area, ask, at, cityField, dayField, ENEL_CE, fill, openAt, openPage, seeChance, timeField,
 } from '../../test/chancePage.tsx';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { dfGateway } from '../../test/fixtures-df.ts';
+import { memoryStorage } from '../../test/memoryStorage.ts';
 import { outageMemory } from '../../test/outageMemory.ts';
 
 beforeEach(async () => {
@@ -100,13 +102,15 @@ describe('Chance de a luz voltar: a cidade já preenchida', () => {
     expect(cityField()).toHaveValue('');
   });
 
-  it('guarda a cidade quando a pessoa pede a chance, e nunca o horário', async () => {
-    const memory = outageMemory();
-    await openAt(at(1), ENEL_CE, fakeGateway(), memory);
+  it('guarda no aparelho a cidade quando a pessoa pede a chance, e nunca o horário', async () => {
+    const storage = memoryStorage();
+    const save = vi.spyOn(storage, 'setItem');
+    await openAt(at(1), ENEL_CE, fakeGateway(), createLocalOutageMemory(() => storage));
+    expect(save.mock.calls).toEqual([['luzometro:distribuidora', 'enel_ce']]);
     ask('fortaleza', '23:00');
     expect(await screen.findByText('As probabilidades são:')).toBeInTheDocument();
-    expect(memory.city.load()).toBe('2304400');
-    expect(window.location.hash).toBe(ENEL_CE);
+    expect(save.mock.calls).toEqual([['luzometro:distribuidora', 'enel_ce'], ['luzometro:cidade', '2304400']]);
     expect(window.localStorage).toHaveLength(0);
+    expect(window.location.hash).toBe(ENEL_CE);
   });
 });

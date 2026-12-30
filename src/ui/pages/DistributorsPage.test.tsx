@@ -70,7 +70,7 @@ describe('listagem das distribuidoras', () => {
     expect(within(main).queryByText(/horas/)).not.toBeInTheDocument();
     expect(within(main).getByText('Dados até 31/10/2026.')).toBeInTheDocument();
     expect(within(main).getByText(DISTRIBUTOR_NOTICE)).toBeInTheDocument();
-    expect(within(main).getByRole('link', { name: 'Ver a página do estado de São Paulo' })).toHaveAttribute('href', '#m=sp');
+    expect(within(main).getByRole('link', { name: 'Página do estado de São Paulo' })).toHaveAttribute('href', '#m=sp');
     expect(document.title).toBe(`${TITLE} · Luzômetro`);
   });
 

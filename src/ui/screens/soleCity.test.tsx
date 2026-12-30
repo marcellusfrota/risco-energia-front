@@ -15,7 +15,7 @@ describe('Brasília, a única cidade do Distrito Federal', () => {
     expect(screen.getByText('sem energia.')).toBeInTheDocument();
     expect(screen.queryByText(/cidade típica/)).not.toBeInTheDocument();
     expect(screen.getByText(NOTE)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Página da distribuidora Neoenergia Brasília' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Página da Neoenergia Brasília' })).toHaveAttribute(
       'href',
       '#d=neoenergia-brasilia',
     );

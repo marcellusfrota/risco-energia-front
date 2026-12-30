@@ -29,7 +29,7 @@ describe('Chance de a luz voltar: a resposta', () => {
     expect(screen.getByRole('status')).toHaveTextContent('50% até as 3h. 75% até as 5h.');
   });
 
-  it('anda com o relógio sem falar de novo e, depois de 8 horas, vira o aviso', async () => {
+  it('anda com o relógio sem falar de novo e, depois de 8 horas, vira o aviso, dito uma vez, sem perder o foco', async () => {
     const panel = await openAt(at(1));
     ask('Fortaleza', '23:00');
     await panel.findByText('Sem luz há 2 horas, desde as 23h de ontem.');
@@ -38,7 +38,8 @@ describe('Chance de a luz voltar: a resposta', () => {
     expect(panel.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['50% até as 4h30', '75% até as 6h30']);
     expect(screen.getByRole('status')).toHaveTextContent('50% até as 3h. 75% até as 5h.');
     act(() => { vi.advanceTimersByTime(5 * 60 * 60_000); });
-    expect(panel.getByText('Já são mais de 8 horas sem luz.')).toBeInTheDocument();
+    expect(panel.getByText('Já são mais de 8 horas sem luz.')).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('Já são mais de 8 horas sem luz.');
     expect(panel.queryByRole('list')).not.toBeInTheDocument();
   });
 
@@ -68,7 +69,10 @@ describe('Chance de a luz voltar: a resposta', () => {
   it('"Mudar cidade ou horário" volta ao primeiro campo, com tudo preenchido', async () => {
     const panel = await openAt(at(1));
     ask('fortaleza', '23:00');
-    fireEvent.click(await panel.findByRole('button', { name: 'Mudar cidade ou horário' }));
+    const change = await panel.findByRole('button', { name: 'Mudar cidade ou horário' });
+    expect(change).toHaveClass('border-2');
+    expect(change.querySelector('svg')).not.toBeNull();
+    fireEvent.click(change);
     expect(cityField()).toHaveValue('Fortaleza');
     expect(timeField()).toHaveValue('23:00');
     await waitFor(() => { expect(cityField()).toHaveFocus(); });
@@ -127,16 +131,25 @@ describe('Chance de a luz voltar: sem os dados, a página continua', () => {
     const { gateway } = openPage(ENEL_CE, fakeGateway({ getState: () => Promise.resolve({ ...state, restoration: null }) }));
     await waitFor(() => { expect(gateway.listMunicipalities).toHaveBeenCalled(); });
     await waitFor(() => { expect(screen.queryByRole('region', { name: AREA })).not.toBeInTheDocument(); });
+    expect(screen.queryByText('A chance de a luz voltar não está disponível agora.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
     expect(channels()).toBeInTheDocument();
   });
 
-  it('API fora do ar: diz que a conta não está disponível e deixa tentar de novo', async () => {
-    const getMeta = vi.fn(fakeGateway().getMeta).mockRejectedValueOnce(new DataUnavailableError('x'));
+  it('API fora do ar: diz que a conta não está disponível e deixa tentar de novo, sem perder o foco', async () => {
+    const getMeta = vi.fn(fakeGateway().getMeta).mockRejectedValueOnce(new DataUnavailableError('x')).mockRejectedValueOnce(new DataUnavailableError('x'));
     openPage(ENEL_CE, fakeGateway({ getMeta }));
     expect(await screen.findByText('A chance de a luz voltar não está disponível agora.')).toBeInTheDocument();
     expect(channels()).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
-    expect(await screen.findByLabelText('Desde que horas?')).toBeInTheDocument();
+    const retry = screen.getByRole('button', { name: 'Tentar de novo' });
+    retry.focus();
+    fireEvent.click(retry);
+    await waitFor(() => { expect(getMeta).toHaveBeenCalledTimes(2); });
+    expect(await screen.findByText('A chance de a luz voltar não está disponível agora.')).toBeInTheDocument();
+    expect(retry).toHaveFocus();
+    fireEvent.click(retry);
+    await screen.findByLabelText('Desde que horas?');
+    expect(cityField()).toHaveFocus();
   });
 
   it('sem internet: só os contatos, sem outro aviso', async () => {

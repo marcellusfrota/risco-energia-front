@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ceCities } from '../../test/fixtures.ts';
 import { brasilia, dfCities } from '../../test/fixtures-df.ts';
 import { spCities } from '../../test/fixtures-sp.ts';
-import { soleCity, soleCityNote } from './soleCity.ts';
+import { isSoleCityState, soleCity, soleCityNote } from './soleCity.ts';
 
 const [only] = dfCities.withSheet;
 const [without] = spCities.withoutSheet;
@@ -24,6 +24,7 @@ describe('estado com uma cidade só', () => {
       'Os dados tratam o Distrito Federal como uma cidade só. Taguatinga, Ceilândia e as outras regiões entram no mesmo número.',
     );
     expect(soleCityNote('ce')).toBeNull();
+    expect(['ce', 'df', 'es', 'sp'].filter(isSoleCityState)).toEqual(['df']);
     expect(soleCityNote('sp')).toBeNull();
   });
 });

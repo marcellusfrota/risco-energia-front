@@ -68,7 +68,7 @@ export function DistributorsContent({ data, moveFocus, navigationId }: Props) {
             </ul>
             <Note>{`Dados até ${formatDate(list.dataUntil)}.`}</Note>
             <Note>{DISTRIBUTOR_NOTICE}</Note>
-            <PageLink href={placeHash(state.code)}>{`Ver a página ${statePhrases(state).of}`}</PageLink>
+            <PageLink href={placeHash(state.code)}>{`Página ${statePhrases(state).of}`}</PageLink>
             {otherStates.map((other) => (
               <TextLink key={other.code} href={distributorsHash(other.code)}>{`Distribuidoras ${statePhrases(other).of}`}</TextLink>
             ))}

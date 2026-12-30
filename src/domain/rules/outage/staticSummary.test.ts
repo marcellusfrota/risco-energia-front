@@ -30,7 +30,7 @@ describe('resumo das páginas de quem está sem luz (sem JavaScript)', () => {
     });
     expect(summary.description.length).toBeLessThanOrEqual(160);
     expect(summary.intro).toEqual([`${SAFETY.title} ${SAFETY.text}`]);
-    expect(summary.paragraphs[0]).toMatch(/^Diga a cidade e desde que horas está sem luz/);
+    expect(summary.paragraphs[0]).toMatch(/^Diga desde que horas está sem luz/);
     expect(summary.paragraphs).toContain(guideNotice(name));
     expect(summary.link).toEqual({ href: '/sem-luz', text: 'Escolher outra distribuidora' });
   });

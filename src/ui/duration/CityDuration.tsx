@@ -27,7 +27,7 @@ export function CityDuration({ meta, city, state, sole, ...focus }: Props) {
       distributors={city.distributors.map((d) => d.code)}
       stateDuration={sole ? null : state.duration}
       hasNumbers={duration !== null || state.duration !== null}
-      sheet={{ href: placeHash(city.code), text: `Ver a ficha de ${city.name}` }}
+      sheet={{ href: placeHash(city.code), text: 'Ver a ficha da cidade' }}
       {...focus}
     >
       {duration === null ? (

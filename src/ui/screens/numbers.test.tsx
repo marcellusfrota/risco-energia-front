@@ -48,7 +48,7 @@ describe('horas', () => {
 describe('link das distribuidoras', () => {
   it('o estado ganha o link das distribuidoras', () => {
     const { unmount } = renderWithProviders(<HoursScreen data={sequenceData(state)} />);
-    expect(screen.getByRole('link', { name: 'Página da distribuidora Enel CE' })).toHaveAttribute('href', '#d=enel-ce');
+    expect(screen.getByRole('link', { name: 'Página da Enel CE' })).toHaveAttribute('href', '#d=enel-ce');
     unmount();
     renderWithProviders(<HoursScreen data={spSequenceData(spState)} />);
     expect(screen.getByRole('link', { name: 'As 4 distribuidoras do estado de São Paulo' })).toHaveAttribute('href', '#distribuidoras=sp');

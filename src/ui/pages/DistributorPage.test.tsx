@@ -41,7 +41,7 @@ describe('página da distribuidora', () => {
     const bar = within(screen.getByRole('banner'));
     expect(bar.getByRole('link', { name: 'Enel CE: trocar distribuidora' })).toHaveAttribute('href', '#distribuidoras=ce');
     expect(bar.queryByRole('link', { name: /trocar cidade/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver a página do Ceará' })).toHaveAttribute('href', '#m=ce');
+    expect(screen.getByRole('link', { name: 'Página do Ceará' })).toHaveAttribute('href', '#m=ce');
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz=enel-ce');
   });
 

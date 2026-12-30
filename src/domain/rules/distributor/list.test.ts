@@ -24,7 +24,7 @@ describe('listagem das distribuidoras de um estado', () => {
   });
 
   it('o link na página do estado: a página da única ou a listagem', () => {
-    expect(stateDistributorsLink(CE, [{ code: 'enel_ce', name: 'Enel CE' }])).toEqual({ href: '#d=enel-ce', text: 'Página da distribuidora Enel CE' });
+    expect(stateDistributorsLink(CE, [{ code: 'enel_ce', name: 'Enel CE' }])).toEqual({ href: '#d=enel-ce', text: 'Página da Enel CE' });
     expect(stateDistributorsLink(SP, four)).toEqual({ href: '#distribuidoras=sp', text: 'As 4 distribuidoras do estado de São Paulo' });
     expect(stateDistributorsLink(SP, [])).toBeNull();
   });

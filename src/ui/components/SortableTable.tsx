@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { OUTLINE_BUTTON } from './buttonStyles.ts';
 import { useAnnounce } from './LiveAnnouncer.tsx';
 import { type CellValue, nextSort, type SortState, sortRows } from './sortRows.ts';
 
@@ -114,7 +115,7 @@ export function SortableTable<R>({ caption, columns, rows, rowKey, muted, initia
         <button
           type="button"
           onClick={() => { setExpanded(true); }}
-          className="inline-flex min-h-[3.25rem] cursor-pointer items-center justify-self-start rounded-[0.9rem] border-2 border-data bg-white px-6 font-bold text-data hover:bg-data hover:text-white"
+          className={`${OUTLINE_BUTTON} justify-self-start`}
         >
           {limit.showAllLabel}
         </button>

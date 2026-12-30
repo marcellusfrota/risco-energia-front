@@ -105,7 +105,7 @@ describe('Quanto tempo a luz demora: resultado', () => {
     const numbers = screen.getByRole('figure', { name: 'Em quanto tempo a luz voltou' });
     expect(chance.compareDocumentPosition(numbers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByLabelText('Desde que horas?')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver a ficha de Fortaleza' })).toHaveAttribute('href', '#m=2304400');
+    expect(screen.getByRole('link', { name: 'Ver a ficha da cidade' })).toHaveAttribute('href', '#m=2304400');
     expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Fortaleza: trocar cidade' })).toHaveAttribute('href', '#tempo-sem-luz');
   });
 
@@ -145,7 +145,7 @@ describe('Quanto tempo a luz demora: resultado', () => {
     await findTitle(resultTitle('Aratuba'));
     expect(screen.getByText(/A energia de Aratuba chega por circuitos que atendem principalmente cidades vizinhas/)).toBeInTheDocument();
     expect(await screen.findByText(/^No Ceará, em pelo menos 8/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver a ficha do Ceará' })).toHaveAttribute('href', '#m=ce');
+    expect(screen.getByRole('link', { name: 'Ver a ficha do estado' })).toHaveAttribute('href', '#m=ce');
   });
 
   it('Brasília vale para todo o Distrito Federal, sem a linha do estado', async () => {

@@ -26,7 +26,7 @@ export function OpeningScreen({ data }: { data: DistributorData }) {
       <Note>{DISTRIBUTOR_NOTICE}</Note>
       <LinkRow centered>
         <OutageButton />
-        <PageLink href={placeHash(state.code)}>{`Ver a página ${statePhrases(state).of}`}</PageLink>
+        <PageLink href={placeHash(state.code)}>{`Página ${statePhrases(state).of}`}</PageLink>
       </LinkRow>
     </Screen>
   );

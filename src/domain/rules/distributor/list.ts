@@ -38,6 +38,6 @@ export function stateListingText(state: StateRef): string {
 export function stateDistributorsLink(state: StateRef, distributors: readonly DistributorRef[]): { href: string; text: string } | null {
   const [only] = distributors;
   if (only === undefined) return null;
-  if (distributors.length === 1) return { href: distributorHash(only.code), text: `Página da distribuidora ${only.name}` };
+  if (distributors.length === 1) return { href: distributorHash(only.code), text: `Página da ${only.name}` };
   return { href: distributorsHash(state.code), text: `As ${distributors.length} distribuidoras ${statePhrases(state).of}` };
 }

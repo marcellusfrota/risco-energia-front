@@ -63,7 +63,7 @@ export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props)
             {line !== null && <Note>{line}</Note>}
             <Paragraph>{reasonText(city.reason, city.name, phrases.of, meta.forecast.dataUntil)}</Paragraph>
             <LinkRow>
-              <PageLink href={placeHash(meta.state.code)}>{`Ver a ficha ${phrases.of}`}</PageLink>
+              <PageLink href={placeHash(meta.state.code)}>Ver a ficha do estado</PageLink>
               <OutageButton />
             </LinkRow>
             <Note>{ESTIMATE_NOTICE}</Note>

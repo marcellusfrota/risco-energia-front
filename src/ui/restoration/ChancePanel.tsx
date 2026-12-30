@@ -14,17 +14,19 @@ import { useNow } from './useNow.ts';
 interface Props {
   readonly base: ChanceBase;
   readonly distributor: string;
+  /** O formulário chegou porque a pessoa pediu de novo: o foco vai para ele. */
+  readonly moveFocus: boolean;
 }
 
 /** Onde e desde quando a luz faltou e, com isso, a chance de ela voltar. O horário não sai da página nem fica guardado. */
-export function ChancePanel({ base, distributor }: Props) {
+export function ChancePanel({ base, distributor, moveFocus }: Props) {
   const now = useNow();
   const { cities: remembered, rememberCity } = useOutageCities();
   const [city, setCity] = useState(() => base.onlyCity ?? knownCity(base.cities, remembered));
   const [input, setInput] = useState<SinceInput>({ time: '', day: null });
   /** O que a pessoa pediu; nulo enquanto ela preenche. */
   const [since, setSince] = useState<Since | null>(null);
-  const [changing, setChanging] = useState(false);
+  const [changing, setChanging] = useState(moveFocus);
   const chance = useCityChance(base, city);
 
   const ask = (asked: SearchCity, from: Since) => {
