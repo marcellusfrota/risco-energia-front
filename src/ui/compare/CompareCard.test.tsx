@@ -18,7 +18,8 @@ describe('as duas cidades na tela', () => {
   it('o veredito, as barras com o número escrito e as duas tabelas', () => {
     show(sobralSide, fortalezaSide);
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Fortaleza ficou menos tempo sem luz que Sobral');
-    const bars = screen.getByRole('list', { name: 'Horas sem luz por consumidor, de novembro de 2025 a outubro de 2026' });
+    const bars = screen.getByRole('list', { name: 'Horas sem luz por consumidor' });
+    expect(screen.getByText('De novembro de 2025 a outubro de 2026.')).toBeInTheDocument();
     expect(within(bars).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Sobral8,9 horas', 'Fortaleza4,9 horas']);
     expect(cellsOf(screen.getByRole('table', { name: 'As duas cidades, lado a lado' }))).toEqual([
       ['O que se compara', 'Sobral', 'Fortaleza'],
@@ -28,7 +29,21 @@ describe('as duas cidades na tela', () => {
     ]);
     expect(screen.getByRole('rowheader', { name: 'Quantas vezes faltou luz' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'até 3h44' })).toBeInTheDocument();
-    expect(cellsOf(screen.getByRole('table', { name: 'De onde veio a falta de luz' }))[1]).toEqual(['Problemas na própria rede', '53%', '50%']);
+    const causes = cellsOf(screen.getByRole('table', { name: 'De onde veio a falta de luz' }));
+    expect(causes[1]).toEqual(['Problemas na própria rede', '53%', '50%']);
+    expect(causes.at(-1)).toEqual(['Página da cidade', 'Ver cidade: Sobral', 'Ver cidade: Fortaleza']);
+  });
+
+  it('cada cidade tem a cor dela do nome ao botão, e o assunto da linha fica fora das duas', () => {
+    show(sobralSide, fortalezaSide);
+    const rows = screen.getAllByRole('row');
+    expect(rows).toHaveLength(10);
+    for (const row of rows) {
+      const [subject, first, second] = Array.from(row.children);
+      expect(subject?.className).not.toContain('bg-column');
+      expect(first).toHaveClass('bg-column-1');
+      expect(second).toHaveClass('bg-column-2');
+    }
   });
 
   it('na caixa estreita, o canto sem texto sai da grade: cada nome fica em cima da coluna da cidade', () => {
@@ -53,10 +68,12 @@ describe('as duas cidades na tela', () => {
     for (const a of buttons) expect(within(a).getByText(/^:/)).toHaveClass('sr-only');
   });
 
-  it('estados diferentes: explica os meses; sem nenhuma linha para mostrar, a tabela some', () => {
+  it('estados diferentes: explica os meses; sem nenhuma linha para mostrar, ficam os nomes e os botões', () => {
     const none = { duration: null } as const;
     show(withCity(fortalezaSide, none), withCity(saoPauloSide, { ...none, causeShares: [0, 0, 0, 0] }));
-    expect(screen.getByText('Aqui entram só os meses que as duas cidades têm.')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText(/, sem setembro\. Aqui entram só os meses que as duas cidades têm\.$/)).toBeInTheDocument();
+    expect(cellsOf(screen.getByRole('table'))).toEqual([
+      ['O que se compara', 'Fortaleza', 'São Paulo'], ['Página da cidade', 'Ver cidade: Fortaleza', 'Ver cidade: São Paulo'],
+    ]);
   });
 });

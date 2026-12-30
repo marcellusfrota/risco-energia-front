@@ -22,7 +22,7 @@ describe('duas cidades do mesmo estado', () => {
       title: 'Fortaleza ficou menos tempo sem luz que Sobral',
       note: 'Uma diferença desse tamanho se manteve no ano seguinte em cerca de 7 de cada 10 comparações.',
       bars: {
-        title: 'Horas sem luz por consumidor, de novembro de 2025 a outubro de 2026',
+        period: 'De novembro de 2025 a outubro de 2026.',
         note: null,
         rows: [
           { name: 'Sobral', text: '8,9 horas', share: 1 },
@@ -90,7 +90,7 @@ describe('duas cidades de estados diferentes', () => {
   it('Fortaleza e São Paulo: só os meses comuns, sem as linhas que dependem do mesmo período', () => {
     const { bars, rows, title, causes } = compare(fortalezaSide, saoPauloSide);
     expect(title).toBe('As duas ficaram quase o mesmo tempo sem luz');
-    expect(bars.title).toBe('Horas sem luz por consumidor, de janeiro a outubro de 2026, sem setembro');
+    expect(bars.period).toBe('De janeiro a outubro de 2026, sem setembro.');
     expect(bars.note).toBe('Aqui entram só os meses que as duas cidades têm.');
     expect(bars.rows.map((row) => row.text)).toEqual(['4,0 horas', '5,0 horas']);
     expect(rows.map((row) => row.label)).toEqual(['9 de cada 10 quedas voltaram em']);

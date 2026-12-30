@@ -4,7 +4,7 @@ import { orderedCauses } from '../causes.ts';
 import { customerBand, type CustomerBand } from './customerBand.ts';
 import { monthsLabel, samePeriod, sharedHours, type SharedHours } from './sharedHours.ts';
 import type { CitySide } from './side.ts';
-import { barsTitle, CLOSE_TITLE, FEW_CIRCUITS, FEW_OUTAGES, KEPT, ROWS, SHARED_MONTHS, winnerTitle } from './texts.ts';
+import { CLOSE_TITLE, FEW_CIRCUITS, FEW_OUTAGES, KEPT, ROWS, SHARED_MONTHS, winnerTitle } from './texts.ts';
 import { verdictOf } from './verdict.ts';
 
 /** Um par de valores, na ordem em que as cidades foram escolhidas. */
@@ -30,7 +30,12 @@ export interface CityComparison {
   readonly title: string;
   /** Com que frequência uma diferença desse tamanho se mantém. */
   readonly note: string;
-  readonly bars: { readonly title: string; readonly note: string | null; readonly rows: Both<CompareBar> };
+  readonly bars: {
+    /** "De novembro de 2025 a outubro de 2026." */
+    readonly period: string;
+    readonly note: string | null;
+    readonly rows: Both<CompareBar>;
+  };
   readonly rows: readonly CompareRow[];
   /** Vazia quando uma das cidades não teve horas no período. */
   readonly causes: readonly CompareRow[];
@@ -42,13 +47,15 @@ function namesOf(first: CitySide, second: CitySide): Both<string> {
   return [nameOf(first), nameOf(second)];
 }
 
+const sentence = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+
 function barsOf(names: Both<string>, { hours, months, partial }: SharedHours): CityComparison['bars'] {
   const longest = Math.max(...hours);
   const bar = (name: string, value: number): CompareBar => ({
     name, text: `${formatNumber(value)} horas`, share: longest === 0 ? 0 : value / longest,
   });
   return {
-    title: barsTitle(monthsLabel(months)),
+    period: sentence(monthsLabel(months)),
     note: partial ? SHARED_MONTHS : null,
     rows: [bar(names[0], hours[0]), bar(names[1], hours[1])],
   };

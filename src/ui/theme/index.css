@@ -42,6 +42,8 @@
   --color-bg-season: #f5edc9;
   --color-bg-causes: #e8ebdd;
   --color-bg-circuits: #f2f0ec;
+  --color-column-1: #f5f4f2; /* as duas colunas de uma comparação */
+  --color-column-2: #e9e7e3;
   --color-bg-products: #e9e9ef;
   --color-bg-about: #fbfaf7;
   --color-bg-map: #fbfaf7;

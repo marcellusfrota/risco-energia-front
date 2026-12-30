@@ -16,7 +16,7 @@ export const KEPT = {
   large: 'Uma diferença desse tamanho se manteve no ano seguinte em cerca de 9 de cada 10 comparações.',
 } as const;
 
-export const barsTitle = (months: string) => `Horas sem luz por consumidor, ${months}`;
+export const BARS_TITLE = 'Horas sem luz por consumidor';
 export const SHARED_MONTHS = 'Aqui entram só os meses que as duas cidades têm.';
 export const ROWS = {
   outages: 'Quantas vezes faltou luz',
@@ -34,6 +34,8 @@ export const PLACE_NOTE =
   'O lugar dentro da cidade também conta: antes de fechar negócio, pergunte aos vizinhos com que frequência falta luz ali.';
 /** O botão fica na coluna da cidade: o nome dela já está no alto e só o leitor de tela o ouve de novo. */
 export const SEE_CITY = 'Ver cidade';
+/** O assunto da linha dos botões, que só o leitor de tela lê. */
+export const CITY_PAGE = 'Página da cidade';
 
 export const compareOf = (first: string, second: string) => `${first} e ${second}, lado a lado`;
 export const LOADING_COMPARISON = 'Comparando as cidades…';

@@ -13,7 +13,7 @@ const OUTLINE =
 export const OUTLINE_BUTTON = `${OUTLINE} px-[min(1.25rem,6vw)] border-data text-data hover:bg-data`;
 
 /** O mesmo botão enchendo uma coluna estreita, para dois deles ficarem iguais lado a lado no celular. */
-export const COLUMN_BUTTON = `${OUTLINE} w-full justify-center px-2 border-data text-data hover:bg-data`;
+export const COLUMN_BUTTON = `${OUTLINE} w-full justify-center px-1 border-data text-data hover:bg-data`;
 
 /** O contorno do que apaga. O ícone e o texto dizem o mesmo que a cor. */
 export const DANGER_OUTLINE_BUTTON = `${OUTLINE} px-[min(1.25rem,6vw)] border-danger text-danger hover:bg-danger`;
