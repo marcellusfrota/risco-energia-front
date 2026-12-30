@@ -1,5 +1,6 @@
-import { BUSINESS_HASH, CITY_HALLS_HASH, COMPANIES_HASH, REPORT_HASH } from '../addresses.ts';
+import { BUSINESS_HASH, CITY_HALLS_HASH, COMPANIES_HASH, COMPARE_HASH, REPORT_HASH } from '../addresses.ts';
 import { BUSINESS_NAME } from '../business/texts.ts';
+import { COMPARE_NAME } from '../compare/texts.ts';
 import { CONTACT_EMAIL } from '../privacy/policy.ts';
 import { REPORT_NAME } from '../report/texts.ts';
 import type { SectionLink, TextSection } from '../textSection.ts';
@@ -48,7 +49,7 @@ export const COMPANIES: Audience = {
   title: 'Quanto a falta de luz pesa no seu negócio',
   documentTitle: 'Falta de luz para empresas',
   description:
-    'Veja quantas horas de gerador ou bateria bastam no seu negócio e quanto falta luz na sua cidade. Em breve, duas cidades lado a lado. Gratuito.',
+    'Veja quantas horas de gerador ou bateria bastam no seu negócio e em qual de duas cidades falta menos luz. Gratuito.',
   lead: [
     'A venda, a produção e a mercadoria na geladeira dependem da luz. Saber quanto ela costuma faltar ajuda a se preparar.',
   ],
@@ -58,13 +59,13 @@ export const COMPANIES: Audience = {
       text: 'Veja quantas horas de reserva bastam na maioria das quedas e quanto você vende no tempo sem luz.',
       link: { href: BUSINESS_HASH, text: BUSINESS_NAME },
     },
-  ],
-  upcoming: [
     {
-      title: 'Comparar cidades',
-      text: 'Duas cidades lado a lado: horas sem luz, causas e tempo até a luz voltar. Ajuda a escolher onde abrir uma loja, uma filial ou um depósito.',
+      title: 'Em qual cidade falta menos luz?',
+      text: 'Duas cidades lado a lado, para ajudar a escolher onde abrir uma loja, uma filial ou um depósito.',
+      link: { href: COMPARE_HASH, text: COMPARE_NAME },
     },
   ],
+  upcoming: [],
   sections: [
     { title: 'Como ler os números', text: [PLACE, ESTIMATES] },
     { title: 'Ajude a escolher', text: ['Que conta faria diferença no seu negócio? Escreva para nós.'], links: [CONTACT] },

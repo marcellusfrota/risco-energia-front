@@ -10,7 +10,7 @@ A interface do [Luzômetro](https://luzometro.com.br), que estima com dados púb
 - a perspectiva da quadra chuvosa, só no Ceará;
 - a probabilidade de uma interrupção relevante na próxima semana e no próximo mês.
 
-Há também cinco ferramentas: como avisar a distribuidora quando falta luz, em quanto tempo a luz costuma voltar, uma **calculadora de energia solar e baterias**, com um artigo sobre a cobrança de quem tem painel (a "taxação do sol"), **Prepare seu negócio**, que diz quantas horas de gerador ou bateria bastam na cidade e quanto tempo a luz faltou com o negócio aberto, e o **Relatório do município**, uma folha para imprimir com os números da cidade e as perguntas que eles levantam para a distribuidora.
+Há também seis ferramentas: como avisar a distribuidora quando falta luz, em quanto tempo a luz costuma voltar, uma **calculadora de energia solar e baterias**, com um artigo sobre a cobrança de quem tem painel (a "taxação do sol"), **Prepare seu negócio**, que diz quantas horas de gerador ou bateria bastam na cidade e quanto tempo a luz faltou com o negócio aberto, **Comparar cidades**, que põe duas lado a lado, nos mesmos meses, e diz se a diferença é grande o bastante para contar, e o **Relatório do município**, uma folha para imprimir com os números da cidade e as perguntas que eles levantam para a distribuidora.
 
 As outras 253 cidades (16 no Ceará, 3 no Espírito Santo e 234 em São Paulo) têm uma página que explica por que não têm ficha própria. Os dados tratam o Distrito Federal como uma cidade só: a página de Brasília responde pelos dois endereços.
 

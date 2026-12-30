@@ -24,6 +24,7 @@ Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja 
 ### Empresas
 
 - "Prepare seu negócio" em https://luzometro.com.br/prepare-seu-negocio: a pessoa informa a cidade, as vendas do mês (ou o valor de uma hora) e o horário em que abre, e vê quantas horas de gerador ou bateria bastam em 9 de cada 10 quedas da cidade, quanto tempo a luz faltou com o negócio aberto e quanto ele vende nesse tempo. É uma estimativa para a cidade, não para um endereço, sem indicar marca nem loja. Nada do que a pessoa digita é guardado nem enviado.
+- "Comparar cidades" em https://luzometro.com.br/comparar-cidades: a pessoa escolhe duas cidades, do mesmo estado ou não, e vê lado a lado as horas sem luz por consumidor (somadas só nos meses que as duas têm), em quanto tempo a luz volta e as causas. Com menos de 20% de diferença, a página diz que as duas ficaram quase o mesmo tempo sem luz e não aponta uma. Não é lista de melhores e piores cidades nem recomendação. Uma comparação tem endereço próprio: https://luzometro.com.br/#comparar=<código do IBGE>,<código do IBGE>, como https://luzometro.com.br/#comparar=2312908,2304400 para Sobral e Fortaleza.
 
 ### Prefeituras
 

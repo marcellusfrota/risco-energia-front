@@ -30,7 +30,7 @@ export function AudiencePage({ audience, moveFocus, navigationId }: Props) {
         <Paragraph key={paragraph}>{paragraph}</Paragraph>
       ))}
       <ReadyTools tools={audience.ready} />
-      <UpcomingTools tools={audience.upcoming} />
+      {audience.upcoming.length > 0 && <UpcomingTools tools={audience.upcoming} />}
       <TextSections sections={audience.sections} />
     </OutageSection>
   );

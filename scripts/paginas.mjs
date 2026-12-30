@@ -2,7 +2,7 @@
 // cidades, com e sem ficha (cidade/<slug>/index.html), das distribuidoras
 // (distribuidora/<slug>/index.html), das listagens (distribuidoras/index.html e distribuidoras/<slug>/index.html) e de
 // quem está sem luz (sem-luz/index.html e sem-luz/<slug>/index.html), as páginas fixas
-// (tempo-sem-luz/index.html, calculadora-solar/index.html, prepare-seu-negocio/index.html, relatorio-do-municipio/index.html, taxacao-do-sol/index.html, direitos/index.html, mcp/index.html, empresas/index.html, prefeituras/index.html, sobre/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
+// (tempo-sem-luz/index.html, calculadora-solar/index.html, prepare-seu-negocio/index.html, relatorio-do-municipio/index.html, comparar-cidades/index.html, taxacao-do-sol/index.html, direitos/index.html, mcp/index.html, empresas/index.html, prefeituras/index.html, sobre/index.html e privacidade/index.html), a de endereço que não existe (404.html), o arquivo lido pelo servidor MCP (dados/assistentes.json),
 // o sitemap.xml e a lista das
 // páginas no fim do llms.txt. Lê a API com o cliente e as regras de texto
 // do próprio front (o Node 22 roda os .ts direto).
@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { NotFoundError } from '../src/application/errors.ts';
 import { compareNames } from '../src/domain/format/text.ts';
-import { ASSISTANT_HASH, BUSINESS_HASH, DURATION_HASH, placePath, PRIVACY_HASH, PROJECT_HASH, REPORT_HASH, RIGHTS_HASH, SOLAR_HASH, statePath, SUN_TAX_HASH } from '../src/domain/rules/addresses.ts';
+import { ASSISTANT_HASH, BUSINESS_HASH, COMPARE_HASH, DURATION_HASH, placePath, PRIVACY_HASH, PROJECT_HASH, REPORT_HASH, RIGHTS_HASH, SOLAR_HASH, statePath, SUN_TAX_HASH } from '../src/domain/rules/addresses.ts';
 import { buildAssistantData } from '../src/domain/rules/assistant/data.ts';
 import { assistantSummary } from '../src/domain/rules/assistant/staticSummary.ts';
 import { policySummary } from '../src/domain/rules/privacy/policySummary.ts';
@@ -29,6 +29,7 @@ import { outageChoiceSummary, outageGuideSummary } from '../src/domain/rules/out
 import { AUDIENCES } from '../src/domain/rules/audience/audiences.ts';
 import { audienceSummary } from '../src/domain/rules/audience/staticSummary.ts';
 import { projectSummary } from '../src/domain/rules/project/staticSummary.ts';
+import { compareSummary } from '../src/domain/rules/compare/staticSummary.ts';
 import { reportSummary } from '../src/domain/rules/report/staticSummary.ts';
 import { rightsSummary } from '../src/domain/rules/rights/staticSummary.ts';
 import { businessSummary } from '../src/domain/rules/business/staticSummary.ts';
@@ -165,7 +166,7 @@ function requirePrices(distributors) {
   return distributors;
 }
 
-/** As páginas de um endereço só, tempo de volta, calculadora solar, a do negócio, o relatório do município, taxação do sol, direitos, conector, os dois públicos, projeto e privacidade: o nome é o do hash e o de `data-pagina`. */
+/** As páginas de um endereço só, tempo de volta, calculadora solar, a do negócio, o relatório do município, comparar cidades, taxação do sol, direitos, conector, os dois públicos, projeto e privacidade: o nome é o do hash e o de `data-pagina`. */
 function helpPages(states, distributors, today) {
   const page = (hash, summary) => ({
     kind: 'help', attribute: 'data-pagina', code: hash.slice(1), name: summary.heading, path: `/${hash.slice(1)}`, summary,
@@ -175,6 +176,7 @@ function helpPages(states, distributors, today) {
     page(SOLAR_HASH, solarSummary()),
     page(BUSINESS_HASH, businessSummary()),
     page(REPORT_HASH, reportSummary()),
+    page(COMPARE_HASH, compareSummary()),
     page(SUN_TAX_HASH, sunTaxSummary(requirePrices(distributors), today)),
     page(RIGHTS_HASH, rightsSummary()),
     page(ASSISTANT_HASH, assistantSummary()),

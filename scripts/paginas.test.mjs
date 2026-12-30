@@ -34,7 +34,7 @@ describe('páginas estáticas: coleta na API', () => {
     const paths = (await collectSite(fakeGateway({ getMunicipality }))).pages.map((p) => p.path.slice(1));
     const keys = planUploads(paths.map((path) => `${path}/index.html`)).map((upload) => upload.key);
     expect([...keys].sort()).toEqual([...paths].sort());
-    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'tempo-sem-luz', 'empresas', 'prefeituras', 'sobre', 'distribuidoras', 'calculadora-solar', 'taxacao-do-sol', 'prepare-seu-negocio', 'relatorio-do-municipio']));
+    expect(keys).toEqual(expect.arrayContaining(['sem-luz', 'sem-luz/enel-ce', 'direitos', 'mcp', 'privacidade', 'tempo-sem-luz', 'empresas', 'prefeituras', 'sobre', 'distribuidoras', 'calculadora-solar', 'taxacao-do-sol', 'prepare-seu-negocio', 'relatorio-do-municipio', 'comparar-cidades']));
   });
 
   it('a lista de todas as distribuidoras leva a cada uma, com a marca vazia', async () => {
@@ -118,7 +118,11 @@ describe('páginas estáticas: coleta na API', () => {
     expect(pages.find((p) => p.path === '/prefeituras')).toMatchObject({
       kind: 'help', attribute: 'data-pagina', code: 'prefeituras', name: 'A falta de luz no seu município, em números',
     });
-    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(11);
+    expect(pages.find((p) => p.path === '/comparar-cidades')).toMatchObject({
+      kind: 'help', attribute: 'data-pagina', code: 'comparar-cidades', name: 'Comparar cidades',
+      summary: { link: { href: '/empresas' } },
+    });
+    expect(pages.filter((p) => p.kind === 'help')).toHaveLength(12);
   });
 
   it('a página do tempo de volta traz o número e o período de cada estado, sem a chance', async () => {

@@ -11,12 +11,12 @@ describe.each(AUDIENCES.map((audience) => [audience.name, audience] as const))('
   const summary = audienceSummary(audience);
 
   it('diz quais ferramentas ainda vão entrar; sem nenhuma pronta, avisa logo na abertura', () => {
-    expect(audience.upcoming.length).toBeGreaterThanOrEqual(1);
+    expect(audience.ready.length + audience.upcoming.length).toBeGreaterThanOrEqual(1);
     expect(audience.lead.join(' ').includes('entram aqui nos próximos dias')).toBe(audience.ready.length === 0);
   });
 
   it('a descrição para buscadores e a página estática não apresentam como pronta a ferramenta que falta', () => {
-    expect(summary.description.toLowerCase()).toContain(COMING_SOON.toLowerCase());
+    expect(summary.description.includes(COMING_SOON)).toBe(audience.upcoming.length > 0);
     expect(summary.description.startsWith(COMING_SOON)).toBe(audience.ready.length === 0);
     for (const tool of audience.upcoming) expect(summary.intro).toContain(`${COMING_SOON}: ${tool.title}. ${tool.text}`);
   });
@@ -44,9 +44,14 @@ describe.each(AUDIENCES.map((audience) => [audience.name, audience] as const))('
   });
 });
 
-it('para empresas, "Prepare seu negócio" está pronta e é o primeiro caminho, também na página estática', () => {
-  expect(COMPANIES.ready.map((tool) => tool.link)).toEqual([{ href: '#prepare-seu-negocio', text: 'Prepare seu negócio' }]);
-  expect(audienceSummary(COMPANIES).links?.[0]).toEqual({ href: '/prepare-seu-negocio', text: 'Prepare seu negócio' });
+it('para empresas, as duas ferramentas estão prontas, também na página estática, e nada mais vem aí', () => {
+  expect(COMPANIES.ready.map((tool) => tool.link)).toEqual([
+    { href: '#prepare-seu-negocio', text: 'Prepare seu negócio' }, { href: '#comparar-cidades', text: 'Comparar cidades' },
+  ]);
+  expect(audienceSummary(COMPANIES).links?.slice(0, 2)).toEqual([
+    { href: '/prepare-seu-negocio', text: 'Prepare seu negócio' }, { href: '/comparar-cidades', text: 'Comparar cidades' },
+  ]);
+  expect(COMPANIES.upcoming).toEqual([]);
   expect(textOf(COMPANIES)).not.toMatch(/prejuízo/i);
 });
 

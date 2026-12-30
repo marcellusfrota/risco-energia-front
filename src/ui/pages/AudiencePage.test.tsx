@@ -27,7 +27,9 @@ describe.each(AUDIENCES.map((audience) => [audience.name, audience] as const))('
     expect(document.title).toBe(`${audience.documentTitle} · Luzômetro`);
     const main = within(screen.getByRole('main'));
     for (const paragraph of audience.lead) expect(main.getByText(paragraph)).toBeInTheDocument();
-    const upcoming = within(main.getByRole('list', { name: 'O que vem por aí' })).getAllByRole('listitem');
+    const list = main.queryByRole('list', { name: 'O que vem por aí' });
+    expect(list !== null).toBe(audience.upcoming.length > 0);
+    const upcoming = list ? within(list).getAllByRole('listitem') : [];
     expect(upcoming.map((li) => within(li).getByRole('heading', { level: 3 }).textContent)).toEqual(audience.upcoming.map((t) => t.title));
     for (const li of upcoming) {
       expect(li).toHaveTextContent('Em breve');
@@ -50,6 +52,13 @@ it('para empresas, a ferramenta pronta fica num cartão com o texto e o botão d
   expect(card).toHaveTextContent('Veja quantas horas de reserva bastam na maioria das quedas e quanto você vende no tempo sem luz.');
   expect(within(card).getByRole('link', { name: 'Prepare seu negócio' })).toHaveAttribute('href', '#prepare-seu-negocio');
   expect(card).not.toHaveTextContent('Em breve');
+});
+
+it('para empresas, comparar cidades tem o cartão dela, e "O que vem por aí" some', () => {
+  open(COMPANIES.hash);
+  const card = screen.getByRole('region', { name: 'Em qual cidade falta menos luz?' });
+  expect(within(card).getByRole('link', { name: 'Comparar cidades' })).toHaveAttribute('href', '#comparar-cidades');
+  expect(screen.queryByText('O que vem por aí')).not.toBeInTheDocument();
 });
 
 it('para prefeituras, o relatório fica no mesmo tipo de cartão', () => {
