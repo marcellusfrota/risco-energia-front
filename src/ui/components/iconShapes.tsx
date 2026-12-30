@@ -129,6 +129,15 @@ export const ICON_SHAPES = {
     </>
   ),
   /** Relatório: a folha com a ponta dobrada e as linhas. */
+  /** Duas colunas lado a lado, cada uma com a barra dela. */
+  comparar: (
+    <>
+      <rect x="13.5" y="4" width="7" height="16" rx="1.5" className="fill-sun" stroke="none" opacity={0.55} />
+      <path d="M5 4h4a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 9 20H5a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 5 4z" />
+      <path d="M15 4h4a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20h-4a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 15 4z" />
+      <path d="M7 16.5V8M17 16.5v-4" />
+    </>
+  ),
   relatorio: (
     <>
       <Accent d="M6 3h8l4.5 4.5V21H6z" />

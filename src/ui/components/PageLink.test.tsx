@@ -16,7 +16,7 @@ function linkTo(href: string) {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('link para outra página', () => {
-  it.each(['#busca', '#m=2304400', '#d=enel-ce', '#sem-luz', '#sem-luz=enel-ce', '#tempo-sem-luz', '#cidade=2304400', '#calculadora-solar', '#prepare-seu-negocio', '#relatorio-do-municipio'])(
+  it.each(['#busca', '#m=2304400', '#d=enel-ce', '#sem-luz', '#sem-luz=enel-ce', '#tempo-sem-luz', '#cidade=2304400', '#calculadora-solar', '#prepare-seu-negocio', '#relatorio-do-municipio', '#comparar-cidades', '#comparar=2312908,2304400'])(
     '%s, onde a pessoa escolhe ou preenche: botão com ícone', (href) => {
       expect(linkTo(href)).toEqual({ button: true, icon: true });
     },

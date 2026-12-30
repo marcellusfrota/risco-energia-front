@@ -105,6 +105,7 @@ export const fortaleza: Municipality = {
   state: 'ce',
   distributors: [{ code: 'enel_ce', name: 'Enel CE' }],
   yearComparison: { year: 2026, label: 'janeiro a setembro', monthsOut: [], hours: 15.2, previousHours: 12.1 },
+  monthlyHours: null,
 };
 
 export const state: StateOverview = {

@@ -1,5 +1,6 @@
 import type { Chances } from './chances.ts';
 import type { DistributorRef } from './distributors.ts';
+import type { MonthHours } from './monthlyHours.ts';
 import type { PlaceBase } from './place.ts';
 import type { Sun } from './sun.ts';
 import type { CityWithoutSheet } from './withoutSheet.ts';
@@ -26,6 +27,8 @@ export interface Municipality extends PlaceBase {
   readonly distributors: readonly DistributorRef[];
   /** As horas em dois anos; nula onde eles não são comparáveis e nos dados anteriores a ela. */
   readonly yearComparison: YearComparison | null;
+  /** As horas da ficha, mês a mês e em ordem; nulas nos dados anteriores a elas. */
+  readonly monthlyHours: readonly MonthHours[] | null;
 }
 
 /** Linha da lista de cidades (busca, régua e tabela). */

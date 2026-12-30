@@ -1,7 +1,8 @@
 import { formatDate } from '../../format/dates.ts';
+import { timeLabel } from '../../format/minutes.ts';
 import { monthName } from '../../format/months.ts';
 import { formatInteger, formatNumber, formatPercent } from '../../format/numbers.ts';
-import { capitalize, formatList, plural } from '../../format/text.ts';
+import { capitalize, formatList } from '../../format/text.ts';
 import type { DistributorSeries } from '../../models/distributorSeries.ts';
 import type { Meta } from '../../models/meta.ts';
 import type { Municipality } from '../../models/municipality.ts';
@@ -65,14 +66,6 @@ function figuresOf({ city, state, meta, alone }: ReportInput, hours: number): re
     ...(state.hours === null ? [] : [{ value: `${formatNumber(state.hours)} horas`, text: `é a média ${of}` }]),
     { value: `${rank}ª cidade`, text: `com ${side} horas entre as ${total} ${of} com dados suficientes` },
   ];
-}
-
-/** "3h17", "2 horas", "45 minutos". */
-function timeLabel(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest} ${plural(rest, 'minuto', 'minutos')}`;
-  return rest === 0 ? `${hours} ${plural(hours, 'hora', 'horas')}` : `${hours}h${String(rest).padStart(2, '0')}`;
 }
 
 function backOf({ city, state, meta }: ReportInput): readonly string[] {

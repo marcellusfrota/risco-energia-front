@@ -5,6 +5,7 @@ import type { useCityCombobox } from './useCityCombobox.ts';
 
 interface Props {
   readonly id: string;
+  readonly label?: string;
   readonly combo: ReturnType<typeof useCityCombobox>;
   readonly inputRef: RefObject<HTMLInputElement | null>;
   /** `id` do aviso, quando ele é deste campo. */
@@ -13,11 +14,11 @@ interface Props {
 }
 
 /** A cidade ao lado de outras perguntas, com sugestões. Para a busca sozinha, use `CitySearch`. */
-export function CityField({ id, combo, inputRef, errorId, className }: Props) {
+export function CityField({ id, label = 'Cidade', combo, inputRef, errorId, className }: Props) {
   const listId = `${id}-lista`;
   return (
     <div className={`grid gap-1 ${className}`}>
-      <label htmlFor={id} className="text-rot font-bold">Cidade</label>
+      <label htmlFor={id} className="text-rot font-bold">{label}</label>
       <div className="relative">
         <input
           ref={inputRef}

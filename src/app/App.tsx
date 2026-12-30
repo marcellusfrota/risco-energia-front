@@ -9,6 +9,7 @@ import { AllDistributorsPage } from '../ui/pages/AllDistributorsPage.tsx';
 import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
 import { AudiencePage } from '../ui/pages/AudiencePage.tsx';
 import { BusinessPage } from '../ui/pages/BusinessPage.tsx';
+import { ComparePage } from '../ui/pages/ComparePage.tsx';
 import { DistributorPage } from '../ui/pages/DistributorPage.tsx';
 import { DistributorsPage } from '../ui/pages/DistributorsPage.tsx';
 import { DurationPage } from '../ui/pages/DurationPage.tsx';
@@ -45,6 +46,8 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
       return <DurationPage code={route.code} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'report':
       return <ReportPage code={route.code} moveFocus={fromHashChange} navigationId={navigationId} />;
+    case 'compare':
+      return <ComparePage first={route.first} second={route.second} moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'rights':
       return <RightsPage moveFocus={fromHashChange} navigationId={navigationId} />;
     case 'solar':
@@ -79,7 +82,7 @@ function pageOf({ route, fromHashChange, navigationId }: HashRouteState): ReactN
   }
 }
 
-/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#tempo-sem-luz`, `#cidade=<código>`, `#relatorio-do-municipio`, `#relatorio=<código>`, `#direitos`, `#calculadora-solar`, `#taxacao-do-sol`, `#mcp`, `#empresas`, `#prefeituras`, `#prepare-seu-negocio`, `#sobre`, `#privacidade`), como na v1. */
+/** Rotas por hash (`#busca`, `#m=<código>&tela=<id>`, `#d=<slug>&tela=<id>`, `#distribuidoras`, `#distribuidoras=<uf>`, `#sem-luz`, `#tempo-sem-luz`, `#cidade=<código>`, `#relatorio-do-municipio`, `#relatorio=<código>`, `#comparar-cidades`, `#comparar=<código>,<código>`, `#direitos`, `#calculadora-solar`, `#taxacao-do-sol`, `#mcp`, `#empresas`, `#prefeituras`, `#prepare-seu-negocio`, `#sobre`, `#privacidade`), como na v1. */
 export function App() {
   const routeState = useHashRoute();
   const { navigationId } = routeState;

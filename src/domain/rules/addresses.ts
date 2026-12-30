@@ -9,6 +9,7 @@ import { isScreenId, type ScreenId } from './screens.ts';
  * Quem está sem luz: `#sem-luz` (escolha) e `#sem-luz=<slug>` (guia de uma distribuidora).
  * Quanto tempo a luz demora para voltar: `#tempo-sem-luz` (escolha) e `#cidade=<código>` (uma cidade).
  * Relatório do município: `#relatorio-do-municipio` (escolha) e `#relatorio=<código>` (a folha de uma cidade).
+ * Comparar cidades: `#comparar-cidades` (escolha) e `#comparar=<código>,<código>` (duas cidades).
  * Páginas fixas: `#direitos` (regras da ANEEL), `#calculadora-solar`, `#taxacao-do-sol`, `#mcp` (conector para assistentes), `#empresas`,
  * `#prefeituras`, `#prepare-seu-negocio`, `#sobre` (o projeto) e `#privacidade`.
  */
@@ -20,6 +21,7 @@ export type Route =
   | { readonly kind: 'outage'; readonly slug: string | null }
   | DurationRoute
   | ReportRoute
+  | CompareRoute
   | FixedPage;
 
 /** As distribuidoras de um estado; sem ele, todas. */
@@ -40,6 +42,13 @@ export interface ReportRoute {
   readonly code: string | null;
 }
 
+/** Comparar cidades: a escolha (sem código, ou só com um) ou as duas cidades. */
+export interface CompareRoute {
+  readonly kind: 'compare';
+  readonly first: string | null;
+  readonly second: string | null;
+}
+
 /** Páginas sem parâmetro: direitos, as duas calculadoras, taxação do sol, conector, os dois públicos, projeto, política de privacidade e a de endereço que não existe. */
 export interface FixedPage {
   readonly kind: 'rights' | 'solar' | 'business' | 'sunTax' | 'assistant' | 'companies' | 'cityHalls' | 'project' | 'privacy' | 'notFound';
@@ -53,6 +62,7 @@ export const SUN_TAX_HASH = '#taxacao-do-sol';
 export const ASSISTANT_HASH = '#mcp';
 export const BUSINESS_HASH = '#prepare-seu-negocio';
 export const REPORT_HASH = '#relatorio-do-municipio';
+export const COMPARE_HASH = '#comparar-cidades';
 export const COMPANIES_HASH = '#empresas';
 export const CITY_HALLS_HASH = '#prefeituras';
 export const PROJECT_HASH = '#sobre';
@@ -61,7 +71,7 @@ export const PRIVACY_HASH = '#privacidade';
 export const NOT_FOUND_PAGE = 'nao-encontrada';
 
 /** O que um nome sozinho no endereço abre: uma página fixa ou a escolha de uma ferramenta. */
-type NamedPage = FixedPage | DurationRoute | ReportRoute;
+type NamedPage = FixedPage | DurationRoute | ReportRoute | CompareRoute;
 
 const NAMED_PAGES: ReadonlyMap<string | undefined, NamedPage> = new Map<string | undefined, NamedPage>([
   ['direitos', { kind: 'rights' }],
@@ -75,6 +85,7 @@ const NAMED_PAGES: ReadonlyMap<string | undefined, NamedPage> = new Map<string |
   ['privacidade', { kind: 'privacy' }],
   [DURATION_HASH.slice(1), { kind: 'duration', code: null }],
   [REPORT_HASH.slice(1), { kind: 'report', code: null }],
+  [COMPARE_HASH.slice(1), { kind: 'compare', first: null, second: null }],
   [NOT_FOUND_PAGE, { kind: 'notFound' }],
 ]);
 
@@ -91,6 +102,7 @@ export type PageAnchor =
   | { readonly kind: 'outage'; readonly slug: string | null }
   | DurationRoute
   | ReportRoute
+  | CompareRoute
   | FixedPage;
 
 /** Abre a página da âncora, com a tela validada pelo tipo dela. */
@@ -107,6 +119,8 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
     case 'duration':
     case 'report':
       return { kind: anchor.kind, code: anchor.code };
+    case 'compare':
+      return { kind: 'compare', first: anchor.first, second: anchor.second };
     case 'rights':
     case 'solar':
     case 'sunTax':
@@ -121,9 +135,15 @@ function anchorRoute(anchor: PageAnchor, screen: string | null): Route {
   }
 }
 
+/** `2312908,2304400`: as duas cidades; um lado vazio fica para a pessoa escolher. */
+function compareRoute(pair: string): CompareRoute {
+  const [first = '', second = ''] = pair.split(',');
+  return { kind: 'compare', first: first === '' ? null : first, second: second === '' ? null : second };
+}
+
 /**
  * Lê o hash. Na página estática (`anchor`), um hash vazio ou só com a tela abre essa página;
- * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras`, `#sem-luz`, `#cidade=`, `#relatorio=` e as páginas com nome
+ * `#busca`, `#inicio`, `#m=`, `#d=`, `#distribuidoras`, `#sem-luz`, `#cidade=`, `#relatorio=`, `#comparar=` e as páginas com nome
  * valem como em qualquer página.
  */
 export function parseHash(hash: string, anchor: PageAnchor | null = null): Route {
@@ -141,6 +161,8 @@ export function parseHash(hash: string, anchor: PageAnchor | null = null): Route
   if (city !== null) return { kind: 'duration', code: city === '' ? null : city };
   const report = params.get('relatorio');
   if (report !== null) return { kind: 'report', code: report === '' ? null : report };
+  const pair = params.get('comparar');
+  if (pair !== null) return compareRoute(pair);
   const named = namedPage([...params.keys()][0]);
   if (named !== null) return named;
   if (anchor && [...params.keys()].every((key) => key === 'tela')) return anchorRoute(anchor, screen);
@@ -162,6 +184,7 @@ export function isSamePage(route: Route, anchor: PageAnchor | null): boolean {
 export function isAnchorPage(route: Route, anchor: PageAnchor | null): boolean {
   if (!isSamePage(route, anchor)) return false;
   if ('screen' in route) return route.screen === null;
+  if (route.kind === 'compare') return route.first === null && route.second === null;
   return !('code' in route) || route.code === null;
 }
 
@@ -178,6 +201,11 @@ export function statePath(name: string): string {
 /** `#relatorio=2304400`: a folha de uma cidade. */
 export function reportHash(code: string): string {
   return `#relatorio=${encodeURIComponent(code)}`;
+}
+
+/** `#comparar=2312908,2304400`: duas cidades lado a lado. */
+export function compareHash(first: string, second: string): string {
+  return `#comparar=${encodeURIComponent(first)},${encodeURIComponent(second)}`;
 }
 
 export function placeHash(code: string, screen?: ScreenId | null): string {

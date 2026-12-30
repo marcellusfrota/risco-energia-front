@@ -91,6 +91,7 @@ export interface MunicipalityDto extends PlaceDto {
   distributors: { code: string; name: string }[];
   /** Chegou em dezembro de 2026; a API anterior não o envia. */
   yearComparison?: YearComparisonDto | null;
+  monthlyHours?: { month: string; hours: number }[] | null;
 }
 
 export interface RankedMunicipalityDto {
