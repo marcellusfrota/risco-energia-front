@@ -32,7 +32,37 @@ describe('Prepare seu negócio: as perguntas', () => {
     expect(sameDay).toBe('19h');
     expect(others.at(-1)).toBe('Não fecha');
     expect(names(within(select('Fecha')).getByRole('group', { name: 'No dia seguinte' }))[0]).toBe('0h');
-    expect(select('Fecha')).toHaveDisplayValue('Não fecha');
+  });
+
+  it('abrir na hora em que fechava não vira 24 horas; fechar no dia seguinte é dito por escrito', async () => {
+    await openBusiness();
+    fill(select('Abre'), '18');
+    expect(select('Fecha')).toHaveDisplayValue('4h');
+    fill(select('Fecha'), '2');
+    expect(select('Fecha')).toHaveAccessibleDescription('Fecha às 2h do dia seguinte.');
+    fill(select('Fecha'), '22');
+    expect(screen.queryByText(/do dia seguinte\.$/)).not.toBeInTheDocument();
+  });
+
+  it('"Não fecha": a hora de abrir sai da conta e fica desligada', async () => {
+    await openBusiness();
+    fill(select('Fecha'), 'never');
+    expect(select('Abre')).toBeDisabled();
+    calculate('Fortaleza');
+    await findResult(/^4 horas/);
+    expect(screen.getByText(/Negócio aberto de segunda a sábado, 24 horas\./)).toBeInTheDocument();
+    fill(select('Fecha'), '18');
+    expect(select('Abre')).toBeEnabled();
+  });
+
+  it('com os dias um a um, o teclado segue a ordem da tela: seletor, caixas e botão', async () => {
+    await openBusiness();
+    fill(select('Dias'), 'custom');
+    const first = screen.getByRole('checkbox', { name: 'segunda' });
+    const button = screen.getByRole('button', { name: 'Calcular' });
+    expect(select('Dias').compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(first.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(first.closest('fieldset')).not.toHaveClass(/order-/);
   });
 
   it('sugere cidades de todos os estados e completa o nome digitado com a sigla', async () => {

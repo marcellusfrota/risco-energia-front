@@ -16,7 +16,7 @@ export const MONDAY_TO_FRIDAY: readonly Day[] = [0, 1, 2, 3, 4];
 export const MONDAY_TO_SATURDAY: readonly Day[] = [...MONDAY_TO_FRIDAY, 5];
 export const EVERY_DAY: readonly Day[] = [...MONDAY_TO_SATURDAY, 6];
 
-const HOURS = 24;
+export const HOURS = 24;
 const SATURDAY = 5;
 const DAY_NAMES = ['na segunda', 'na terça', 'na quarta', 'na quinta', 'na sexta', 'no sábado', 'no domingo'] as const;
 
@@ -62,11 +62,18 @@ function clock(hour: number, { single, several, noon }: Readonly<Record<'single'
   return `${hour === 1 ? single : several} ${hour}h`;
 }
 
+const closingTime = (hour: number) => clock(hour, { single: 'à', several: 'às', noon: 'ao' });
+
+/** O aviso de quem fecha depois da meia-noite; nulo para os outros. */
+export function nextDayText({ opens, closes }: Pick<Schedule, 'opens' | 'closes'>): string | null {
+  return closes > 0 && closes < opens ? `Fecha ${closingTime(closes)} do dia seguinte.` : null;
+}
+
 /** "de segunda a sábado, das 8h às 18h". */
 export function scheduleLabel({ days, opens, closes }: Schedule): string {
   const hours =
     opens === closes
       ? '24 horas'
-      : `${clock(opens, { single: 'da', several: 'das', noon: 'do' })} ${clock(closes, { single: 'à', several: 'às', noon: 'ao' })}`;
+      : `${clock(opens, { single: 'da', several: 'das', noon: 'do' })} ${closingTime(closes)}`;
   return `${daysLabel(days)}, ${hours}`;
 }

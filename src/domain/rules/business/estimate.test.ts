@@ -33,6 +33,10 @@ describe('a conta do negócio', () => {
     expect(estimate({ hours: 1, interruptions: 0.4 }, sales(50_000), 500).outages).toEqual({ count: 1, each: 500, cost: 500 });
   });
 
+  it('sem nenhuma queda na cidade, não há custo de queda', () => {
+    expect(estimate({ hours: 0, interruptions: 0 }, sales(50_000), 500)).toEqual({ openHours: 0, amount: 0, outages: null, total: 0 });
+  });
+
   it('pouco tempo aberto vira "menos de meia hora", e não zero', () => {
     const brief = estimate({ hours: 0.4, interruptions: 1 }, sales(3000));
     expect(brief.openHours).toBe(0);

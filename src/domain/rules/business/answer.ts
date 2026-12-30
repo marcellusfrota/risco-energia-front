@@ -4,7 +4,7 @@ import type { OutageDuration } from '../../models/duration.ts';
 import type { HourProfile } from '../../models/hourProfile.ts';
 import type { Meta } from '../../models/meta.ts';
 import type { PlaceBase } from '../../models/place.ts';
-import { coverHours, coverLabel, hoursLabel } from '../duration/phrases.ts';
+import { coverHours, coverLabel, hoursLabel, LONGEST_COVER_HOURS } from '../duration/phrases.ts';
 import { missingReason } from '../duration/texts.ts';
 import { periodLabel } from '../period.ts';
 import { statePhrases } from '../states.ts';
@@ -43,8 +43,9 @@ export interface AnswerCase {
 const exactMoney = (value: number) => formatMoney(value, Number.isInteger(value) ? 0 : 2);
 
 function reserveOf({ coversNinetyPercentMinutes: minutes }: OutageDuration, whose: string): Highlight {
-  const verb = coverHours(minutes) < 2 ? 'basta' : 'bastam';
-  return { value: capitalize(coverLabel(minutes)), text: `de gerador ou bateria ${verb} em 9 de cada 10 quedas ${whose}.` };
+  const hours = coverHours(minutes);
+  const enough = hours > LONGEST_COVER_HOURS ? 'para atravessar' : hours < 2 ? 'basta em' : 'bastam em';
+  return { value: capitalize(coverLabel(minutes)), text: `de gerador ou bateria ${enough} 9 de cada 10 quedas ${whose}.` };
 }
 
 function cardsOf({ openHours, amount, outages }: BusinessEstimate, money: Money, months: number): readonly Highlight[] {

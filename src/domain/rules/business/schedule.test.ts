@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayTable } from '../../models/hourProfile.ts';
-import { closingHours, EVERY_DAY, MONDAY_TO_SATURDAY, type Schedule, scheduleLabel, shareOf, weeklyHours } from './schedule.ts';
+import { closingHours, EVERY_DAY, nextDayText, MONDAY_TO_SATURDAY, type Schedule, scheduleLabel, shareOf, weeklyHours } from './schedule.ts';
 
 /** Cada hora com um número próprio, para achar troca de dia ou de hora. */
 const table: DayTable = {
@@ -64,6 +64,13 @@ describe('o horário por escrito', () => {
 });
 
 describe('as horas de fechar', () => {
+  it('avisa quando fecha no dia seguinte; à meia-noite não precisa', () => {
+    expect(nextDayText({ opens: 18, closes: 2 })).toBe('Fecha às 2h do dia seguinte.');
+    expect(nextDayText({ opens: 18, closes: 1 })).toBe('Fecha à 1h do dia seguinte.');
+    expect(nextDayText({ opens: 18, closes: 0 })).toBeNull();
+    expect(nextDayText({ opens: 8, closes: 18 })).toBeNull();
+  });
+
   it('as do mesmo dia e, depois da meia-noite, as do dia seguinte', () => {
     expect(closingHours(20)).toEqual({ sameDay: [21, 22, 23], nextDay: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] });
     expect(closingHours(0).nextDay).toEqual([]);

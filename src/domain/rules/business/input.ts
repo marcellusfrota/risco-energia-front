@@ -1,7 +1,7 @@
 import { formatNumber } from '../../format/numbers.ts';
 import { parseNumber, type Range, readNumber } from '../../format/typedNumber.ts';
 import type { Money } from './estimate.ts';
-import { type Day, EVERY_DAY, MONDAY_TO_FRIDAY, MONDAY_TO_SATURDAY, type Schedule } from './schedule.ts';
+import { type Day, EVERY_DAY, HOURS, MONDAY_TO_FRIDAY, MONDAY_TO_SATURDAY, type Schedule } from './schedule.ts';
 import { WRONG } from './texts.ts';
 
 export type DaysId = 'weekdays' | 'mondayToSaturday' | 'everyDay' | 'custom';
@@ -15,7 +15,8 @@ export interface BusinessInput {
   /** Os dias marcados um a um, quando `daysId` é `custom`. */
   readonly customDays: readonly Day[];
   readonly opens: number;
-  readonly closes: number;
+  /** Nulo para quem não fecha: aí a hora de abrir não conta. */
+  readonly closes: number | null;
 }
 
 export type BusinessField = 'amount' | 'outageCost' | 'days';
@@ -48,6 +49,12 @@ export function withDays(input: BusinessInput, daysId: DaysId): BusinessInput {
   return { ...input, daysId, customDays: daysOf(input) };
 }
 
+/** A nova hora de abrir. Se ela cair na de fechar, o negócio fica aberto pelo mesmo tempo de antes: 24 horas, só quando a pessoa diz. */
+export function withOpens(input: BusinessInput, opens: number): BusinessInput {
+  if (input.closes !== opens) return { ...input, opens };
+  return { ...input, opens, closes: (opens + input.closes - input.opens + HOURS) % HOURS };
+}
+
 /** O valor com os pontos, para a pessoa conferir os zeros; o que não é número fica como foi digitado. */
 export function tidyAmount(text: string): string {
   const value = parseNumber(text);
@@ -66,6 +73,7 @@ export function readBusiness(input: BusinessInput): BusinessReading {
     kind: 'ok',
     money: { kind: input.moneyKind, amount },
     outageCost: cost === 0 ? null : cost,
-    schedule: { days, opens: input.opens, closes: input.closes },
+    // Quem não fecha conta cada dia inteiro, da meia-noite à meia-noite.
+    schedule: input.closes === null ? { days, opens: 0, closes: 0 } : { days, opens: input.opens, closes: input.closes },
   };
 }

@@ -72,8 +72,7 @@ describe('a resposta para o negócio', () => {
   it('uma hora ou menos: "basta"; mais de 12: "mais de"', () => {
     const at = (minutes: number) => answer({ city: { ...base.city, duration: duration(minutes) } }).reserve;
     expect(at(80)).toEqual({ value: '1 hora e meia', text: 'de gerador ou bateria basta em 9 de cada 10 quedas de Fortaleza.' });
-    expect(at(1000)?.value).toBe('Mais de 12 horas');
-    expect(at(1000)?.text).toMatch(/bastam/);
+    expect(at(1000)).toEqual({ value: 'Mais de 12 horas', text: 'de gerador ou bateria para atravessar 9 de cada 10 quedas de Fortaleza.' });
   });
 
   it('pouco tempo e pouco dinheiro nunca viram zero', () => {

@@ -44,6 +44,6 @@ export function businessEstimate({ place, profile, schedule, money, outageCost }
   const amount = twoFigures(openHours * perHour);
   // Quem informa o custo quer vê-lo na conta: menos de meia queda no período ainda conta uma.
   const count = Math.max(1, Math.round(place.interruptions * shareOf(profile.outages, schedule)));
-  const outages = outageCost === null ? null : { count, each: outageCost, cost: count * outageCost };
+  const outages = outageCost === null || place.interruptions === 0 ? null : { count, each: outageCost, cost: count * outageCost };
   return { openHours: halfHours(openHours), amount, outages, total: amount + (outages?.cost ?? 0) };
 }
