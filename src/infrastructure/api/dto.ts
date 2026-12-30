@@ -33,6 +33,11 @@ export interface OutageDurationDto {
   worstDayShare: number;
 }
 
+export interface RestorationDto {
+  stepMinutes: number;
+  stillOut: number[];
+}
+
 interface PlaceDto {
   circuitCount: number;
   customers: number;
@@ -45,6 +50,7 @@ interface PlaceDto {
   highlights: HighlightsDto;
   /** Chegou em dezembro de 2026; a API anterior não o envia. */
   duration?: OutageDurationDto | null;
+  restoration?: RestorationDto | null;
 }
 
 export interface CircuitDto {

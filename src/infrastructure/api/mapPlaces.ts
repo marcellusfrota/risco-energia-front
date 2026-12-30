@@ -30,6 +30,7 @@ function mapPlaceBase(dto: StateDto | MunicipalityDto, code: string, name: strin
     season: mapSeasonEntry(dto.season),
     highlights: { ...dto.highlights },
     duration: dto.duration ? { ...dto.duration, bandShares: [...dto.duration.bandShares] } : null,
+    restoration: dto.restoration ? { ...dto.restoration, stillOut: [...dto.restoration.stillOut] } : null,
   };
 }
 

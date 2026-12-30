@@ -5,6 +5,7 @@ import type { CityWithoutSheet } from '../domain/models/withoutSheet.ts';
 import type { SeasonEntry, SeasonOutlook } from '../domain/models/season.ts';
 import type { Showcase } from '../domain/models/showcase.ts';
 import type { StateOverview } from '../domain/models/state.ts';
+import { halvingCurve } from './fixtures-restoration.ts';
 
 export const forecast: ForecastCalendar = {
   today: '2026-12-05',
@@ -94,6 +95,7 @@ export const fortaleza: Municipality = {
   season: seasonEntry,
   highlights: { peakMonth: 4, rainySeasonShare: 0.57, mainCause: 0 },
   duration: { records: 4000, bandShares: [0.68, 0.229, 0.061, 0.03], coversNinetyPercentMinutes: 222, worstDayShare: 0.07 },
+  restoration: halvingCurve,
   circuits: [
     { code: 'ABC01', hidden: false, customers: 600, hours: 25, interruptions: 9, relevantDays: 12, chances: { week: 0.5, month: 0.8 } },
     { code: 'ABC02', hidden: false, customers: 380, hours: 12, interruptions: 6, relevantDays: 4, chances: { week: 0.2, month: 0.5 } },
@@ -119,6 +121,7 @@ export const state: StateOverview = {
   season: seasonEntry,
   highlights: { peakMonth: 4, rainySeasonShare: 0.52, mainCause: 0 },
   duration: { records: 9000, bandShares: [0.527, 0.343, 0.087, 0.043], coversNinetyPercentMinutes: 288, worstDayShare: 0.02 },
+  restoration: halvingCurve,
   fewestHours: [{ code: '2300101', name: 'Abaiara', hours: 4.5 }],
   mostHours: [{ code: '2304400', name: 'Fortaleza', hours: 20 }],
 };

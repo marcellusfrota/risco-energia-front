@@ -23,6 +23,11 @@ export function warnLinks(codes: readonly string[]): OutageLink[] {
   return guides.map((g) => ({ href: outageHash(g.code), text: `Veja como avisar a ${g.name}` }));
 }
 
+/** "Avisar a …": o mesmo destino, para quem já disse que está sem luz. */
+export function noticeLinks(codes: readonly string[]): OutageLink[] {
+  return warnLinks(codes).map(({ href, text }) => ({ href, text: text.replace('Veja como avisar', 'Avisar') }));
+}
+
 /** Os mesmos links nas páginas de cidade e de distribuidora, onde a pergunta vem junto. */
 export function outageLinks(codes: readonly string[]): OutageLink[] {
   return warnLinks(codes).map(({ href, text }) => ({ href, text: `Está sem luz? ${text}` }));

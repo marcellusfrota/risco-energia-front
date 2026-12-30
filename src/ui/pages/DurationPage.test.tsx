@@ -39,6 +39,7 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     expect(document.title).toBe(`${TITLE} · Luzômetro`);
     expect(await screen.findByRole('combobox', { name: CITY })).toBeInTheDocument();
     const notice = within(screen.getByRole('complementary', { name: 'Está sem luz agora?' }));
+    expect(notice.getByText(/^Escolha a sua cidade e diga desde que horas\./)).toBeInTheDocument();
     expect(notice.getByRole('link', { name: 'Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
     expect(document.querySelector('[rel~="sponsored"]')).toBeNull();
   });
@@ -97,12 +98,9 @@ describe('Quanto tempo a luz demora: resultado', () => {
     expect(screen.queryByText(/dia ruim/)).not.toBeInTheDocument();
   });
 
-  it('avisa que não é uma previsão, com o caminho para a distribuidora da cidade, a ficha e a troca de cidade', async () => {
+  it('leva à ficha e à troca de cidade', async () => {
     open('#cidade=2304400');
     await findTitle(resultTitle('Fortaleza'));
-    const notice = within(screen.getByRole('complementary', { name: 'Está sem luz agora?' }));
-    expect(notice.getByText('Esta página conta o passado e não diz quando a sua luz volta.')).toBeInTheDocument();
-    expect(notice.getByRole('link', { name: 'Veja como avisar a Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
     expect(screen.getByRole('link', { name: 'Ver a ficha de Fortaleza' })).toHaveAttribute('href', '#m=2304400');
     expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Fortaleza: trocar cidade' })).toHaveAttribute('href', '#tempo-sem-luz');
   });
@@ -178,6 +176,6 @@ describe('Quanto tempo a luz demora: como se chega', () => {
 
   it('pelas páginas de falta de luz', () => {
     open('#sem-luz=enel-ce');
-    expect(screen.getByRole('link', { name: 'Quanto tempo a luz costuma demorar para voltar?' })).toHaveAttribute('href', '#tempo-sem-luz');
+    expect(screen.getByRole('link', { name: 'Veja a chance de a luz voltar' })).toHaveAttribute('href', '#tempo-sem-luz');
   });
 });

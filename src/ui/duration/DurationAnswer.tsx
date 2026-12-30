@@ -4,11 +4,12 @@ import type { Meta } from '../../domain/models/meta.ts';
 import { SOLAR_HASH } from '../../domain/rules/addresses.ts';
 import { durationHash } from '../../domain/rules/duration/links.ts';
 import { periodNote, stateSentence } from '../../domain/rules/duration/phrases.ts';
-import { resultPageTitle, resultTitle, TO_SOLAR } from '../../domain/rules/duration/texts.ts';
+import { NOT_A_FORECAST, resultPageTitle, resultTitle, TO_SOLAR } from '../../domain/rules/duration/texts.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { Note, Paragraph } from '../components/text.tsx';
 import { changeCity } from '../layout/barPlace.ts';
 import { OutageSection } from '../outage/OutageSection.tsx';
+import { type Restoration, RestorationPanel } from '../restoration/RestorationPanel.tsx';
 import { OutageNow } from './OutageNow.tsx';
 
 export interface AnswerFocus {
@@ -21,6 +22,8 @@ interface Props extends AnswerFocus {
   readonly city: string;
   /** Distribuidoras da cidade (códigos). */
   readonly distributors: readonly string[];
+  /** A curva da cidade ou do estado; nula nos dados sem ela. */
+  readonly restoration: Restoration | null;
   /** O número do estado, para comparar; nulo onde ele não existe ou repetiria o da cidade. */
   readonly stateDuration: OutageDuration | null;
   /** Se a página mostra algum número, o período dele aparece. */
@@ -31,9 +34,9 @@ interface Props extends AnswerFocus {
   readonly children: ReactNode;
 }
 
-/** O que a resposta de toda cidade tem em comum: título, estado, aviso, período e os próximos caminhos. */
+/** O que a resposta de toda cidade tem em comum: título, a pergunta de quem está sem luz, estado, período e os próximos caminhos. */
 export function DurationAnswer({
-  meta, city, distributors, stateDuration, hasNumbers, sheet, children, moveFocus, navigationId,
+  meta, city, distributors, restoration, stateDuration, hasNumbers, sheet, children, moveFocus, navigationId,
 }: Props) {
   return (
     <OutageSection
@@ -43,9 +46,10 @@ export function DurationAnswer({
       moveFocus={moveFocus}
       navigationId={navigationId}
     >
+      {restoration !== null && <RestorationPanel codes={distributors} {...restoration} />}
       {children}
       {stateDuration !== null && <Paragraph>{stateSentence(stateDuration, statePhrases(meta.state).in)}</Paragraph>}
-      <OutageNow codes={distributors} />
+      {restoration === null && <OutageNow text={NOT_A_FORECAST} codes={distributors} />}
       {hasNumbers && <Note>{periodNote(meta.sheet)}</Note>}
       <div className="grid justify-items-start">
         <a href={sheet.href} className="inline-block py-[0.55rem] font-bold">{sheet.text}</a>

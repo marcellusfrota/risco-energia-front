@@ -1,6 +1,7 @@
 import type { Chances } from './chances.ts';
 import type { OutageDuration } from './duration.ts';
 import type { Municipality } from './municipality.ts';
+import type { RestorationCurve } from './restoration.ts';
 import type { SeasonEntry } from './season.ts';
 import type { StateOverview } from './state.ts';
 
@@ -30,6 +31,8 @@ export interface PlaceBase {
   readonly highlights: Highlights;
   /** Quanto tempo a luz demora para voltar; nulo com poucas quedas no período. */
   readonly duration: OutageDuration | null;
+  /** Para quem está sem luz agora; nula nos dados anteriores a ela. */
+  readonly restoration: RestorationCurve | null;
 }
 
 export type Place = Municipality | StateOverview;
