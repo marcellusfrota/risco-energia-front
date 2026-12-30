@@ -38,7 +38,13 @@ function Chooser({ cities, first, second, moveFocus, navigationId }: Props & { r
       {/* A lista de cidades abre por cima do que vem depois. */}
       <div className="relative z-10 min-w-0 rounded-card bg-white p-[min(1.25rem,5vw)] wrap-anywhere">
         <div className="@container">
-          <CompareForm cities={cities} address={address} onEdit={() => { setEditedAt(navigationId); }} onAsk={ask} />
+          <CompareForm
+            cities={cities}
+            codes={[first, second]}
+            address={address}
+            onEdit={() => { setEditedAt(navigationId); }}
+            onAsk={ask}
+          />
         </div>
       </div>
       {address.pair !== null && editedAt !== navigationId && (

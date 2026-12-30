@@ -81,6 +81,17 @@ describe('Comparar cidades: a escolha', () => {
     expect(screen.queryByText(CLOSE)).not.toBeInTheDocument();
   });
 
+  it('com as duas já carregadas, a tela vai ao topo antes de o resultado receber o foco, e não depois', async () => {
+    const [toTop, focus] = [vi.spyOn(window, 'scrollTo'), vi.spyOn(HTMLElement.prototype, 'focus')];
+    openCompare(FORTALEZA_SAO_PAULO);
+    await findResult(CLOSE);
+    goTo('#comparar=3550308,2304400');
+    const result = await findResult(CLOSE);
+    expect(result).toHaveFocus();
+    const focused = focus.mock.invocationCallOrder[focus.mock.contexts.lastIndexOf(result)];
+    expect(focused).toBeGreaterThan(Math.max(...toTop.mock.invocationCallOrder));
+  });
+
   it('voltar no navegador limpa os campos e o resultado', async () => {
     openCompare(FORTALEZA_SAO_PAULO);
     await findResult(CLOSE);

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import type { MenuId } from '../../domain/rules/menu.ts';
 import { Icon } from '../components/Icon.tsx';
 import type { IconName } from '../components/iconShapes.tsx';
@@ -30,9 +30,12 @@ export function OutageSection({
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${documentTitle} · Luzômetro`);
 
-  // Como nas outras páginas: o topo e, depois de navegar, o foco no título.
-  useEffect(() => {
+  // Como nas outras páginas: o topo e, depois de navegar, o foco no título. O topo vem antes de qualquer foco: um
+  // resultado que já nasce pronto dentro da página leva a tela até ele, e ela fica lá.
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
+  }, [navigationId, moveFocus]);
+  useEffect(() => {
     if (moveFocus) titleRef.current?.focus();
   }, [navigationId, moveFocus]);
 

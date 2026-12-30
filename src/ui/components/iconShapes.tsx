@@ -128,7 +128,6 @@ export const ICON_SHAPES = {
       <path d="M4 9h16M4 14.5h16M10 9v11" />
     </>
   ),
-  /** Relatório: a folha com a ponta dobrada e as linhas. */
   /** Duas colunas lado a lado, cada uma com a barra dela. */
   comparar: (
     <>
@@ -138,6 +137,7 @@ export const ICON_SHAPES = {
       <path d="M7 16.5V8M17 16.5v-4" />
     </>
   ),
+  /** Relatório: a folha com a ponta dobrada e as linhas. */
   relatorio: (
     <>
       <Accent d="M6 3h8l4.5 4.5V21H6z" />

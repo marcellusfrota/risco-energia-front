@@ -9,7 +9,9 @@ import { useCityCombobox } from '../home/useCityCombobox.ts';
 
 interface Props {
   readonly cities: readonly SearchCity[];
-  /** O que o endereço traz: os campos acompanham quando ele muda. */
+  /** Os códigos do endereço: quando mudam, os campos acompanham. */
+  readonly codes: readonly [first: string | null, second: string | null];
+  /** O que o endereço põe nos campos e o aviso dele. */
   readonly address: AddressChoice;
   /** A pessoa mexeu num campo: o resultado na tela já não é o que ela quer. */
   readonly onEdit: () => void;
@@ -17,12 +19,13 @@ interface Props {
 }
 
 /** As duas cidades e o botão, na mesma linha onde couber. */
-export function CompareForm({ cities, address, onEdit, onAsk }: Props) {
+export function CompareForm({ cities, codes, address, onEdit, onAsk }: Props) {
   const id = useId();
+  const asked = codes.join();
   const firstRef = useRef<HTMLInputElement>(null);
   const secondRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState(address.error);
-  const [shown, setShown] = useState(address);
+  const [shown, setShown] = useState(asked);
   const edited = () => {
     setError(null);
     onEdit();
@@ -30,8 +33,9 @@ export function CompareForm({ cities, address, onEdit, onAsk }: Props) {
   const first = useCityCombobox(cities, edited, { initial: address.typed.first });
   const second = useCityCombobox(cities, edited, { initial: address.typed.second });
   // O endereço mudou (o pedido desta página, voltar ou avançar no navegador): os campos acompanham, sem perder o foco.
-  if (shown !== address) {
-    setShown(address);
+  // Vale o endereço, e não a lista: dados novos não apagam o que a pessoa está digitando.
+  if (shown !== asked) {
+    setShown(asked);
     setError(address.error);
     first.write(address.typed.first);
     second.write(address.typed.second);
