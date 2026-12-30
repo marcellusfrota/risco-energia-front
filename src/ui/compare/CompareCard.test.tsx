@@ -31,6 +31,13 @@ describe('as duas cidades na tela', () => {
     expect(cellsOf(screen.getByRole('table', { name: 'De onde veio a falta de luz' }))[1]).toEqual(['Problemas na própria rede', '53%', '50%']);
   });
 
+  it('na caixa estreita, o canto sem texto sai da grade: cada nome fica em cima da coluna da cidade', () => {
+    show(sobralSide, fortalezaSide);
+    for (const corner of screen.getAllByRole('columnheader', { name: 'O que se compara' })) {
+      expect(corner).toHaveClass('absolute', '@min-[30rem]:static');
+    }
+  });
+
   it('termina com o lugar dentro da cidade, a outra ferramenta e as duas cidades', () => {
     show(sobralSide, fortalezaSide);
     expect(screen.getByText(/antes de fechar negócio, pergunte aos vizinhos/)).toBeInTheDocument();

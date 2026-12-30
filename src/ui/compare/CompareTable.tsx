@@ -13,7 +13,9 @@ interface Props {
 const ROW =
   'grid grid-cols-2 gap-x-4 gap-y-0.5 border-b border-line py-2.5 last:border-b-0 ' +
   '@min-[30rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]';
-const CELL = 'border-0 p-0 whitespace-normal';
+const CELL = 'border-0 p-0 text-balance whitespace-normal';
+/** O canto não tem texto à vista; na caixa estreita ele sai da grade, para não empurrar os nomes das cidades. */
+const CORNER = 'absolute @min-[30rem]:static';
 
 /**
  * As duas cidades em colunas. Na caixa estreita, o assunto ocupa a linha inteira e os dois números ficam embaixo dele. A grade
@@ -24,7 +26,7 @@ export function CompareTable({ names, rows, label, labelledBy }: Props) {
     <table role="table" aria-label={label} aria-labelledby={labelledBy} className="block text-rot">
       <thead className="block">
         <tr role="row" className={ROW}>
-          <th role="columnheader" scope="col" className={CELL}><span className="sr-only">{COMPARED}</span></th>
+          <th role="columnheader" scope="col" className={`${CELL} ${CORNER}`}><span className="sr-only">{COMPARED}</span></th>
           {names.map((name) => <th key={name} role="columnheader" scope="col" className={CELL}>{name}</th>)}
         </tr>
       </thead>
