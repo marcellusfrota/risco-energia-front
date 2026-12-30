@@ -1,4 +1,4 @@
-import { formatMoney } from '../solar/numbers.ts';
+import { formatMoney } from '../../format/numbers.ts';
 import type { StaticSummary } from '../staticSummary.ts';
 import { SUN_TAX_SECTIONS, type SunTaxSection } from './sections.ts';
 import { type PricedDistributor, sunTaxTable, yearShares } from './table.ts';

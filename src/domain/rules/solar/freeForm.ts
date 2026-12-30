@@ -1,7 +1,7 @@
+import { type Range, readNumber } from '../../format/typedNumber.ts';
 import { MAX_NAME_LENGTH } from './draft.ts';
 import type { FreeAppliance } from './items.ts';
-import { MONTHLY_KWH, type Range, USE, WATTS } from './limits.ts';
-import { readNumber } from './numbers.ts';
+import { MONTHLY_KWH, USE, WATTS } from './limits.ts';
 
 /** O formulário do aparelho fora da lista, como a pessoa digitou. */
 export interface FreeForm {

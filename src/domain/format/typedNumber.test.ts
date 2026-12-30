@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BATTERY_KWH, BUDGET, PRICE, QUANTITY, USE, WATTS } from './limits.ts';
-import { formatMoney, parseNumber, readNumber } from './numbers.ts';
+import { BATTERY_KWH, BUDGET, PRICE, QUANTITY, USE, WATTS } from '../rules/solar/limits.ts';
+import { formatMoney } from './numbers.ts';
+import { parseNumber, readNumber } from './typedNumber.ts';
 
 describe('número digitado do jeito brasileiro', () => {
   it.each([

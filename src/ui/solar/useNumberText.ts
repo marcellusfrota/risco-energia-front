@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { formatDecimal } from '../../domain/format/numbers.ts';
-import type { Range } from '../../domain/rules/solar/limits.ts';
-import { readNumber } from '../../domain/rules/solar/numbers.ts';
+import { type Range, readNumber } from '../../domain/format/typedNumber.ts';
 
 interface Options {
   /** O valor que a conta usa; nulo no campo opcional vazio. */

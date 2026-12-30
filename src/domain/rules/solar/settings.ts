@@ -1,4 +1,4 @@
-import type { Range } from './limits.ts';
+import type { Range } from '../../format/typedNumber.ts';
 
 /** Com a rede da rua (híbrido) ou sem ela (off-grid). */
 export type Mode = 'grid' | 'offGrid';

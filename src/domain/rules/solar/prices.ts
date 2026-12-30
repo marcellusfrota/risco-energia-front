@@ -1,6 +1,6 @@
 import { formatDate } from '../../format/dates.ts';
+import { formatMoney } from '../../format/numbers.ts';
 import type { Tariff } from '../../models/tariff.ts';
-import { formatMoney } from './numbers.ts';
 
 /** De onde veio o preço: da ANEEL ou da conta da pessoa. */
 export type PriceSource = 'aneel' | 'own';

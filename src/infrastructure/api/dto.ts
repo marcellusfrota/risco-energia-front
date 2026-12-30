@@ -33,6 +33,17 @@ export interface OutageDurationDto {
   worstDayShare: number;
 }
 
+export interface DayTableDto {
+  weekday: number[];
+  saturday: number[];
+  sunday: number[];
+}
+
+export interface HourProfileDto {
+  hours: DayTableDto;
+  outages: DayTableDto;
+}
+
 export interface RestorationDto {
   stepMinutes: number;
   stillOut: number[];
@@ -83,6 +94,8 @@ export interface StateDto extends PlaceDto {
   medianMunicipalityHours: number | null;
   fewestHours: RankedMunicipalityDto[];
   mostHours: RankedMunicipalityDto[];
+  /** Chegou em dezembro de 2026; a API anterior não o envia. */
+  hourProfile?: HourProfileDto | null;
 }
 
 export interface SeasonScenarioDto {

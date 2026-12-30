@@ -1,6 +1,6 @@
+import { formatMoney } from '../../format/numbers.ts';
 import { plural } from '../../format/text.ts';
 import { budgetTime } from './money.ts';
-import { formatMoney } from './numbers.ts';
 import type { Mode } from './settings.ts';
 
 export const BUDGET_TEXTS = {

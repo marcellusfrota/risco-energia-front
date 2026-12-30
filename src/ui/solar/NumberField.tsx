@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import { keepUnits } from '../../domain/format/text.ts';
-import type { Range } from '../../domain/rules/solar/limits.ts';
+import type { Range } from '../../domain/format/typedNumber.ts';
 import { ERROR, FIELD } from './styles.ts';
 import { useNumberText } from './useNumberText.ts';
 

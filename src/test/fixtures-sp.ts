@@ -5,6 +5,7 @@ import type { Municipality, MunicipalitySummary, StateCities } from '../domain/m
 import type { StateOverview } from '../domain/models/state.ts';
 import type { StateSummary } from '../domain/models/states.ts';
 import type { CityWithoutSheet } from '../domain/models/withoutSheet.ts';
+import { daytimeProfile } from './fixtures-hours.ts';
 import { halvingCurve } from './fixtures-restoration.ts';
 import { forecast, meta } from './fixtures.ts';
 
@@ -96,6 +97,7 @@ export const spState: StateOverview = {
   restoration: halvingCurve,
   fewestHours: [{ code: '3550308', name: 'São Paulo', hours: 6.2 }],
   mostHours: [{ code: '3508504', name: 'Caçapava', hours: 9.5 }],
+  hourProfile: daytimeProfile,
 };
 
 export const spMunicipalities: MunicipalitySummary[] = [

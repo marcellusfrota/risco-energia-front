@@ -1,14 +1,5 @@
+import type { Range } from '../../format/typedNumber.ts';
 import type { ApplianceUsage } from '../../models/appliance.ts';
-
-/** Um intervalo aceito pela calculadora. */
-export interface Range {
-  readonly min: number;
-  readonly max: number;
-  /** O que se pode escrever depois do número, em minúsculas. Qualquer outra palavra é erro. */
-  readonly units?: readonly string[];
-  /** Só números inteiros. */
-  readonly whole?: true;
-}
 
 const WATT = ['w', 'watt', 'watts'];
 const KWH = ['kwh'];
@@ -34,10 +25,6 @@ export const USE: Readonly<Record<ApplianceUsage, Range>> = {
   minutes: { min: 0, max: 24 * 60, units: ['min', 'minuto', 'minutos'] },
   washes: { min: 0, max: 50, units: ['lavagem', 'lavagens'] },
 };
-
-export function isWithin(value: number, { min, max }: Range): boolean {
-  return Number.isFinite(value) && value >= min && value <= max;
-}
 
 /** O valor dentro do intervalo; o que não é número vira o mínimo. */
 export function clamp(value: number, { min, max }: Range): number {

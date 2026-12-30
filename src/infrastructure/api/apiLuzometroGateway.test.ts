@@ -1,6 +1,7 @@
 // Respostas SINTÉTICAS no formato da API /v1, para testar os mapeadores.
 import { describe, expect, it, vi } from 'vitest';
 import { UnexpectedResponseError } from '../../application/errors.ts';
+import type { DayTable } from '../../domain/models/hourProfile.ts';
 import { createHttpClient } from '../http/httpClient.ts';
 import { ApiLuzometroGateway } from './apiLuzometroGateway.ts';
 import type { MetaDto, MunicipalityDto, ShowcaseDto, StateDto } from './dto.ts';
@@ -14,12 +15,17 @@ const place = {
   circuitCount: 2, customers: 900, hours: 10, interruptions: 5, chances,
   monthShares: Array<number>(12).fill(1 / 12), causeShares: [0.4, 0.3, 0.2, 0.1], season, highlights,
 };
+const dayTable = (value: number) => ({ weekday: [value], saturday: [value, 0], sunday: [0, value] }) satisfies DayTable;
+const hourProfile = { hours: dayTable(0.2), outages: dayTable(0.1) };
 const noSheet = { customers: null, hours: null, position: null, chances: null };
 
 const responses: Record<string, unknown> = {
   '/v1/states': {
     items: [{ code: 'sp', abbreviation: 'SP', name: 'São Paulo', municipalityCount: 1, dataUntil: '2026-10-31' }],
   } satisfies StateListDto,
+  '/v1/states/ce': {
+    ...place, municipalityCount: 1, medianMunicipalityHours: 9, fewestHours: [], mostHours: [], hourProfile,
+  } satisfies StateDto,
   '/v1/states/sp': {
     ...place, season: null, highlights: { ...highlights, rainySeasonShare: null },
     municipalityCount: 1, medianMunicipalityHours: 9, fewestHours: [], mostHours: [],
@@ -112,6 +118,11 @@ describe('adaptador da API', () => {
     expect((await gateway.getState({ code: 'sp', name: 'São Paulo' })).duration).toBeNull();
     expect((await gateway.getMunicipality('2304400')).restoration).toEqual({ stepMinutes: 15, stillOut: [1, 0.5, 0.2] });
     expect((await gateway.getState({ code: 'sp', name: 'São Paulo' })).restoration).toBeNull();
+  });
+
+  it('padrão de horário do estado: o da API; nulo quando ela não manda', async () => {
+    expect((await gateway.getState({ code: 'ce', name: 'Ceará' })).hourProfile).toEqual(hourProfile);
+    expect((await gateway.getState({ code: 'sp', name: 'São Paulo' })).hourProfile).toBeNull();
   });
 
   it('lista do estado: cidades com ficha e, à parte, as sem ficha com o motivo', async () => {

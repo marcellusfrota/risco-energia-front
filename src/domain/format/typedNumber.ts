@@ -1,5 +1,16 @@
-import { formatNumber } from '../../format/numbers.ts';
-import { isWithin, type Range } from './limits.ts';
+/** Um intervalo aceito num campo de número. */
+export interface Range {
+  readonly min: number;
+  readonly max: number;
+  /** O que se pode escrever depois do número, em minúsculas. Qualquer outra palavra é erro. */
+  readonly units?: readonly string[];
+  /** Só números inteiros. */
+  readonly whole?: true;
+}
+
+export function isWithin(value: number, { min, max }: Range): boolean {
+  return Number.isFinite(value) && value >= min && value <= max;
+}
 
 const THOUSANDS = /^[1-9]\d{0,2}(\.\d{3})+$/;
 const DECIMAL = /^(\d+(\.\d*)?|\.\d+)$/;
@@ -32,9 +43,4 @@ export function readNumber(text: string, range: Range): number | null {
   const value = parseNumber(isUnit ? clean.slice(0, -word.length) : clean);
   if (value === null || !isWithin(value, range)) return null;
   return range.whole === true && !Number.isInteger(value) ? null : value;
-}
-
-/** Reais; sem centavos, a não ser que peçam. */
-export function formatMoney(value: number, digits = 0): string {
-  return `R$ ${formatNumber(value, digits)}`;
 }

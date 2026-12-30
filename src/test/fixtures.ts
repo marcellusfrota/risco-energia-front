@@ -5,6 +5,7 @@ import type { CityWithoutSheet } from '../domain/models/withoutSheet.ts';
 import type { SeasonEntry, SeasonOutlook } from '../domain/models/season.ts';
 import type { Showcase } from '../domain/models/showcase.ts';
 import type { StateOverview } from '../domain/models/state.ts';
+import { daytimeProfile } from './fixtures-hours.ts';
 import { halvingCurve } from './fixtures-restoration.ts';
 
 export const forecast: ForecastCalendar = {
@@ -124,6 +125,7 @@ export const state: StateOverview = {
   restoration: halvingCurve,
   fewestHours: [{ code: '2300101', name: 'Abaiara', hours: 4.5 }],
   mostHours: [{ code: '2304400', name: 'Fortaleza', hours: 20 }],
+  hourProfile: daytimeProfile,
 };
 
 export const municipalities: MunicipalitySummary[] = [

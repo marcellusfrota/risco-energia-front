@@ -1,7 +1,8 @@
+import { isWithin, type Range } from '../../format/typedNumber.ts';
 import type { ApplianceUsage } from '../../models/appliance.ts';
 import { isInHours, type Item } from './items.ts';
 import {
-  BATTERY_KWH, BUDGET, isWithin, MAX_ITEMS, MONTHLY_KWH, OUTAGE_HOURS, PANEL_WATTS, PRICE, QUANTITY, type Range, USE, WATTS,
+  BATTERY_KWH, BUDGET, MAX_ITEMS, MONTHLY_KWH, OUTAGE_HOURS, PANEL_WATTS, PRICE, QUANTITY, USE, WATTS,
 } from './limits.ts';
 import { DEFAULT_SETTINGS, type Settings } from './settings.ts';
 

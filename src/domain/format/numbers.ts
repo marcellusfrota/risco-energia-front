@@ -13,6 +13,11 @@ export function formatDecimal(x: number, maximum = 2): string {
   return x.toLocaleString('pt-BR', { maximumFractionDigits: maximum });
 }
 
+/** Reais; sem centavos, a não ser que peçam. */
+export function formatMoney(value: number, digits = 0): string {
+  return `R$ ${formatNumber(value, digits)}`;
+}
+
 export function formatInteger(x: Maybe): string {
   return x == null ? UNKNOWN : Math.round(x).toLocaleString('pt-BR');
 }

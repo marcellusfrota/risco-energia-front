@@ -1,9 +1,10 @@
+import type { DayTable, HourProfile } from '../../domain/models/hourProfile.ts';
 import type { Municipality } from '../../domain/models/municipality.ts';
 import type { PlaceBase } from '../../domain/models/place.ts';
 import type { SeasonEntry } from '../../domain/models/season.ts';
 import type { StateOverview } from '../../domain/models/state.ts';
 import type { StateRef } from '../../domain/models/states.ts';
-import type { MunicipalityDto, SeasonEntryDto, StateDto } from './dto.ts';
+import type { DayTableDto, HourProfileDto, MunicipalityDto, SeasonEntryDto, StateDto } from './dto.ts';
 
 function mapSeasonEntry(dto: SeasonEntryDto | null): SeasonEntry | null {
   if (!dto) return null;
@@ -34,6 +35,12 @@ function mapPlaceBase(dto: StateDto | MunicipalityDto, code: string, name: strin
   };
 }
 
+const mapDayTable = (dto: DayTableDto): DayTable => ({ weekday: [...dto.weekday], saturday: [...dto.saturday], sunday: [...dto.sunday] });
+
+function mapHourProfile(dto: HourProfileDto | null | undefined): HourProfile | null {
+  return dto ? { hours: mapDayTable(dto.hours), outages: mapDayTable(dto.outages) } : null;
+}
+
 /** A rota do estado não traz o código nem o nome: vêm da lista dos estados (`#m=sp`). */
 export function mapState(dto: StateDto, ref: StateRef): StateOverview {
   return {
@@ -43,6 +50,7 @@ export function mapState(dto: StateDto, ref: StateRef): StateOverview {
     medianMunicipalityHours: dto.medianMunicipalityHours,
     fewestHours: dto.fewestHours.map((m) => ({ ...m })),
     mostHours: dto.mostHours.map((m) => ({ ...m })),
+    hourProfile: mapHourProfile(dto.hourProfile),
   };
 }
 

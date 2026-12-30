@@ -1,9 +1,8 @@
-import { formatDecimal, formatInteger } from '../../format/numbers.ts';
+import { formatDecimal, formatInteger, formatMoney } from '../../format/numbers.ts';
 import { plural } from '../../format/text.ts';
 import { sharedEnergyCost } from './creditRules.ts';
 import { batteryTime, sunlessDays } from './labels.ts';
 import type { BillRange } from './money.ts';
-import { formatMoney } from './numbers.ts';
 import type { Panels } from './panels.ts';
 import type { GridSystem, OffGridSystem, SolarInput, SolarResult } from './result.ts';
 import type { Settings } from './settings.ts';
