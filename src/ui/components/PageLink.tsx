@@ -1,4 +1,5 @@
 import { BUTTON_TEXT_LIMIT, OUTLINE_BUTTON } from './buttonStyles.ts';
+import { SOLID_BUTTON } from './formStyles.ts';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './iconShapes.tsx';
 import { pageIcon } from './pageIcon.ts';
@@ -10,8 +11,12 @@ interface Props {
   readonly icon?: IconName;
   /** `id` de um texto lido junto com o botão. */
   readonly describedBy?: string;
+  /** Botão cheio, para a ação principal de um cartão. */
+  readonly solid?: boolean;
   readonly children: string;
 }
+
+const SOLID_LINK = `${SOLID_BUTTON} inline-flex min-w-0 items-center gap-2 py-1 wrap-anywhere no-underline hover:text-white`;
 
 /** Para quem escreve a página: o texto comprido aparece como erro nos testes e no desenvolvimento, nunca no site publicado. */
 function checkLength(text: string) {
@@ -21,12 +26,12 @@ function checkLength(text: string) {
 }
 
 /** O caminho para outra página: botão com ícone quando ela pede algo da pessoa, link simples quando é só texto. */
-export function PageLink({ href, icon, describedBy, children }: Props) {
+export function PageLink({ href, icon, describedBy, solid = false, children }: Props) {
   const ofPage = pageIcon(href);
   if (ofPage === null) return <TextLink href={href}>{children}</TextLink>;
   checkLength(children);
   return (
-    <a href={href} aria-describedby={describedBy} className={`${OUTLINE_BUTTON} justify-self-start`}>
+    <a href={href} aria-describedby={describedBy} className={`${solid ? SOLID_LINK : OUTLINE_BUTTON} justify-self-start`}>
       <Icon name={icon ?? ofPage} className="size-5" />
       {children}
     </a>

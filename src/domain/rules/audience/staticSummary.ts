@@ -15,9 +15,8 @@ export function audienceSummary({ title, documentTitle, description, lead, ready
     description,
     heading: title,
     // Sem a etiqueta da tela, cada ferramenta diz que ainda não existe.
-    intro: [...lead, ...ready.map((tool) => `${tool.title} ${tool.text.join(' ')}`), ...upcoming.map((tool) => `${COMING_SOON}: ${tool.title}. ${tool.text}`)],
-    links: [...ready, ...sections]
-      .flatMap((section) => section.links ?? [])
+    intro: [...lead, ...ready.map((tool) => `${tool.title} ${tool.text}`), ...upcoming.map((tool) => `${COMING_SOON}: ${tool.title}. ${tool.text}`)],
+    links: [...ready.map((tool) => tool.link), ...sections.flatMap((section) => section.links ?? [])]
       .filter(({ href }) => href.startsWith('#'))
       .map(({ href, text }) => ({ href: pathOf(href), text })),
     paragraphs: [

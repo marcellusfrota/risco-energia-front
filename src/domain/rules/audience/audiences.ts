@@ -1,4 +1,4 @@
-import { BUSINESS_HASH, CITY_HALLS_HASH, COMPANIES_HASH, RIGHTS_HASH, SEARCH_HASH } from '../addresses.ts';
+import { BUSINESS_HASH, CITY_HALLS_HASH, COMPANIES_HASH, SEARCH_HASH } from '../addresses.ts';
 import { BUSINESS_NAME } from '../business/texts.ts';
 import { distributorsHash } from '../distributor/addresses.ts';
 import { durationHash } from '../duration/links.ts';
@@ -6,7 +6,14 @@ import { DURATION_BUTTON } from '../duration/texts.ts';
 import { outageHash } from '../outage/links.ts';
 import { OUTAGE_TITLE } from '../outage/texts.ts';
 import { CONTACT_EMAIL } from '../privacy/policy.ts';
-import type { TextSection } from '../textSection.ts';
+import type { SectionLink, TextSection } from '../textSection.ts';
+
+/** Uma ferramenta que já funciona: o que ela responde, em uma frase, e o botão. */
+export interface ReadyTool {
+  readonly title: string;
+  readonly text: string;
+  readonly link: SectionLink;
+}
 
 /** Uma ferramenta que ainda não existe: o nome e o que ela vai fazer. */
 export interface UpcomingTool {
@@ -14,7 +21,7 @@ export interface UpcomingTool {
   readonly text: string;
 }
 
-/** A página de um público: o que ela vai ter e o que já dá para consultar. */
+/** A página de um público: as ferramentas prontas, as que vêm aí e os textos do fim. */
 export interface Audience {
   readonly kind: 'companies' | 'cityHalls';
   readonly hash: string;
@@ -26,7 +33,7 @@ export interface Audience {
   readonly description: string;
   readonly lead: readonly string[];
   /** As ferramentas feitas para este público que já funcionam. */
-  readonly ready: readonly TextSection[];
+  readonly ready: readonly ReadyTool[];
   readonly upcoming: readonly UpcomingTool[];
   readonly sections: readonly TextSection[];
 }
@@ -38,8 +45,6 @@ const COVERAGE =
 const ESTIMATES =
   'São estimativas feitas com dados públicos da ANEEL, que saem com cerca de dois meses de atraso: não são aviso de que vai faltar luz.';
 const PLACE = 'Os números valem para a cidade como um todo, não para um endereço.';
-const DURATION_LINK = { href: durationHash(), text: DURATION_BUTTON };
-const SEARCH_LINK = { href: SEARCH_HASH, text: 'Consultar uma cidade' };
 const CONTACT = { href: `mailto:${CONTACT_EMAIL}`, text: CONTACT_EMAIL };
 
 export const COMPANIES: Audience = {
@@ -56,10 +61,8 @@ export const COMPANIES: Audience = {
   ready: [
     {
       title: 'Quanto de gerador ou bateria basta?',
-      text: [
-        'Informe a cidade, as vendas do mês e o horário em que você abre. A conta mostra quantas horas de reserva bastam na maioria das quedas e quanto você vende no tempo sem luz.',
-      ],
-      links: [{ href: BUSINESS_HASH, text: BUSINESS_NAME }],
+      text: 'Veja quantas horas de reserva bastam na maioria das quedas e quanto você vende no tempo sem luz.',
+      link: { href: BUSINESS_HASH, text: BUSINESS_NAME },
     },
   ],
   upcoming: [
@@ -69,16 +72,6 @@ export const COMPANIES: Audience = {
     },
   ],
   sections: [
-    {
-      title: 'O que já dá para consultar',
-      text: ['De cada cidade, você vê as horas sem luz, as causas e a chance de faltar luz.', COVERAGE],
-      links: [
-        SEARCH_LINK,
-        DURATION_LINK,
-        { href: distributorsHash(), text: 'Os números de cada distribuidora' },
-        { href: RIGHTS_HASH, text: 'As regras da ANEEL para quem fica sem luz' },
-      ],
-    },
     { title: 'Como ler os números', text: [PLACE, ESTIMATES] },
     { title: 'Ajude a escolher', text: ['Que conta faria diferença no seu negócio? Escreva para nós.'], links: [CONTACT] },
   ],
@@ -112,8 +105,8 @@ export const CITY_HALLS: Audience = {
       title: 'O que já dá para consultar',
       text: ['De cada cidade, você vê as horas sem luz, as causas e a posição no estado.', COVERAGE],
       links: [
-        SEARCH_LINK,
-        DURATION_LINK,
+        { href: SEARCH_HASH, text: 'Consultar uma cidade' },
+        { href: durationHash(), text: DURATION_BUTTON },
         { href: outageHash(), text: OUTAGE_TITLE },
         { href: distributorsHash(), text: 'Os números da distribuidora que atende o município' },
       ],

@@ -1,4 +1,5 @@
 import type { Audience } from '../../domain/rules/audience/audiences.ts';
+import { ReadyTools } from '../audience/ReadyTools.tsx';
 import { UpcomingTools } from '../audience/UpcomingTools.tsx';
 import type { IconName } from '../components/iconShapes.tsx';
 import { Paragraph } from '../components/text.tsx';
@@ -28,7 +29,7 @@ export function AudiencePage({ audience, moveFocus, navigationId }: Props) {
       {audience.lead.map((paragraph) => (
         <Paragraph key={paragraph}>{paragraph}</Paragraph>
       ))}
-      <TextSections sections={audience.ready} />
+      <ReadyTools tools={audience.ready} />
       <UpcomingTools tools={audience.upcoming} />
       <TextSections sections={audience.sections} />
     </OutageSection>

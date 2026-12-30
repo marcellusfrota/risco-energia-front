@@ -4,7 +4,7 @@ export const FIELD =
   'aria-invalid:border-ink aria-invalid:bg-paper disabled:border-line disabled:bg-track disabled:text-ink-2';
 
 export const SOLID_BUTTON =
-  'min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-5 text-rot font-bold text-white hover:bg-data-dark disabled:cursor-default ' +
+  'min-h-12 cursor-pointer rounded-[0.7rem] bg-data px-[min(1.25rem,6vw)] text-rot font-bold text-white hover:bg-data-dark disabled:cursor-default ' +
   'disabled:bg-track disabled:text-ink-2';
 
 /** Ação secundária, com cara de link e altura para o toque. */

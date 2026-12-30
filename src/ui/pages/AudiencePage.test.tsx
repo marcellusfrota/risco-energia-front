@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../app/App.tsx';
 import { DataUnavailableError } from '../../application/errors.ts';
-import { AUDIENCES } from '../../domain/rules/audience/audiences.ts';
+import { AUDIENCES, COMPANIES } from '../../domain/rules/audience/audiences.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
@@ -33,7 +33,7 @@ describe.each(AUDIENCES.map((audience) => [audience.name, audience] as const))('
       expect(li).toHaveTextContent('Em breve');
       expect(within(li).queryByRole('link')).not.toBeInTheDocument();
     }
-    const expected = [...audience.ready, ...audience.sections].flatMap((section) => section.links ?? []).map((link) => link.href);
+    const expected = [...audience.ready.map((tool) => tool.link), ...audience.sections.flatMap((section) => section.links ?? [])].map((link) => link.href);
     expect(main.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(expected);
   });
 
@@ -42,4 +42,12 @@ describe.each(AUDIENCES.map((audience) => [audience.name, audience] as const))('
     open('');
     expect(screen.getByRole('heading', { level: 1, name: audience.title })).toBeInTheDocument();
   });
+});
+
+it('para empresas, a ferramenta pronta fica num cartão com o texto e o botão dentro, sem "Em breve"', () => {
+  open(COMPANIES.hash);
+  const card = screen.getByRole('region', { name: 'Quanto de gerador ou bateria basta?' });
+  expect(card).toHaveTextContent('Veja quantas horas de reserva bastam na maioria das quedas e quanto você vende no tempo sem luz.');
+  expect(within(card).getByRole('link', { name: 'Prepare seu negócio' })).toHaveAttribute('href', '#prepare-seu-negocio');
+  expect(card).not.toHaveTextContent('Em breve');
 });
