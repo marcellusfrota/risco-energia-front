@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { SOLAR_HASH } from '../../domain/rules/addresses.ts';
 import { SUN_TAX_SECTIONS, type SunTaxSectionId } from '../../domain/rules/sunTax/sections.ts';
 import { SUN_TAX_DISCLAIMER, SUN_TAX_SUMMARY, SUN_TAX_TITLE, TO_CALCULATOR } from '../../domain/rules/sunTax/texts.ts';
-import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
+import { PageLink } from '../components/PageLink.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { ArticleSection } from '../sunTax/ArticleSection.tsx';
@@ -29,7 +29,7 @@ export function SunTaxPage(focus: Props) {
         {SUN_TAX_SECTIONS.map((section) => (
           <ArticleSection key={section.id} section={section}>{TABLES[section.id]}</ArticleSection>
         ))}
-        <a href={SOLAR_HASH} className={`${OUTLINE_BUTTON} justify-self-start`}>{TO_CALCULATOR}</a>
+        <PageLink href={SOLAR_HASH}>{TO_CALCULATOR}</PageLink>
         <Note>{SUN_TAX_DISCLAIMER}</Note>
       </div>
     </OutageSection>

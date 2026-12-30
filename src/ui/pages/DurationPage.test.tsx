@@ -39,8 +39,7 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     expect(document.title).toBe(`${TITLE} · Luzômetro`);
     expect(await screen.findByRole('combobox', { name: CITY })).toBeInTheDocument();
     const notice = within(screen.getByRole('complementary', { name: 'Está sem luz agora?' }));
-    expect(notice.getByText(/^Escolha a sua cidade e diga desde que horas\./)).toBeInTheDocument();
-    expect(notice.getByRole('link', { name: 'Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    expect(notice.getByRole('link', { name: 'Ver a chance de a luz voltar' })).toHaveAttribute('href', '#sem-luz');
     expect(document.querySelector('[rel~="sponsored"]')).toBeNull();
   });
 
@@ -54,7 +53,7 @@ describe('Quanto tempo a luz demora: escolha da cidade', () => {
     // Fora do rodapé, que leva a esta página em todo lugar.
     const others = screen.getAllByRole('link').filter((link) => link.closest('footer') === null && link.getAttribute('href') === '#tempo-sem-luz');
     expect(others.map((link) => link.textContent)).toEqual(['Fortaleza: trocar cidade']);
-    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Quer ter luz quando ela falta? Calcule painéis e baterias' }))
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Calcular painéis e baterias' }))
       .toHaveAttribute('href', '#calculadora-solar');
     await waitFor(() => { expect(title).toHaveFocus(); });
   });
@@ -98,9 +97,14 @@ describe('Quanto tempo a luz demora: resultado', () => {
     expect(screen.queryByText(/dia ruim/)).not.toBeInTheDocument();
   });
 
-  it('leva à ficha e à troca de cidade', async () => {
+  it('leva à chance de a luz voltar, antes dos números, à ficha e à troca de cidade', async () => {
     open('#cidade=2304400');
     await findTitle(resultTitle('Fortaleza'));
+    const chance = screen.getByRole('link', { name: 'Ver a chance de a luz voltar' });
+    await waitFor(() => { expect(chance).toHaveAttribute('href', '#sem-luz=enel-ce'); });
+    const numbers = screen.getByRole('figure', { name: 'Em quanto tempo a luz voltou' });
+    expect(chance.compareDocumentPosition(numbers) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByLabelText('Desde que horas?')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver a ficha de Fortaleza' })).toHaveAttribute('href', '#m=2304400');
     expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Fortaleza: trocar cidade' })).toHaveAttribute('href', '#tempo-sem-luz');
   });
@@ -171,11 +175,6 @@ describe('Quanto tempo a luz demora: como se chega', () => {
 
   it('pela tela de horas da cidade, já com ela escolhida', async () => {
     open('#m=2304400');
-    expect(await screen.findByRole('link', { name: 'Quanto tempo a luz demora para voltar em Fortaleza?' })).toHaveAttribute('href', '#cidade=2304400');
-  });
-
-  it('pelas páginas de falta de luz', () => {
-    open('#sem-luz=enel-ce');
-    expect(screen.getByRole('link', { name: 'Veja a chance de a luz voltar' })).toHaveAttribute('href', '#tempo-sem-luz');
+    expect(await screen.findByRole('link', { name: 'Quanto tempo sem luz?' })).toHaveAttribute('href', '#cidade=2304400');
   });
 });

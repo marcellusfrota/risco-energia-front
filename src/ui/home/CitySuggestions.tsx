@@ -6,6 +6,8 @@ interface Props {
   readonly suggestions: readonly SearchCity[];
   /** Índice da sugestão ativa (setas do teclado); -1 sem nenhuma. */
   readonly active: number;
+  /** Como cada cidade aparece; sem isto, com a sigla do estado. */
+  readonly labelOf?: (city: SearchCity) => string;
   readonly onPick: (city: SearchCity) => void;
 }
 
@@ -25,11 +27,11 @@ function keepVisible(list: HTMLUListElement, active: number) {
 }
 
 /**
- * Lista de sugestões da busca, sempre com a sigla do estado ("Lagoinha (SP)"): com mais estados,
+ * Lista de sugestões da busca, com a sigla do estado ("Lagoinha (SP)"): com mais estados,
  * nomes iguais se distinguem. O foco fica no campo (o teclado age nele, pelo `aria-activedescendant`);
  * o clique ou o toque escolhem a cidade, e o `mousedown` sem efeito evita tirar o foco do campo antes.
  */
-export function CitySuggestions({ id, suggestions, active, onPick }: Props) {
+export function CitySuggestions({ id, suggestions, active, labelOf = searchLabel, onPick }: Props) {
   const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (listRef.current) keepVisible(listRef.current, active);
@@ -56,7 +58,7 @@ export function CitySuggestions({ id, suggestions, active, onPick }: Props) {
           onClick={() => { onPick(city); }}
           className={`cursor-pointer px-4 py-3 text-txt ${index === active ? 'bg-data text-white' : 'text-ink hover:bg-track'}`}
         >
-          {searchLabel(city)}
+          {labelOf(city)}
         </li>
       ))}
     </ul>

@@ -1,8 +1,8 @@
 import { NOT_FOUND } from '../../domain/rules/notFound.ts';
-import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
-import { Icon } from '../components/Icon.tsx';
+import { LinkRow } from '../components/LinkRow.tsx';
+import { PageLink } from '../components/PageLink.tsx';
 import { Paragraph } from '../components/text.tsx';
-import { OutageButton } from '../home/OutageButton.tsx';
+import { OutageButton } from '../outage/OutageButton.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 
 interface Props {
@@ -21,13 +21,10 @@ export function NotFoundPage({ moveFocus, navigationId }: Props) {
       navigationId={navigationId}
     >
       <Paragraph>{NOT_FOUND.text}</Paragraph>
-      <div className="flex flex-wrap gap-3">
-        <a href={NOT_FOUND.search.href} className={OUTLINE_BUTTON}>
-          <Icon name="buscar" className="size-[1.2em]" />
-          {NOT_FOUND.search.text}
-        </a>
+      <LinkRow>
+        <PageLink href={NOT_FOUND.search.href}>{NOT_FOUND.search.text}</PageLink>
         <OutageButton />
-      </div>
+      </LinkRow>
     </OutageSection>
   );
 }

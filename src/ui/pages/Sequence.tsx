@@ -39,7 +39,8 @@ export function Sequence({ data, screen, moveFocus, navigationId }: SequenceProp
   const current = useCurrentScreen(containerRef, target ?? first, isScreenId, (id) => placeHash(place.code, id));
   const label = placeLabel(place);
   useDocumentTitle(`${label} · Luzômetro`);
-  usePageDistributors((place.kind === 'state' ? meta : place).distributors.map((d) => d.code));
+  const isCity = place.kind === 'municipality';
+  usePageDistributors((isCity ? place : meta).distributors.map((d) => d.code), isCity ? place.code : null);
   useSequenceArrival({
     navigationId, target, first, moveFocus, announcement: `${label}: ${order.length} telas. Role para avançar.`,
   });

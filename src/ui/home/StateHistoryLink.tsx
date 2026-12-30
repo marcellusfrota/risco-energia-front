@@ -1,7 +1,7 @@
 import type { StateSummary } from '../../domain/models/states.ts';
 import { placeHash } from '../../domain/rules/addresses.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
-import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
+import { PageLink } from '../components/PageLink.tsx';
 
 interface Props {
   readonly state: StateSummary;
@@ -17,13 +17,8 @@ interface Props {
  */
 export function StateHistoryLink({ state, soleCity, noteId }: Props) {
   return (
-    <a
-      href={placeHash(soleCity ?? state.code)}
-      aria-describedby={soleCity === null ? undefined : noteId}
-      className={OUTLINE_BUTTON}
-    >
+    <PageLink href={placeHash(soleCity ?? state.code)} {...(soleCity !== null && { describedBy: noteId })}>
       {`Ver histórico ${statePhrases(state).nameOf}`}
-      <span aria-hidden="true">→</span>
-    </a>
+    </PageLink>
   );
 }

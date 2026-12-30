@@ -33,7 +33,7 @@ describe('Direitos e regras', () => {
     expect(titles).toEqual(RIGHT_TOPICS.map((topic) => topic.title));
     expect(main.getByText(RIGHTS_DISCLAIMER)).toBeInTheDocument();
     expect(main.getByText(RIGHTS_OTHER)).toBeInTheDocument();
-    expect(main.getByRole('link', { name: 'Está sem luz? Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    expect(main.getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
     expect(main.getByRole('link', { name: 'Tem painel solar? Entenda a taxação do sol' })).toHaveAttribute('href', '#taxacao-do-sol');
     expect(document.title).toBe('Seus direitos quando falta luz · Luzômetro');
   });

@@ -1,24 +1,18 @@
-import { NOW_TITLE } from '../../domain/rules/restoration/texts.ts';
-import { warnLinks } from '../../domain/rules/outage/links.ts';
+import { NOW_TITLE, TO_CHANCE } from '../../domain/rules/restoration/texts.ts';
+import { PageLink } from '../components/PageLink.tsx';
+import { useOutageHref } from '../outage/OutageEntry.tsx';
 
-interface Props {
-  readonly text: string;
-  readonly codes: readonly string[];
-}
-
-/** Para quem está sem luz agora, onde não dá para perguntar desde quando: o que fazer e o caminho para avisar a distribuidora. */
-export function OutageNow({ text, codes }: Props) {
+/** Para quem está sem luz agora: estas páginas contam o passado, e a chance de a luz voltar fica em "Estou sem luz". */
+export function OutageNow() {
   return (
-    <aside aria-labelledby="titulo-sem-luz-agora" className="grid gap-1 rounded-card border-l-4 border-sun bg-white px-5 py-4 text-note">
+    <aside
+      aria-labelledby="titulo-sem-luz-agora"
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-card border-l-4 border-sun bg-white px-5 py-4"
+    >
       <h2 id="titulo-sem-luz-agora" className="font-bold">
         {NOW_TITLE}
       </h2>
-      <p>{text}</p>
-      {warnLinks(codes).map((link) => (
-        <a key={link.href} href={link.href} className="inline-block justify-self-start py-[0.55rem] font-bold">
-          {link.text}
-        </a>
-      ))}
+      <PageLink href={useOutageHref()}>{TO_CHANCE}</PageLink>
     </aside>
   );
 }

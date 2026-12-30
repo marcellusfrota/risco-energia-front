@@ -37,7 +37,7 @@ describe('sem internet', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(NO_INTERNET);
     const main = within(screen.getByRole('main'));
-    expect(main.getByRole('link', { name: /Está sem luz\? Veja como avisar/ })).toHaveAttribute('href', '#sem-luz');
+    expect(main.getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
     expect(main.getByRole('link', { name: 'Veja seus direitos quando falta luz' })).toHaveAttribute('href', '#direitos');
     expect(main.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
   });

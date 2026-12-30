@@ -2,12 +2,12 @@
 
 > Estimativas de quanto, quando e por que falta energia em cada município do Ceará, do Distrito Federal, do Espírito Santo e de São Paulo, com a chance de uma interrupção relevante na próxima semana e no próximo mês. Projeto independente de pesquisa, feito com dados públicos, sem relação com as distribuidoras nem com a ANEEL.
 
-Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja como avisar a sua distribuidora em https://luzometro.com.br/sem-luz: cada página traz os canais oficiais dela, com a fonte e a data da conferência. O Luzômetro não sabe se há falta de energia neste momento nem registra a falta.
+Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja como avisar a sua distribuidora em https://luzometro.com.br/sem-luz: cada página traz os canais oficiais dela, com a fonte e a data da conferência. Na mesma página, a pessoa informa a cidade e desde que horas está sem luz e vê a chance de ela voltar em cerca de 2 e de 4 horas. É uma estimativa feita com as quedas passadas da cidade e do estado, sem informação da rede em tempo real. O Luzômetro não sabe se há falta de energia neste momento nem registra a falta.
 
 ### O que o site mostra, para cada estado e para cada município com ficha própria
 
 - Horas sem energia por consumidor no último ano com dados e interrupções por consumidor. A conta é parecida com o DEC da ANEEL, mas não aplica todos os critérios oficiais, como os expurgos; por isso os valores são diferentes dos oficiais. No Distrito Federal e no Espírito Santo, como no DEC, só entram interrupções de 3 minutos ou mais; no Ceará e em São Paulo entram todas.
-- Em quanto tempo a luz voltou nas quedas do mesmo período: até 1 hora, de 1 a 4, de 4 a 8 e mais de 8 horas, em https://luzometro.com.br/tempo-sem-luz. Nos quatro estados, só entram interrupções não programadas de 3 minutos ou mais. Quem está sem luz informa desde que horas e vê a chance de ela voltar em cerca de 2 e de 4 horas. É uma estimativa feita com as quedas passadas da cidade e do estado, sem informação da rede em tempo real.
+- Em quanto tempo a luz voltou nas quedas do mesmo período: até 1 hora, de 1 a 4, de 4 a 8 e mais de 8 horas, em https://luzometro.com.br/tempo-sem-luz. Nos quatro estados, só entram interrupções não programadas de 3 minutos ou mais.
 - A posição do município entre os do estado.
 - Os dados tratam o Distrito Federal como uma cidade só, Brasília: Taguatinga, Ceilândia e as outras regiões entram no mesmo número.
 - Os meses do ano em que a energia mais falta e as causas mais comuns.

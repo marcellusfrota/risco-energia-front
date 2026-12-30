@@ -1,19 +1,17 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LastDistributorStore } from '../../application/ports/lastDistributor.ts';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { OutageMemory } from '../../application/ports/outageMemory.ts';
 import { App } from '../../app/App.tsx';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { fortaleza } from '../../test/fixtures.ts';
+import { outageMemory } from '../../test/outageMemory.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 
-function memory(initial: string | null = null) {
-  let code = initial;
-  return { load: () => code, save: vi.fn((next: string) => { code = next; }) } satisfies LastDistributorStore;
-}
+const memory = (distributor: string | null = null) => outageMemory({ distributor });
 
-function open(hash: string, lastDistributor?: LastDistributorStore, gateway = fakeGateway()) {
+function open(hash: string, remembered?: OutageMemory, gateway = fakeGateway()) {
   window.history.replaceState(null, '', `/${hash}`);
-  return renderWithProviders(<App />, gateway, undefined, undefined, lastDistributor);
+  return renderWithProviders(<App />, gateway, undefined, undefined, remembered);
 }
 
 const footer = () => within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Estou sem luz' });
@@ -44,7 +42,7 @@ describe('"Estou sem luz" direto na distribuidora', () => {
   it('cidade ou estado com mais de uma distribuidora: a escolha, mesmo com uma lembrada', async () => {
     const distributors = [{ code: 'enel_sp', name: 'Enel SP' }, { code: 'edp_sp', name: 'EDP SP' }];
     open('#cidade=2304400', memory('enel_sp'), fakeGateway({ getMunicipality: () => Promise.resolve({ ...fortaleza, distributors }) }));
-    await screen.findByRole('region', { name: 'Está sem luz agora?' });
+    await screen.findByRole('complementary', { name: 'Está sem luz agora?' });
     await goesTo('#sem-luz');
   });
 
@@ -56,7 +54,7 @@ describe('"Estou sem luz" direto na distribuidora', () => {
     expect(tile()).toHaveAttribute('href', '#sem-luz');
     window.location.hash = '#sem-luz=enel-sp';
     await screen.findByRole('heading', { level: 1, name: 'Sem luz na área da Enel SP' });
-    await waitFor(() => { expect(store.save).toHaveBeenCalledWith('enel_sp'); });
+    await waitFor(() => { expect(store.distributor.load()).toBe('enel_sp'); });
     window.location.hash = '#inicio';
     await screen.findByRole('heading', { name: /ferramentas/ });
     await waitFor(() => { expect(tile()).toHaveAttribute('href', '#sem-luz=enel-sp'); });
@@ -67,7 +65,8 @@ describe('"Estou sem luz" direto na distribuidora', () => {
     const store = memory('enel_ce');
     open('#m=3550308', store);
     await goesTo('#sem-luz=enel-sp');
-    expect(store.save).not.toHaveBeenCalled();
+    expect(store.distributor.load()).toBe('enel_ce');
+    expect(store.city.load()).toBeNull();
   });
 
   it('trocar de distribuidora leva à escolha, que não volta sozinha para a lembrada', async () => {

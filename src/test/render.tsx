@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import type { AppInstaller } from '../application/ports/appInstaller.ts';
-import type { LastDistributorStore } from '../application/ports/lastDistributor.ts';
 import type { LuzometroGateway } from '../application/ports/luzometroGateway.ts';
+import type { OutageMemory } from '../application/ports/outageMemory.ts';
 import type { SolarDraftStore } from '../application/ports/solarDraft.ts';
 import { AppProviders } from '../app/providers.tsx';
 import { createQueryClient } from '../application/queryClient.ts';
@@ -14,7 +14,7 @@ export function renderWithProviders(
   gateway: LuzometroGateway = fakeGateway(),
   installer?: AppInstaller,
   solarDraft?: SolarDraftStore,
-  lastDistributor?: LastDistributorStore,
+  outageMemory?: OutageMemory,
 ) {
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retry: false } });
@@ -26,7 +26,7 @@ export function renderWithProviders(
         queryClient={queryClient}
         {...(installer && { installer })}
         {...(solarDraft && { solarDraft })}
-        {...(lastDistributor && { lastDistributor })}
+        {...(outageMemory && { outageMemory })}
       >
         {ui}
       </AppProviders>,

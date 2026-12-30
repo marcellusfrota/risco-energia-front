@@ -61,10 +61,11 @@ describe('link das distribuidoras', () => {
 
   it('a cidade ganha o caminho de quem está sem luz; o estado, não', () => {
     const { unmount } = renderWithProviders(<HoursScreen data={sequenceData()} />);
-    expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a Enel CE' })).toHaveAttribute('href', '#sem-luz=enel-ce');
+    // Qual distribuidora, quem diz é a página da cidade (OutageEntry.test.tsx).
+    expect(screen.getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
     unmount();
     renderWithProviders(<HoursScreen data={sequenceData(state)} />);
-    expect(screen.queryByRole('link', { name: /Está sem luz/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Estou sem luz' })).not.toBeInTheDocument();
   });
 });
 

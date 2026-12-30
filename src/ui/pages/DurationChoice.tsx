@@ -1,7 +1,6 @@
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { durationHash } from '../../domain/rules/duration/links.ts';
 import { DURATION_LEAD, DURATION_SEARCH, DURATION_TITLE } from '../../domain/rules/duration/texts.ts';
-import { PICK_CITY } from '../../domain/rules/restoration/texts.ts';
 import { Paragraph } from '../components/text.tsx';
 import { OutageNow } from '../duration/OutageNow.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
@@ -31,7 +30,7 @@ export function DurationChoice({ errorMessage, moveFocus, navigationId }: Props)
     >
       <Paragraph>{DURATION_LEAD}</Paragraph>
       <CityLookup search={search} texts={DURATION_SEARCH} initialError={errorMessage} onPick={openCity} />
-      <OutageNow text={PICK_CITY} codes={[]} />
+      <OutageNow />
     </OutageSection>
   );
 }

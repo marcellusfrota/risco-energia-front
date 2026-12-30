@@ -2,14 +2,17 @@ import { formatNumber } from '../../domain/format/numbers.ts';
 import { stateDistributorsLink } from '../../domain/rules/distributor/list.ts';
 import { distributorLine } from '../../domain/rules/distributors.ts';
 import { durationHash } from '../../domain/rules/duration/links.ts';
+import { DURATION_BUTTON } from '../../domain/rules/duration/texts.ts';
 import { hoursComparison } from '../../domain/rules/hours.ts';
 import { periodLabel } from '../../domain/rules/period.ts';
 import { soleCityNote } from '../../domain/rules/soleCity.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
+import { LinkRow } from '../components/LinkRow.tsx';
+import { PageLink } from '../components/PageLink.tsx';
 import { RichText } from '../components/RichText.tsx';
 import { Screen } from '../components/Screen.tsx';
 import { BigNumber, Chip, Note, Paragraph } from '../components/text.tsx';
-import { OutageLinks } from '../outage/OutageLinks.tsx';
+import { OutageButton } from '../outage/OutageButton.tsx';
 import { isSoleCity, type SequenceData } from './sequenceData.ts';
 
 /** Primeira tela: horas sem energia no período da ficha, a comparação e quem distribui a energia. */
@@ -37,20 +40,14 @@ export function HoursScreen({ data }: { data: SequenceData }) {
       </Chip>
       {note !== null && <Note>{note}</Note>}
       {distributors !== null && <Note>{distributors}</Note>}
-      {link !== null && (
-        <Note>
-          <a href={link.href} className="inline-block py-[0.55rem] font-bold">{link.text}</a>
-        </Note>
-      )}
+      {link !== null && <PageLink href={link.href}>{link.text}</PageLink>}
       <Note>{`De ${periodLabel(meta.sheet)}.`}</Note>
-      {place.kind === 'municipality' && state.duration !== null && (
-        <Note>
-          <a href={durationHash(place.code)} className="inline-block py-[0.55rem] font-bold">
-            {`Quanto tempo a luz demora para voltar em ${place.name}?`}
-          </a>
-        </Note>
+      {place.kind === 'municipality' && (
+        <LinkRow centered>
+          {state.duration !== null && <PageLink href={durationHash(place.code)}>{DURATION_BUTTON}</PageLink>}
+          <OutageButton />
+        </LinkRow>
       )}
-      {place.kind === 'municipality' && <OutageLinks codes={place.distributors.map((d) => d.code)} />}
     </Screen>
   );
 }

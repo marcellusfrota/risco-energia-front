@@ -162,9 +162,12 @@ describe('Estou sem luz: guia de uma distribuidora', () => {
   });
 
   it('abre sem esperar a API, e sem publicidade', () => {
-    const { gateway } = open('#sem-luz=enel-ce', fakeGateway({ listStates: () => Promise.reject(new DataUnavailableError('x')) }));
+    const never = () => new Promise<never>(() => undefined);
+    open('#sem-luz=enel-ce', fakeGateway({ getMeta: never, getState: never, listMunicipalities: never }));
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
-    expect(gateway.listMunicipalities).not.toHaveBeenCalled();
+    expect(screen.getByRole('list', { name: 'Avise a Enel CE' })).toBeInTheDocument();
+    // O lugar da conta já está guardado, para o resto não pular quando ela chegar.
+    expect(screen.getByRole('region', { name: 'A chance de a luz voltar' })).toHaveAttribute('aria-busy', 'true');
     expect(document.querySelector('[rel~="sponsored"]')).toBeNull();
   });
 });

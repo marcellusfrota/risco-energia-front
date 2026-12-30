@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { guidesByState } from './byState.ts';
 import { cityGuides } from './cityGuides.ts';
 import { guideByCode, OUTAGE_GUIDES } from './guides/index.ts';
-import { outageHash, outageLinks, outagePath } from './links.ts';
+import { outageHash, outagePath } from './links.ts';
 import { appLine, complaintSteps, guideNotice, guideTitle, OUTAGE_LEAD, OUTAGE_NOTICE, SAFETY } from './texts.ts';
 
 const enelCe = guideByCode('enel_ce') ?? OUTAGE_GUIDES[0];
@@ -90,11 +90,5 @@ describe('endereços', () => {
     expect(outageHash('enel_ce')).toBe('#sem-luz=enel-ce');
     expect(outagePath()).toBe('/sem-luz');
     expect(outagePath('enel_ce')).toBe('/sem-luz/enel-ce');
-  });
-
-  it('links para a cidade: um por distribuidora; sem nenhuma, a página de escolha', () => {
-    expect(outageLinks(['enel_ce'])).toEqual([{ href: '#sem-luz=enel-ce', text: 'Está sem luz? Veja como avisar a Enel CE' }]);
-    expect(outageLinks(['edp_sp', 'elektro']).map((l) => l.href)).toEqual(['#sem-luz=edp-sp', '#sem-luz=elektro']);
-    expect(outageLinks([])).toEqual([{ href: '#sem-luz', text: 'Está sem luz? Veja como avisar a distribuidora' }]);
   });
 });

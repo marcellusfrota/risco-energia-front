@@ -3,9 +3,11 @@ import { formatInteger } from '../../../domain/format/numbers.ts';
 import { placeHash } from '../../../domain/rules/addresses.ts';
 import { DISTRIBUTOR_NOTICE, openingParagraphs } from '../../../domain/rules/distributor/opening.ts';
 import { statePhrases } from '../../../domain/rules/states.ts';
+import { LinkRow } from '../../components/LinkRow.tsx';
+import { PageLink } from '../../components/PageLink.tsx';
 import { Screen } from '../../components/Screen.tsx';
 import { Chip, Note, Paragraph } from '../../components/text.tsx';
-import { OutageLinks } from '../../outage/OutageLinks.tsx';
+import { OutageButton } from '../../outage/OutageButton.tsx';
 import type { DistributorData } from './distributorData.ts';
 
 /** Primeira tela: quem é a distribuidora, as cidades que ela atende e o aviso fixo. */
@@ -22,12 +24,10 @@ export function OpeningScreen({ data }: { data: DistributorData }) {
       </Chip>
       <Note>{`Dados até ${formatDate(page.dataQuality.dataUntil)}.`}</Note>
       <Note>{DISTRIBUTOR_NOTICE}</Note>
-      <OutageLinks codes={[page.code]} />
-      <p>
-        <a href={placeHash(state.code)} className="inline-block py-[0.55rem] font-bold">
-          {`Ver a página ${statePhrases(state).of}`}
-        </a>
-      </p>
+      <LinkRow centered>
+        <OutageButton />
+        <PageLink href={placeHash(state.code)}>{`Ver a página ${statePhrases(state).of}`}</PageLink>
+      </LinkRow>
     </Screen>
   );
 }

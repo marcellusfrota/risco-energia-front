@@ -164,7 +164,7 @@ describe('tela inicial', () => {
     const listStates = vi.fn().mockRejectedValueOnce(new DataUnavailableError('x')).mockResolvedValue(states);
     renderWithProviders(<HomePage {...props} />, fakeGateway({ listStates }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Não conseguimos carregar os dados agora.');
-    expect(screen.getByRole('link', { name: 'Está sem luz? Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await waitFor(() => { expect(screen.getByLabelText(SEARCH)).toBeInTheDocument(); });
     expect(listStates).toHaveBeenCalledTimes(2);

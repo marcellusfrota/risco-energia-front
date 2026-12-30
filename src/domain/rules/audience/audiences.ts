@@ -1,7 +1,9 @@
 import { CITY_HALLS_HASH, COMPANIES_HASH, RIGHTS_HASH, SEARCH_HASH } from '../addresses.ts';
 import { distributorsHash } from '../distributor/addresses.ts';
 import { durationHash } from '../duration/links.ts';
+import { DURATION_BUTTON } from '../duration/texts.ts';
 import { outageHash } from '../outage/links.ts';
+import { OUTAGE_TITLE } from '../outage/texts.ts';
 import { CONTACT_EMAIL } from '../privacy/policy.ts';
 import type { TextSection } from '../textSection.ts';
 
@@ -33,7 +35,8 @@ const COVERAGE =
 const ESTIMATES =
   'São estimativas feitas com dados públicos da ANEEL, que saem com cerca de dois meses de atraso: não são aviso de que vai faltar luz.';
 const PLACE = 'Os números valem para a cidade como um todo, não para um endereço.';
-const DURATION_LINK = { href: durationHash(), text: 'Quanto tempo a luz demora para voltar' };
+const DURATION_LINK = { href: durationHash(), text: DURATION_BUTTON };
+const SEARCH_LINK = { href: SEARCH_HASH, text: 'Consultar uma cidade' };
 const CONTACT = { href: `mailto:${CONTACT_EMAIL}`, text: CONTACT_EMAIL };
 
 export const COMPANIES: Audience = {
@@ -61,9 +64,9 @@ export const COMPANIES: Audience = {
   sections: [
     {
       title: 'O que já dá para consultar',
-      text: [COVERAGE],
+      text: ['De cada cidade, você vê as horas sem luz, as causas e a chance de faltar luz.', COVERAGE],
       links: [
-        { href: SEARCH_HASH, text: 'Horas sem luz, causas e a chance de faltar luz em cada cidade' },
+        SEARCH_LINK,
         DURATION_LINK,
         { href: distributorsHash(), text: 'Os números de cada distribuidora' },
         { href: RIGHTS_HASH, text: 'As regras da ANEEL para quem fica sem luz' },
@@ -99,12 +102,12 @@ export const CITY_HALLS: Audience = {
   sections: [
     {
       title: 'O que já dá para consultar',
-      text: [COVERAGE],
+      text: ['De cada cidade, você vê as horas sem luz, as causas e a posição no estado.', COVERAGE],
       links: [
-        { href: SEARCH_HASH, text: 'Horas sem luz, causas e posição no estado de cada cidade' },
-        { href: distributorsHash(), text: 'Os números da distribuidora que atende o município' },
+        SEARCH_LINK,
         DURATION_LINK,
-        { href: outageHash(), text: 'Como avisar a distribuidora quando falta luz' },
+        { href: outageHash(), text: OUTAGE_TITLE },
+        { href: distributorsHash(), text: 'Os números da distribuidora que atende o município' },
       ],
     },
     {

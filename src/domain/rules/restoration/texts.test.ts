@@ -8,13 +8,13 @@ const sp = { code: 'sp', name: 'São Paulo' };
 
 describe('de onde vem o número', () => {
   it('cidade com muitas quedas fala só dela', () => {
-    expect(basisText({ city: 'Fortaleza', records: 1000, alone: false, state: ce, sheet: year }))
+    expect(basisText({ city: 'Fortaleza', records: 10_000, alone: false, state: ce, sheet: year }))
       .toBe('Com base nas quedas de Fortaleza em 12 meses.');
   });
 
-  it('com menos de 1.000, conta também com as outras cidades do estado', () => {
+  it('com menos de 10.000, conta também com as outras cidades do estado', () => {
     const expected = 'Com base nas quedas de Acarape e das outras cidades do Ceará em 12 meses.';
-    expect(basisText({ city: 'Acarape', records: 999, alone: false, state: ce, sheet: year })).toBe(expected);
+    expect(basisText({ city: 'Acarape', records: 9_999, alone: false, state: ce, sheet: year })).toBe(expected);
     expect(basisText({ city: 'Acarape', records: 0, alone: false, state: ce, sheet: year })).toBe(expected);
   });
 

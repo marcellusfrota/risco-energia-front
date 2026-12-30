@@ -24,8 +24,9 @@ describe('política de privacidade', () => {
     expect(text).toMatch(/Para apagar, limpe os dados do site no navegador/);
   });
 
-  it('conta da distribuidora lembrada e diz que a hora da queda não sai da página', () => {
+  it('conta da distribuidora e da cidade lembradas e diz que a hora da queda não sai da página', () => {
     expect(text).toMatch(/guarda no seu dispositivo qual foi, para abrir a mesma na próxima vez/);
+    expect(text).toMatch(/Se você pedir a chance de a luz voltar, ele guarda também a cidade/);
     expect(text).toMatch(/A hora em que a sua luz caiu não é guardada nem enviada/);
   });
 

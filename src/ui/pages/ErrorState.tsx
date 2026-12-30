@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { NO_INTERNET } from '../../domain/rules/offline.ts';
+import { LinkRow } from '../components/LinkRow.tsx';
 import { RetryButton } from '../components/RetryButton.tsx';
 import { Paragraph } from '../components/text.tsx';
 import { useOnline } from '../hooks/useOnline.ts';
-import { OutageLinks } from '../outage/OutageLinks.tsx';
+import { OutageButton } from '../outage/OutageButton.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
 
 const TITLE = 'font-title text-tit font-semibold text-balance';
@@ -15,8 +16,10 @@ function Unavailable({ onRetry }: { onRetry: () => void }) {
       <p className={TITLE} role="alert">
         Não conseguimos carregar os dados agora. Tente de novo em alguns minutos.
       </p>
-      <RetryButton onRetry={onRetry} />
-      <OutageLinks codes={[]} />
+      <LinkRow>
+        <RetryButton onRetry={onRetry} />
+        <OutageButton />
+      </LinkRow>
     </>
   );
 }
@@ -29,8 +32,8 @@ function Offline() {
         {NO_INTERNET.title}
       </p>
       <Paragraph>{NO_INTERNET.text}</Paragraph>
-      <div className="grid">
-        <OutageLinks codes={[]} prominent />
+      <div className="grid justify-items-start gap-2">
+        <OutageButton />
         <RightsLink />
       </div>
     </>

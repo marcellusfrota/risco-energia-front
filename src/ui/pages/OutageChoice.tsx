@@ -7,10 +7,9 @@ import {
 } from '../../domain/rules/outage/texts.ts';
 import { SourceLinks } from '../components/SourceLinks.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
-import { DurationLink } from '../duration/DurationLink.tsx';
 import { CityAnswer } from '../outage/CityAnswer.tsx';
 import { GuidesByState } from '../outage/GuidesByState.tsx';
-import { usePageDistributors } from '../outage/OutageEntry.tsx';
+import { useOutageCities, usePageDistributors } from '../outage/OutageEntry.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
@@ -26,10 +25,13 @@ interface Props {
 export function OutageChoice({ moveFocus, navigationId }: Props) {
   const [answer, setAnswer] = useState<CityGuides | null>(null);
   const search = useSearchCities();
+  const { visitCity } = useOutageCities();
   // Quem veio trocar não pode voltar para a lembrada pelo menu.
   usePageDistributors([]);
 
   const pick = (city: SearchCity) => {
+    // Na página da distribuidora, a cidade já vem preenchida.
+    visitCity(city.code);
     const found = cityGuides(city);
     const [only] = found.guides;
     if (found.message === null && only) window.location.hash = outageHash(only.code);
@@ -44,16 +46,16 @@ export function OutageChoice({ moveFocus, navigationId }: Props) {
       moveFocus={moveFocus}
       navigationId={navigationId}
     >
-      <Paragraph>{OUTAGE_LEAD}</Paragraph>
-      <CityLookup search={search} texts={OUTAGE_SEARCH} onPick={pick} />
-      {answer === null ? <GuidesByState /> : <CityAnswer answer={answer} />}
-      <SafetyNotice />
-      <div className="grid">
+      {/* Com a letra em 200%, palavra comprida quebra em vez de alargar a página. */}
+      <div className="grid grid-cols-1 gap-6 wrap-anywhere">
+        <Paragraph>{OUTAGE_LEAD}</Paragraph>
+        <CityLookup search={search} texts={OUTAGE_SEARCH} onPick={pick} />
+        {answer === null ? <GuidesByState /> : <CityAnswer answer={answer} />}
+        <SafetyNotice />
         <RightsLink />
-        <DurationLink />
+        <Note>{OUTAGE_NOTICE}</Note>
+        <SourceLinks sources={SAFETY.sources} />
       </div>
-      <Note>{OUTAGE_NOTICE}</Note>
-      <SourceLinks sources={SAFETY.sources} />
     </OutageSection>
   );
 }

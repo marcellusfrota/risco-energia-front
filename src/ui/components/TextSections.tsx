@@ -1,8 +1,23 @@
-import type { TextSection } from '../../domain/rules/textSection.ts';
-import { TextLink } from './TextLink.tsx';
+import type { SectionLink, TextSection } from '../../domain/rules/textSection.ts';
+import { LinkRow } from './LinkRow.tsx';
+import { PageLink } from './PageLink.tsx';
+import { pageIcon } from './pageIcon.ts';
 import { Paragraph } from './text.tsx';
 
 export const SECTION_TITLE = 'font-title text-[1.5rem] leading-[1.2] font-semibold';
+
+/** Os botões primeiro, lado a lado; os links simples embaixo, um por linha. */
+function SectionLinks({ links }: { links: readonly SectionLink[] }) {
+  const show = (link: SectionLink) => <PageLink key={link.href} href={link.href}>{link.text}</PageLink>;
+  const buttons = links.filter((link) => pageIcon(link.href) !== null);
+  const plain = links.filter((link) => pageIcon(link.href) === null);
+  return (
+    <>
+      {buttons.length > 0 && <LinkRow>{buttons.map(show)}</LinkRow>}
+      {plain.length > 0 && <div className="grid">{plain.map(show)}</div>}
+    </>
+  );
+}
 
 /** As partes de uma página de texto, uma embaixo da outra. */
 export function TextSections({ sections }: { sections: readonly TextSection[] }) {
@@ -12,15 +27,7 @@ export function TextSections({ sections }: { sections: readonly TextSection[] })
       {section.text.map((paragraph) => (
         <Paragraph key={paragraph}>{paragraph}</Paragraph>
       ))}
-      {section.links && (
-        <div className="grid">
-          {section.links.map((link) => (
-            <TextLink key={link.href} href={link.href}>
-              {link.text}
-            </TextLink>
-          ))}
-        </div>
-      )}
+      {section.links && <SectionLinks links={section.links} />}
     </div>
   ));
 }

@@ -6,6 +6,8 @@ import { distributorsTitle, servedLine, sizeLine } from '../../domain/rules/dist
 import { DISTRIBUTOR_NOTICE } from '../../domain/rules/distributor/opening.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { Icon } from '../components/Icon.tsx';
+import { PageLink } from '../components/PageLink.tsx';
+import { TextLink } from '../components/TextLink.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
@@ -66,13 +68,9 @@ export function DistributorsContent({ data, moveFocus, navigationId }: Props) {
             </ul>
             <Note>{`Dados até ${formatDate(list.dataUntil)}.`}</Note>
             <Note>{DISTRIBUTOR_NOTICE}</Note>
-            <a href={placeHash(state.code)} className="inline-block py-[0.55rem] font-bold">
-              {`Ver a página ${statePhrases(state).of}`}
-            </a>
+            <PageLink href={placeHash(state.code)}>{`Ver a página ${statePhrases(state).of}`}</PageLink>
             {otherStates.map((other) => (
-              <a key={other.code} href={distributorsHash(other.code)} className="inline-block py-[0.55rem] font-bold">
-                {`Distribuidoras ${statePhrases(other).of}`}
-              </a>
+              <TextLink key={other.code} href={distributorsHash(other.code)}>{`Distribuidoras ${statePhrases(other).of}`}</TextLink>
             ))}
           </div>
         </section>

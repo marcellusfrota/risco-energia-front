@@ -11,12 +11,23 @@ function statusText(open: boolean, query: string, count: number): string {
   return `${count} ${plural(count, 'cidade', 'cidades')} na lista; use as setas para escolher.`;
 }
 
+interface ComboboxOptions {
+  /** O que já vem escrito no campo. */
+  readonly initial?: string;
+  /** Como a cidade aparece na lista e no campo. */
+  readonly labelOf?: (city: SearchCity) => string;
+}
+
 /**
  * Estado da busca com lista de sugestões (padrão "combobox" do WAI-ARIA): o texto digitado, a
  * lista aberta ou fechada e a sugestão ativa. As setas movem, Enter escolhe a ativa e Esc fecha.
  */
-export function useCityCombobox(cities: readonly SearchCity[], onPick: (city: SearchCity) => void) {
-  const [query, setQuery] = useState('');
+export function useCityCombobox(
+  cities: readonly SearchCity[],
+  onPick: (city: SearchCity) => void,
+  { initial = '', labelOf = searchLabel }: ComboboxOptions = {},
+) {
+  const [query, setQuery] = useState(initial);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const suggestions = useMemo(() => (open ? suggestCities(cities, query) : []), [open, cities, query]);
@@ -37,7 +48,7 @@ export function useCityCombobox(cities: readonly SearchCity[], onPick: (city: Se
     setActive(-1);
   };
   const pick = (city: SearchCity) => {
-    setQuery(searchLabel(city));
+    setQuery(labelOf(city));
     close();
     onPick(city);
   };
@@ -65,5 +76,5 @@ export function useCityCombobox(cities: readonly SearchCity[], onPick: (city: Se
     }
   };
 
-  return { query, type, suggestions, active, pick, close, onKeyDown };
+  return { query, type, suggestions, active, pick, close, onKeyDown, labelOf };
 }

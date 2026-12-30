@@ -1,5 +1,6 @@
 import { formatDate } from '../../format/dates.ts';
 import type { OutageGuide } from '../../models/outageGuide.ts';
+import { CHANCE_LEAD } from '../restoration/texts.ts';
 import type { StaticSummary } from '../staticSummary.ts';
 import { guidesByState } from './byState.ts';
 import { outagePath } from './links.ts';
@@ -41,6 +42,7 @@ export function outageGuideSummary(guide: OutageGuide): StaticSummary {
     })),
     intro: [SAFETY_LINE],
     paragraphs: [
+      CHANCE_LEAD,
       HAVE_BILL,
       ...(app === null ? [] : [app]),
       ...complaintSteps(guide),

@@ -6,15 +6,16 @@ import { distributorLine } from '../../domain/rules/distributors.ts';
 import { ESTIMATE_NOTICE } from '../../domain/rules/estimates.ts';
 import { statePhrases } from '../../domain/rules/states.ts';
 import { reasonText } from '../../domain/rules/withoutSheet.ts';
-import { OUTLINE_BUTTON } from '../components/buttonStyles.ts';
 import { Icon } from '../components/Icon.tsx';
+import { LinkRow } from '../components/LinkRow.tsx';
+import { PageLink } from '../components/PageLink.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
 import { changeCity } from '../layout/barPlace.ts';
+import { OutageButton } from '../outage/OutageButton.tsx';
 import { usePageDistributors } from '../outage/OutageEntry.tsx';
-import { OutageLinks } from '../outage/OutageLinks.tsx';
 
 interface Props {
   readonly meta: Meta;
@@ -30,7 +31,7 @@ export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props)
   const line = distributorLine(meta.distributors.filter((d) => city.distributors.includes(d.code)));
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${name} · Luzômetro`);
-  usePageDistributors(city.distributors);
+  usePageDistributors(city.distributors, city.code);
 
   // Como nas outras páginas: o topo e, depois de navegar, o foco no título.
   useEffect(() => {
@@ -61,11 +62,10 @@ export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props)
             </h1>
             {line !== null && <Note>{line}</Note>}
             <Paragraph>{reasonText(city.reason, city.name, phrases.of, meta.forecast.dataUntil)}</Paragraph>
-            <a href={placeHash(meta.state.code)} className={OUTLINE_BUTTON}>
-              {`Ver a ficha ${phrases.of}`}
-              <span aria-hidden="true">→</span>
-            </a>
-            <OutageLinks codes={city.distributors} />
+            <LinkRow>
+              <PageLink href={placeHash(meta.state.code)}>{`Ver a ficha ${phrases.of}`}</PageLink>
+              <OutageButton />
+            </LinkRow>
             <Note>{ESTIMATE_NOTICE}</Note>
           </div>
         </section>

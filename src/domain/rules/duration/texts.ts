@@ -2,7 +2,7 @@ export const DURATION_TITLE = 'Quanto tempo a luz demora para voltar?';
 export const DURATION_LEAD =
   'Escolha a cidade e veja em quanto tempo a luz voltou nas quedas mais recentes. Por enquanto, só no Ceará, no ' +
   'Distrito Federal, no Espírito Santo e em São Paulo.';
-/** No botão da tela inicial. */
+/** Nos botões. */
 export const DURATION_BUTTON = 'Quanto tempo sem luz?';
 export const DURATION_BANDS = 'Em quanto tempo a luz voltou';
 
@@ -13,10 +13,7 @@ export const DURATION_SEARCH = {
 };
 
 /** O caminho para quem quer ter luz na próxima falta. */
-export const TO_SOLAR = 'Quer ter luz quando ela falta? Calcule painéis e baterias';
-
-/** Só nos dados sem a curva: ninguém pode ler o número como promessa de volta. */
-export const NOT_A_FORECAST = 'Esta página conta o passado e não diz quando a sua luz volta.';
+export const TO_SOLAR = 'Calcular painéis e baterias';
 
 export function resultTitle(city: string): string {
   return `Quando falta luz em ${city}, quanto tempo demora?`;

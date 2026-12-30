@@ -27,7 +27,7 @@ describe('Sobre o projeto', () => {
     const main = within(screen.getByRole('main'));
     expect(main.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(PROJECT_SECTIONS.map((s) => s.title));
     for (const section of PROJECT_SECTIONS) for (const paragraph of section.text) expect(main.getByText(paragraph)).toBeInTheDocument();
-    expect(main.getByRole('link', { name: 'Está sem luz? Veja como avisar a distribuidora' })).toHaveAttribute('href', '#sem-luz');
+    expect(main.getByRole('link', { name: 'Estou sem luz' })).toHaveAttribute('href', '#sem-luz');
     expect(main.getByRole('link', { name: 'contato@luzometro.com.br' })).toHaveAttribute('href', 'mailto:contato@luzometro.com.br');
     expect(document.title).toBe('Sobre o projeto · Luzômetro');
   });
