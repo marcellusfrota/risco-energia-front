@@ -17,7 +17,7 @@ export function DayPicker({ days, onDays, firstRef, errorId, className }: Props)
   return (
     <fieldset aria-describedby={errorId ?? undefined} className={`min-w-0 ${className}`}>
       <legend className="text-rot font-bold">{SCHEDULE_FIELDS.customDays}</legend>
-      <div className="flex flex-wrap gap-x-4">
+      <div className="flex flex-wrap gap-x-3">
         {DAY_BOXES.map(({ day, short, name }) => (
           <label key={day} className="flex min-h-12 cursor-pointer items-center gap-2 text-rot">
             <input
