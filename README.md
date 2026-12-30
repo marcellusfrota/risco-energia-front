@@ -50,6 +50,7 @@ As dependências só apontam para dentro: o domínio não conhece React nem `fet
 - **Tom sóbrio:** os riscos aparecem como estimativas, sem alarme.
 - **Páginas estáticas por lugar** (`estado/<slug>/` e `cidade/<slug>/`, com e sem ficha), geradas depois do build a partir da API, com `sitemap.xml` e `llms.txt`, para buscadores e leitores automáticos. Endereço que não existe recebe uma página própria (`404.html`), com o código 404.
 - **Instalável, com os contatos de emergência sem internet:** o navegador guarda uma cópia pequena do site (`scripts/offline/worker.js`), que só entra em uso quando a rede falha. Com ela abrem os contatos das distribuidoras e os direitos de quem ficou sem luz. Os números das cidades vêm sempre da API.
+- **Chance de a luz voltar:** em "Estou sem luz", a conta usa a curva de quedas passadas que a API entrega e é feita no navegador (`src/domain/rules/restoration/`). O horário informado não sai da página nem fica guardado; a cidade da última conta fica só no aparelho da pessoa.
 - **Calculadora de energia solar:** a conta é feita no navegador, por funções puras (`src/domain/rules/solar/`), e a lista da pessoa fica só no aparelho dela. A API entrega os preços, o sol de cada cidade e os aparelhos; a lista de modelos, maior, só é baixada quando a pessoa abre "Sei o modelo". A calculadora não indica marca, loja nem produto da vitrine.
 - **Aba Produtos:** publicidade marcada como tal, com links `rel="sponsored"`. Ela não depende da cidade nem dos números de risco.
 
