@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { INDEPENDENCE } from '../independence.ts';
 import { guidesByState } from '../outage/byState.ts';
-import { PROJECT_LEAD, PROJECT_SECTIONS } from './project.ts';
+import { PROJECT_SECTIONS } from './project.ts';
 import { projectSummary } from './staticSummary.ts';
 
-const text = [PROJECT_LEAD, ...PROJECT_SECTIONS.flatMap((section) => section.text)].join(' ');
+const text = PROJECT_SECTIONS.flatMap(({ title, text: paragraphs, closing }) => [title, ...paragraphs, ...(closing === undefined ? [] : [closing])]).join(' ');
 
 describe('Sobre o projeto', () => {
   it('diz quem faz: independente, com a frase uma vez só', () => {
@@ -16,42 +16,21 @@ describe('Sobre o projeto', () => {
     for (const state of guidesByState()) expect(text).toContain(state.name);
   });
 
-  it('leva à calculadora, ao artigo, à conta do negócio e às páginas para empresas e para prefeituras, também na página estática', () => {
-    const found = PROJECT_SECTIONS.find((s) => s.title === 'O que você encontra aqui');
-    expect(found?.links?.map((l) => l.href)).toEqual(['#calculadora-solar', '#taxacao-do-sol', '#prepare-seu-negocio', '#empresas', '#prefeituras']);
-    expect(projectSummary().links).toEqual([
-      { href: '/calculadora-solar', text: 'Calculadora de energia solar' },
-      { href: '/taxacao-do-sol', text: 'Taxação do sol' },
-      { href: '/prepare-seu-negocio', text: 'Prepare seu negócio' },
-      { href: '/empresas', text: 'Para empresas' },
-      { href: '/prefeituras', text: 'Para prefeituras' },
-    ]);
+  it('separa a estimativa do aviso e do dado em tempo real', () => {
+    expect(text).toMatch(/nossas estimativas não representam garantias de interrupção ou informações em tempo real/);
   });
 
-  it('separa a estimativa do indicador oficial e do aviso, e diz o atraso dos dados', () => {
-    expect(text).toMatch(/são estimativas\. Não são os indicadores oficiais nem um aviso de que vai faltar luz/);
-    expect(text).toMatch(/cerca de dois meses de atraso/);
-  });
-
-  it('cita as fontes de clima e as da calculadora, além da ANEEL', () => {
-    const sources = PROJECT_SECTIONS.find((s) => s.title === 'De onde vêm os números')?.text.join(' ');
-    expect(sources).toMatch(/ANEEL/);
-    expect(sources).toMatch(/FUNCEME/);
-    expect(sources).toMatch(/NOAA/);
-    expect(sources).toMatch(/calculadora de energia solar[^.]*Inmetro/);
-    expect(sources).toMatch(/NASA/);
+  it('cita as fontes dos dados', () => {
+    for (const source of ['ANEEL', 'FUNCEME', 'NOAA', 'Inmetro', 'NASA']) expect(text).toContain(source);
   });
 
   // A licença deixa ler e usar, mas não vender: não é "código aberto" no sentido comum do termo.
-  it('diz que o código está publicado, sem chamar de aberto', () => {
+  it('diz que o código está publicado, sem chamar de aberto, e leva a ele e ao estúdio', () => {
     expect(text).toMatch(/O código está publicado/);
+    const who = PROJECT_SECTIONS.find((s) => s.title === 'Quem faz');
+    expect(who?.links).toEqual([{ href: 'https://github.com/alphapixelstudio/projeto-luzometro', text: 'Código do projeto' }]);
+    expect(who?.inlineLinks).toEqual([{ href: 'https://alphapixelstudio.com.br', text: 'Alpha Pixel Studio' }]);
     expect(text).not.toMatch(/código (é )?aberto|open source/i);
-  });
-
-  it('diz que não registra a falta e leva a quem registra', () => {
-    const section = PROJECT_SECTIONS.find((s) => s.title === 'O que ele não faz');
-    expect(section?.text.join(' ')).toMatch(/Não registramos a falta de luz, não avisamos a distribuidora/);
-    expect(section?.links?.map((l) => l.href)).toEqual(['#sem-luz']);
   });
 
   it('conta que a publicidade ajuda a manter o projeto e não muda os números', () => {
@@ -68,7 +47,8 @@ describe('Sobre o projeto', () => {
     expect(summary.heading).toBe('Sobre o projeto');
     expect(summary.description.length).toBeLessThanOrEqual(160);
     const html = summary.paragraphs.join(' ');
-    for (const section of PROJECT_SECTIONS) for (const paragraph of section.text) expect(html).toContain(paragraph);
+    for (const { title, text: paragraphs, closing } of PROJECT_SECTIONS) for (const paragraph of [title, ...paragraphs, closing ?? '']) expect(html).toContain(paragraph);
+    expect(html).not.toMatch(/[.?]:/);
     expect(html).toContain('contato@luzometro.com.br');
   });
 });

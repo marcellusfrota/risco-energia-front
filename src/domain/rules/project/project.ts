@@ -1,55 +1,46 @@
-import { BUSINESS_HASH, SOLAR_HASH, SUN_TAX_HASH } from '../addresses.ts';
-import { AUDIENCES } from '../audience/audiences.ts';
-import { BUSINESS_NAME } from '../business/texts.ts';
 import { INDEPENDENCE } from '../independence.ts';
-import { outageHash } from '../outage/links.ts';
-import { OUTAGE_TITLE } from '../outage/texts.ts';
 import { CONTACT_EMAIL } from '../privacy/policy.ts';
-import { SOLAR_TITLE } from '../solar/texts.ts';
-import type { SectionLink, TextSection } from '../textSection.ts';
-import { API_CODE_URL, FRONT_CODE_URL, INSTAGRAM_URL } from './links.ts';
+import type { TextSection } from '../textSection.ts';
+import { INSTAGRAM_URL, PROJECT_CODE_URL, STUDIO_URL } from './links.ts';
 
 export const PROJECT_TITLE = 'Sobre o projeto';
 
-export const PROJECT_LEAD =
-  'O Luzômetro mostra quanto, quando e por que falta luz em cada cidade, em linguagem simples e de graça.';
-
-/** As páginas que o texto do projeto cita. */
-export const PROJECT_LINKS: readonly SectionLink[] = [
-  { href: SOLAR_HASH, text: SOLAR_TITLE },
-  { href: SUN_TAX_HASH, text: 'Taxação do sol' },
-  { href: BUSINESS_HASH, text: BUSINESS_NAME },
-  ...AUDIENCES.map(({ hash, name }) => ({ href: hash, text: name })),
-];
-
-/** "Sobre o projeto" (`#sobre`): o único lugar do site que diz quem faz (pedido do usuário em 2026-12-29). */
+/** "Sobre o projeto" (`#sobre`), com o texto do dono do site: o único lugar que diz quem faz (pedido de 2026-12-29). */
 export const PROJECT_SECTIONS: readonly TextSection[] = [
   {
-    title: 'O que você encontra aqui',
+    title: 'Conhecer o risco é o primeiro passo para transformar a realidade.',
     text: [
-      'Nas cidades com dados suficientes: quantas horas elas ficaram sem energia, em que meses, por quais causas e em quanto tempo a luz costuma voltar. E a chance estimada de uma interrupção na próxima semana e no próximo mês.',
-      'Para quem está sem luz, a chance de ela voltar nas próximas horas, os canais de cada distribuidora e os direitos do consumidor.',
-      'Para quem pensa em energia solar, uma calculadora de painéis e baterias e um artigo sobre a taxação do sol.',
-      'Para quem tem um negócio, quantas horas de gerador ou bateria bastam na maioria das quedas e quanto se vende no tempo sem luz.',
-      'Por enquanto, só no Ceará, no Distrito Federal, no Espírito Santo e em São Paulo.',
-      'Empresas e prefeituras têm páginas próprias, que vão receber novas ferramentas.',
-    ],
-    links: PROJECT_LINKS,
-  },
-  {
-    title: 'De onde vêm os números',
-    text: [
-      'Das interrupções que as distribuidoras informam à ANEEL, a agência federal que regula a energia elétrica, e dos dados da rede que elas entregam à agência. São dados públicos.',
-      'No Ceará, a perspectiva da quadra chuvosa usa também os dados públicos de chuva e temperatura da FUNCEME, a fundação de meteorologia do estado, e o acompanhamento do El Niño da NOAA, a agência de clima dos Estados Unidos.',
-      'Na calculadora de energia solar, o consumo dos aparelhos vem das etiquetas do Inmetro, o instituto federal que cuida delas. Os que não têm etiqueta vêm da Cemig e dos fabricantes. O sol de cada cidade vem da NASA, a agência espacial dos Estados Unidos, e o preço da energia, da ANEEL.',
-      'A ANEEL publica com cerca de dois meses de atraso. Por isso o site mostra o que já aconteceu, e não o que está acontecendo agora.',
-      'Os números são estimativas. Não são os indicadores oficiais nem um aviso de que vai faltar luz.',
+      'Uma interrupção de energia pode significar muito mais do que algumas horas no escuro. Pode representar alimentos perdidos, empresas paralisadas, prejuízos financeiros e serviços essenciais comprometidos.',
+      'Mas e se pudéssemos compreender melhor esses riscos e nos preparar para eles?',
     ],
   },
   {
-    title: 'O que ele não faz',
-    text: ['Não registramos a falta de luz, não avisamos a distribuidora e não sabemos quando a luz volta.'],
-    links: [{ href: outageHash(), text: OUTAGE_TITLE }],
+    title: 'É dessa necessidade que nasce o Luzômetro.',
+    text: [
+      'Um projeto independente de pesquisa e tecnologia que combina ciência de dados, inteligência artificial e informações públicas para transformar dados complexos do setor elétrico em conhecimento acessível à sociedade.',
+      'Mais do que entender o que aconteceu, queremos ajudar pessoas, empresas e gestores públicos a tomar decisões mais conscientes sobre o futuro.',
+    ],
+  },
+  {
+    title: 'Informação que gera autonomia',
+    text: [
+      'Com o Luzômetro, você pode conhecer o histórico de interrupções da sua cidade, compreender suas principais causas, consultar estimativas de risco, conhecer seus direitos como consumidor e avaliar alternativas energéticas, como a energia solar.',
+    ],
+  },
+  {
+    title: 'Ciência, transparência e confiança',
+    text: [
+      'Utilizamos dados públicos de instituições como ANEEL, FUNCEME, NOAA, Inmetro e NASA. Nossa metodologia é aberta, nosso código-fonte é público e nossas estimativas não representam garantias de interrupção ou informações em tempo real.',
+      'Atualmente, o projeto contempla Ceará, Distrito Federal, Espírito Santo e São Paulo.',
+    ],
+  },
+  {
+    title: 'Um futuro mais preparado',
+    text: [
+      'Desenvolvido pela Alpha Pixel Studio, o Luzômetro é uma iniciativa independente, gratuita e acessível, que busca democratizar o conhecimento sobre energia elétrica.',
+      'Acreditamos que uma sociedade mais informada é uma sociedade mais preparada.',
+    ],
+    closing: 'Porque entender a energia também é uma forma de transformar o futuro.',
   },
   {
     title: 'Quem faz',
@@ -57,10 +48,8 @@ export const PROJECT_SECTIONS: readonly TextSection[] = [
       INDEPENDENCE,
       'Quem desenvolve é a Alpha Pixel Studio. O código está publicado: qualquer pessoa pode ler como as contas são feitas.',
     ],
-    links: [
-      { href: API_CODE_URL, text: 'Código dos dados e das contas' },
-      { href: FRONT_CODE_URL, text: 'Código do site' },
-    ],
+    inlineLinks: [{ href: STUDIO_URL, text: 'Alpha Pixel Studio' }],
+    links: [{ href: PROJECT_CODE_URL, text: 'Código do projeto' }],
   },
   {
     title: 'Como ele se mantém',

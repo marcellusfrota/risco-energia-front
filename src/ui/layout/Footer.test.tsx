@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DataUnavailableError } from '../../application/errors.ts';
-import { API_CODE_URL } from '../../domain/rules/project/links.ts';
+import { PROJECT_CODE_URL } from '../../domain/rules/project/links.ts';
 import { fakeGateway } from '../../test/fakeGateway.ts';
 import { renderWithProviders } from '../../test/render.tsx';
 import { Footer } from './Footer.tsx';
@@ -50,8 +50,8 @@ describe('rodapé', () => {
     expect(footer.getByText('A energia da sua cidade, mês a mês')).toBeInTheDocument();
     const instagram = footer.getByRole('link', { name: /^Instagram\s*do Luzômetro \(abre em nova aba\)$/ });
     expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/projetoluzometro/');
-    const github = footer.getByRole('link', { name: /^GitHub\s*com o código da API \(abre em nova aba\)$/ });
-    expect(github).toHaveAttribute('href', API_CODE_URL);
+    const github = footer.getByRole('link', { name: /^GitHub\s*com o código do projeto \(abre em nova aba\)$/ });
+    expect(github).toHaveAttribute('href', PROJECT_CODE_URL);
     for (const link of [instagram, github]) {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener');

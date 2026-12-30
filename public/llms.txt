@@ -42,6 +42,7 @@ Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja 
 
 ## Código publicado
 
+- [Projeto Luzômetro](https://github.com/alphapixelstudio/projeto-luzometro): a página que reúne os repositórios
 - [API e pipeline de dados](https://github.com/marcellusfrota/risco-energia-api)
 - [Interface](https://github.com/marcellusfrota/risco-energia-front)
 - [Servidor MCP](https://github.com/marcellusfrota/risco-energia-mcp)

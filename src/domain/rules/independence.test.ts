@@ -7,6 +7,7 @@ import { distributorQuestions } from './distributor/about.ts';
 import { DISTRIBUTOR_NOTICE } from './distributor/opening.ts';
 import { ESTIMATE_NOTICE } from './estimates.ts';
 import { distributorSummary } from './distributor/staticSummary.ts';
+import { INDEPENDENCE } from './independence.ts';
 import { OUTAGE_GUIDES } from './outage/guides/index.ts';
 import { outageChoiceSummary, outageGuideSummary } from './outage/staticSummary.ts';
 import { projectSummary } from './project/staticSummary.ts';
@@ -32,7 +33,7 @@ describe('a frase de independência mora num lugar só', () => {
   });
 
   it('Sobre o projeto: com a frase', () => {
-    expect(projectSummary().paragraphs.filter((paragraph) => WHO_MAKES_IT.test(paragraph))).toHaveLength(1);
+    expect(projectSummary().paragraphs.filter((paragraph) => paragraph.includes(INDEPENDENCE))).toHaveLength(1);
   });
 
   it('o que cada página precisa dizer sobre os números continua', () => {

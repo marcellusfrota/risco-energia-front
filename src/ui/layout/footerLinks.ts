@@ -3,7 +3,7 @@ import {
 } from '../../domain/rules/addresses.ts';
 import { AUDIENCES } from '../../domain/rules/audience/audiences.ts';
 import { distributorsHash } from '../../domain/rules/distributor/addresses.ts';
-import { API_CODE_URL, INSTAGRAM_URL } from '../../domain/rules/project/links.ts';
+import { INSTAGRAM_URL, PROJECT_CODE_URL } from '../../domain/rules/project/links.ts';
 import { PROJECT_TITLE } from '../../domain/rules/project/project.ts';
 import type { IconName } from '../components/iconShapes.tsx';
 
@@ -31,7 +31,7 @@ export interface FooterProfile {
 /** Os perfis do projeto, em botões abaixo da marca. */
 export const FOOTER_PROFILES: readonly FooterProfile[] = [
   { href: INSTAGRAM_URL, icon: 'instagram', text: 'Instagram', detail: 'do Luzômetro' },
-  { href: API_CODE_URL, icon: 'github', text: 'GitHub', detail: 'com o código da API' },
+  { href: PROJECT_CODE_URL, icon: 'github', text: 'GitHub', detail: 'com o código do projeto' },
 ];
 
 /** As colunas do rodapé. O pedido de anúncio só aparece quando há formulário (D-037). */

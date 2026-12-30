@@ -1,4 +1,5 @@
 import type { SectionLink, TextSection } from '../../domain/rules/textSection.ts';
+import { LinkedText } from './LinkedText.tsx';
 import { LinkRow } from './LinkRow.tsx';
 import { PageLink } from './PageLink.tsx';
 import { pageIcon } from './pageIcon.ts';
@@ -25,8 +26,9 @@ export function TextSections({ sections }: { sections: readonly TextSection[] })
     <div key={section.title} className="grid gap-3">
       <h2 className={SECTION_TITLE}>{section.title}</h2>
       {section.text.map((paragraph) => (
-        <Paragraph key={paragraph}>{paragraph}</Paragraph>
+        <Paragraph key={paragraph}><LinkedText links={section.inlineLinks ?? []}>{paragraph}</LinkedText></Paragraph>
       ))}
+      {section.closing !== undefined && <Paragraph><strong>{section.closing}</strong></Paragraph>}
       {section.links && <SectionLinks links={section.links} />}
     </div>
   ));
