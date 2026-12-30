@@ -33,7 +33,7 @@ describe.each(AUDIENCES.map((audience) => [audience.name, audience] as const))('
       expect(li).toHaveTextContent('Em breve');
       expect(within(li).queryByRole('link')).not.toBeInTheDocument();
     }
-    const expected = audience.sections.flatMap((section) => section.links ?? []).map((link) => link.href);
+    const expected = [...audience.ready, ...audience.sections].flatMap((section) => section.links ?? []).map((link) => link.href);
     expect(main.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(expected);
   });
 

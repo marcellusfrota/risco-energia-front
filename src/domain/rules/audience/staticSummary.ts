@@ -9,14 +9,14 @@ import type { Audience } from './audiences.ts';
 const pathOf = (hash: string) => (hash === SEARCH_HASH ? '/' : `/${hash.slice(1)}`);
 
 /** Página estática de um público (`/empresas`, `/prefeituras`), para quem a lê antes ou sem o JavaScript. */
-export function audienceSummary({ title, documentTitle, description, lead, upcoming, sections }: Audience): StaticSummary {
+export function audienceSummary({ title, documentTitle, description, lead, ready, upcoming, sections }: Audience): StaticSummary {
   return {
     title: `${documentTitle} · Luzômetro`,
     description,
     heading: title,
     // Sem a etiqueta da tela, cada ferramenta diz que ainda não existe.
-    intro: [...lead, ...upcoming.map((tool) => `${COMING_SOON}: ${tool.title}. ${tool.text}`)],
-    links: sections
+    intro: [...lead, ...ready.map((tool) => `${tool.title} ${tool.text.join(' ')}`), ...upcoming.map((tool) => `${COMING_SOON}: ${tool.title}. ${tool.text}`)],
+    links: [...ready, ...sections]
       .flatMap((section) => section.links ?? [])
       .filter(({ href }) => href.startsWith('#'))
       .map(({ href, text }) => ({ href: pathOf(href), text })),

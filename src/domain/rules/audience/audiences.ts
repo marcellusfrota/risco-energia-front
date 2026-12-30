@@ -1,4 +1,5 @@
-import { CITY_HALLS_HASH, COMPANIES_HASH, RIGHTS_HASH, SEARCH_HASH } from '../addresses.ts';
+import { BUSINESS_HASH, CITY_HALLS_HASH, COMPANIES_HASH, RIGHTS_HASH, SEARCH_HASH } from '../addresses.ts';
+import { BUSINESS_NAME } from '../business/texts.ts';
 import { distributorsHash } from '../distributor/addresses.ts';
 import { durationHash } from '../duration/links.ts';
 import { DURATION_BUTTON } from '../duration/texts.ts';
@@ -24,6 +25,8 @@ export interface Audience {
   readonly documentTitle: string;
   readonly description: string;
   readonly lead: readonly string[];
+  /** As ferramentas feitas para este público que já funcionam. */
+  readonly ready: readonly TextSection[];
   readonly upcoming: readonly UpcomingTool[];
   readonly sections: readonly TextSection[];
 }
@@ -46,16 +49,20 @@ export const COMPANIES: Audience = {
   title: 'Quanto a falta de luz pesa no seu negócio',
   documentTitle: 'Falta de luz para empresas',
   description:
-    'Em breve, ferramentas gratuitas para estimar o prejuízo da falta de luz no seu negócio e comparar cidades. Veja o que já dá para consultar.',
+    'Veja quantas horas de gerador ou bateria bastam no seu negócio e quanto falta luz na sua cidade. Em breve, duas cidades lado a lado. Gratuito.',
   lead: [
-    'Quando a luz cai, o prejuízo vem junto: a venda que não sai, a produção interrompida, a mercadoria que depende da geladeira.',
-    'Esta página vai reunir ferramentas gratuitas para você estimar esse prejuízo e se preparar. Elas entram aqui nos próximos dias.',
+    'A venda, a produção e a mercadoria na geladeira dependem da luz. Saber quanto ela costuma faltar ajuda a se preparar.',
+  ],
+  ready: [
+    {
+      title: 'Quanto de gerador ou bateria basta?',
+      text: [
+        'Informe a cidade, as vendas do mês e o horário em que você abre. A conta mostra quantas horas de reserva bastam na maioria das quedas e quanto você vende no tempo sem luz.',
+      ],
+      links: [{ href: BUSINESS_HASH, text: BUSINESS_NAME }],
+    },
   ],
   upcoming: [
-    {
-      title: 'Calculadora do prejuízo',
-      text: 'Você informa a cidade e quanto perde por hora parada. A página estima o prejuízo em um ano e quantas horas de gerador ou bateria cobririam a maior parte das quedas.',
-    },
     {
       title: 'Comparar cidades',
       text: 'Duas cidades lado a lado: horas sem luz, causas e tempo até a luz voltar. Ajuda a escolher onde abrir uma loja, uma filial ou um depósito.',
@@ -89,6 +96,7 @@ export const CITY_HALLS: Audience = {
     'Quando falta luz, a aula é interrompida, o posto de saúde deixa de atender e a água pode não chegar.',
     'Esta página vai reunir ferramentas gratuitas para a prefeitura entender as quedas no município e conversar com a distribuidora com números na mão. Elas entram aqui nos próximos dias.',
   ],
+  ready: [],
   upcoming: [
     {
       title: 'Relatório do município',

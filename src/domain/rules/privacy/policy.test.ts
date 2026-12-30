@@ -30,6 +30,11 @@ describe('política de privacidade', () => {
     expect(text).toMatch(/A hora em que a sua luz caiu não é guardada nem enviada/);
   });
 
+  it('conta que as vendas e o horário do negócio não saem da página', () => {
+    expect(text).toMatch(/"Prepare seu negócio", a conta é feita no seu dispositivo/);
+    expect(text).toMatch(/As vendas, os custos e o horário não são guardados nem enviados/);
+  });
+
   it('cobre o conector, as empresas que hospedam, a loja e o formulário', () => {
     expect(POLICY_SECTIONS.map((section) => section.title)).toEqual([
       'No site', 'No Claude e em outros assistentes', 'Outras empresas', 'O que não fazemos', 'Dúvidas e pedidos',

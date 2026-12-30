@@ -28,6 +28,7 @@ export function AudiencePage({ audience, moveFocus, navigationId }: Props) {
       {audience.lead.map((paragraph) => (
         <Paragraph key={paragraph}>{paragraph}</Paragraph>
       ))}
+      <TextSections sections={audience.ready} />
       <UpcomingTools tools={audience.upcoming} />
       <TextSections sections={audience.sections} />
     </OutageSection>

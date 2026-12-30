@@ -16,12 +16,13 @@ describe('Sobre o projeto', () => {
     for (const state of guidesByState()) expect(text).toContain(state.name);
   });
 
-  it('leva à calculadora, ao artigo e às páginas para empresas e para prefeituras, também na página estática', () => {
+  it('leva à calculadora, ao artigo, à conta do negócio e às páginas para empresas e para prefeituras, também na página estática', () => {
     const found = PROJECT_SECTIONS.find((s) => s.title === 'O que você encontra aqui');
-    expect(found?.links?.map((l) => l.href)).toEqual(['#calculadora-solar', '#taxacao-do-sol', '#empresas', '#prefeituras']);
+    expect(found?.links?.map((l) => l.href)).toEqual(['#calculadora-solar', '#taxacao-do-sol', '#prepare-seu-negocio', '#empresas', '#prefeituras']);
     expect(projectSummary().links).toEqual([
       { href: '/calculadora-solar', text: 'Calculadora de energia solar' },
       { href: '/taxacao-do-sol', text: 'Taxação do sol' },
+      { href: '/prepare-seu-negocio', text: 'Prepare seu negócio' },
       { href: '/empresas', text: 'Para empresas' },
       { href: '/prefeituras', text: 'Para prefeituras' },
     ]);

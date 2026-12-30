@@ -1,5 +1,6 @@
-import { SOLAR_HASH, SUN_TAX_HASH } from '../addresses.ts';
+import { BUSINESS_HASH, SOLAR_HASH, SUN_TAX_HASH } from '../addresses.ts';
 import { AUDIENCES } from '../audience/audiences.ts';
+import { BUSINESS_NAME } from '../business/texts.ts';
 import { INDEPENDENCE } from '../independence.ts';
 import { outageHash } from '../outage/links.ts';
 import { OUTAGE_TITLE } from '../outage/texts.ts';
@@ -17,6 +18,7 @@ export const PROJECT_LEAD =
 export const PROJECT_LINKS: readonly SectionLink[] = [
   { href: SOLAR_HASH, text: SOLAR_TITLE },
   { href: SUN_TAX_HASH, text: 'Taxação do sol' },
+  { href: BUSINESS_HASH, text: BUSINESS_NAME },
   ...AUDIENCES.map(({ hash, name }) => ({ href: hash, text: name })),
 ];
 
@@ -28,6 +30,7 @@ export const PROJECT_SECTIONS: readonly TextSection[] = [
       'Nas cidades com dados suficientes: quantas horas elas ficaram sem energia, em que meses, por quais causas e em quanto tempo a luz costuma voltar. E a chance estimada de uma interrupção na próxima semana e no próximo mês.',
       'Para quem está sem luz, a chance de ela voltar nas próximas horas, os canais de cada distribuidora e os direitos do consumidor.',
       'Para quem pensa em energia solar, uma calculadora de painéis e baterias e um artigo sobre a taxação do sol.',
+      'Para quem tem um negócio, quantas horas de gerador ou bateria bastam na maioria das quedas e quanto se vende no tempo sem luz.',
       'Por enquanto, só no Ceará, no Distrito Federal, no Espírito Santo e em São Paulo.',
       'Empresas e prefeituras têm páginas próprias, que vão receber novas ferramentas.',
     ],

@@ -22,6 +22,7 @@ describe('rodapé', () => {
       ['Estou sem luz', '#sem-luz'],
       ['Tempo sem luz', '#tempo-sem-luz'],
       ['Seus direitos', '#direitos'],
+      ['Prepare seu negócio', '#prepare-seu-negocio'],
     ]);
     expect(column('Energia solar')).toEqual([
       ['Calculadora solar', '#calculadora-solar'],

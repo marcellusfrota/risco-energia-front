@@ -21,6 +21,10 @@ Os números são estimativas, não avisos oficiais. Se a luz faltou agora, veja 
 - Calculadora em https://luzometro.com.br/calculadora-solar: a pessoa monta a lista de aparelhos e vê o gasto com energia no preço da distribuidora dela, quantos painéis, quantas baterias e que inversor a casa pediria, com ou sem a rede da rua. É uma estimativa, sem indicar marca nem loja. A lista fica só no aparelho da pessoa.
 - Artigo em https://luzometro.com.br/taxacao-do-sol: o que é a "taxação do sol", o percentual do Fio B de cada ano, o encargo novo de 2027 e quanto custa, em cada distribuidora, a energia que vai para a rede e volta. Com a norma, o link e a data da leitura.
 
+### Empresas
+
+- "Prepare seu negócio" em https://luzometro.com.br/prepare-seu-negocio: a pessoa informa a cidade, as vendas do mês (ou o valor de uma hora) e o horário em que abre, e vê quantas horas de gerador ou bateria bastam em 9 de cada 10 quedas da cidade, quanto tempo a luz faltou com o negócio aberto e quanto ele vende nesse tempo. É uma estimativa para a cidade, não para um endereço, sem indicar marca nem loja. Nada do que a pessoa digita é guardado nem enviado.
+
 ### De onde vêm os números
 
 - Interrupções que as distribuidoras informam à ANEEL, publicadas como dados abertos, com cerca de dois meses de atraso.
