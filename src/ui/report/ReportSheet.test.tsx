@@ -4,7 +4,7 @@ import { type CityReport, cityReport } from '../../domain/rules/report/report.ts
 import { ceReportMeta, ceReportState, sobral } from '../../test/fixtures-report.ts';
 import { ReportSheet } from './ReportSheet.tsx';
 
-const made = cityReport({ city: sobral, state: ceReportState, meta: ceReportMeta, alone: false, recent: null, today: '2026-12-30' });
+const made = cityReport({ city: sobral, state: ceReportState, meta: ceReportMeta, alone: false, series: null, today: '2026-12-30' });
 if (made === null) throw new Error('sem folha');
 const report: CityReport = made;
 const show = (change: Partial<CityReport> = {}) => render(<ReportSheet report={{ ...report, ...change }} />);

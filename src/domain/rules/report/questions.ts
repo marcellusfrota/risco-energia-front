@@ -25,13 +25,14 @@ const BY_CAUSE: Readonly<Record<CauseCategory, (city: string) => string>> = {
   network: (city) => `Que obras e trocas de equipamento estão previstas para ${city}?`,
   nature: (city) => `Como estão a poda e a limpeza da rede em ${city}, e o que cabe à prefeitura?`,
   'third-party': () => 'Onde se concentram as batidas em postes e os furtos, e como a prefeitura pode ajudar?',
-  other: () => 'Por que tantas ficam sem causa definida?',
+  other: () => 'Que causas são essas, e o que está sendo feito?',
 };
 
-/** "1,5 vez", "2 vezes", "cerca de 5 vezes": a partir de 3, sem casa. */
+/** "1,5 vez", "2 vezes", "cerca de 5 vezes": a partir de 3, sem casa. Quem decide é o número que aparece, já arredondado. */
 function timesLabel(times: number): string {
-  if (times >= 3) return `cerca de ${formatDecimal(times, 0)} vezes`;
-  return `${formatDecimal(times, 1)} ${times < 2 ? 'vez' : 'vezes'}`;
+  const shown = Math.round(times * 10) / 10;
+  if (shown >= 3) return `cerca de ${formatDecimal(times, 0)} vezes`;
+  return `${formatDecimal(shown, 1)} ${shown < 2 ? 'vez' : 'vezes'}`;
 }
 
 function circuitQuestion(city: Municipality): string | null {

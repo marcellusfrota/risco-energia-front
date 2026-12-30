@@ -24,8 +24,11 @@ describe('circuito', () => {
     circuits: sobral.circuits.slice(0, 2).map((c, i) => (i === 0 ? { ...c, code: 'PIOR', hours, customers } : { ...c, hours: 9 })),
   })[0];
 
-  it.each([[15, '1,5 vez'], [20, '2 vezes'], [24, '2,4 vezes'], [36, 'cerca de 4 vezes']])('%i horas numa cidade de 10: %s a média', (hours, times) => {
-    expect(only(hours)).toContain(`ficou ${String(hours)},0 horas sem luz, ${times} a média da cidade.`);
+  it.each([
+    [15, '15,0', '1,5 vez'], [19.4, '19,4', '1,9 vez'], [19.6, '19,6', '2 vezes'], [20, '20,0', '2 vezes'],
+    [24, '24,0', '2,4 vezes'], [29.6, '29,6', 'cerca de 3 vezes'], [36, '36,0', 'cerca de 4 vezes'],
+  ])('%f horas numa cidade de 10: %s horas, %s a média', (hours, shown, times) => {
+    expect(only(hours)).toContain(`ficou ${shown} horas sem luz, ${times} a média da cidade.`);
   });
 
   it('abaixo de uma vez e meia, ou com menos de 1.000 consumidores, não pergunta', () => {
@@ -65,7 +68,7 @@ describe('causa principal', () => {
     [0, 0.7, 'A maior parte das horas veio da natureza. Como estão a poda e a limpeza da rede em Sobral, e o que cabe à prefeitura?'],
     [1, 0.4, 'A maior fatia das horas veio de problemas na própria rede. Que obras e trocas de equipamento estão previstas para Sobral?'],
     [2, 0.5, 'Cerca de metade das horas veio de ações de terceiros. Onde se concentram as batidas em postes e os furtos, e como a prefeitura pode ajudar?'],
-    [3, 0.6, 'A maior parte das horas veio de outras causas. Por que tantas ficam sem causa definida?'],
+    [3, 0.6, 'A maior parte das horas veio de outras causas. Que causas são essas, e o que está sendo feito?'],
   ])('causa %i', (index, share, text) => {
     expect(cause(index, share)).toBe(text);
   });

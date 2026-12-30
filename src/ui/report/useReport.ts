@@ -1,5 +1,5 @@
 import { useDistributorPage } from '../../application/queries/queries.ts';
-import type { RecentComparison } from '../../domain/models/distributorSeries.ts';
+import type { DistributorSeries } from '../../domain/models/distributorSeries.ts';
 import type { Municipality } from '../../domain/models/municipality.ts';
 import type { SearchCity } from '../../domain/rules/citySearch.ts';
 import { type CityReport, cityReport } from '../../domain/rules/report/report.ts';
@@ -16,18 +16,18 @@ export type ReportLoad =
   | { readonly status: 'none'; readonly reason: string }
   | { readonly status: 'ready'; readonly report: CityReport };
 
-/** Os dois anos da distribuidora, só para a cidade sem comparação própria. Sem a página dela, a folha sai sem essa parte. */
-function useRecent(city: Municipality | null): { readonly waiting: boolean; readonly recent: RecentComparison | null } {
+/** Os anos da distribuidora, só para a cidade sem comparação própria. Sem a página dela, a folha sai sem essa parte. */
+function useSeries(city: Municipality | null): { readonly waiting: boolean; readonly series: DistributorSeries | null } {
   const main = city?.yearComparison === null ? city.distributors[0] : undefined;
   const page = useDistributorPage(main ? (city?.state ?? null) : null, main?.code ?? null);
-  return { waiting: main !== undefined && page.isPending, recent: page.data?.series.recent ?? null };
+  return { waiting: main !== undefined && page.isPending, series: page.data?.series ?? null };
 }
 
 /** A folha de uma cidade da lista, ou por que não há folha. */
 export function useReport({ code, name }: SearchCity): ReportLoad {
   const load = usePlaceBase(code);
   const place = load.status === 'ready' && load.data.place.kind === 'municipality' ? load.data.place : null;
-  const { waiting, recent } = useRecent(place);
+  const { waiting, series } = useSeries(place);
   const today = useToday();
   switch (load.status) {
     case 'loading':
@@ -42,7 +42,7 @@ export function useReport({ code, name }: SearchCity): ReportLoad {
     case 'ready': {
       if (waiting) return { status: 'loading' };
       const { state, meta, cities } = load.data;
-      const report = place && cityReport({ city: place, state, meta, alone: soleCity(cities) !== null, recent, today });
+      const report = place && cityReport({ city: place, state, meta, alone: soleCity(cities) !== null, series, today });
       return report ? { status: 'ready', report } : { status: 'none', reason: noReportData(name) };
     }
   }

@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { cacapava, saoPaulo, spMeta, spState } from '../../../test/fixtures-sp.ts';
-import { piratiningaRecent } from '../../../test/fixtures-distributors.ts';
+import { piratiningaPage, piratiningaRecent } from '../../../test/fixtures-distributors.ts';
 import { brasilia, dfMeta, dfState } from '../../../test/fixtures-df.ts';
 import { ceReportMeta, ceReportState, sobral } from '../../../test/fixtures-report.ts';
+import type { RecentComparison } from '../../models/distributorSeries.ts';
 import { cityReport, type ReportInput } from './report.ts';
 
 const base: ReportInput = {
-  city: sobral, state: ceReportState, meta: ceReportMeta, alone: false, recent: null, today: '2026-12-30',
+  city: sobral, state: ceReportState, meta: ceReportMeta, alone: false, series: null, today: '2026-12-30',
 };
 const report = (change: Partial<ReportInput> = {}) => {
   const made = cityReport({ ...base, ...change });
   if (made === null) throw new Error('sem folha');
   return made;
 };
+/** A distribuidora da cidade sem comparação própria: os dois últimos anos completos são 2024 e 2025. */
+const fullYears = piratiningaPage.series.years.map((y) => ({ ...y, missingMonths: [] as readonly string[] }));
+const ofDistributor = (recent: RecentComparison | null, years = fullYears) =>
+  report({ city: { ...sobral, yearComparison: null }, series: { years, recent } }).years;
 const allText = (change: Partial<ReportInput> = {}) => JSON.stringify(report(change));
 
 describe('Sobral, como no desenho', () => {
@@ -81,7 +86,7 @@ describe('quando falta alguma coisa', () => {
 
   it('sem comparação da cidade: a da distribuidora com mais consumidores nela, e diz por quê', () => {
     const city = { ...sobral, yearComparison: null, distributors: [{ code: 'cpfl_paulista', name: 'CPFL Paulista' }, { code: 'elektro', name: 'Neoenergia Elektro' }] };
-    const { years, subtitle } = report({ city, recent: piratiningaRecent });
+    const { years, subtitle } = report({ city, series: piratiningaPage.series });
     expect(years?.title).toBe('Horas sem luz em toda a área da CPFL Paulista, de janeiro a outubro, sem setembro');
     expect(years?.note).toBe('Os dados não permitem comparar os dois anos só em Sobral.');
     expect(years?.bars.map((bar) => bar.year)).toEqual([2025, 2026]);
@@ -91,11 +96,30 @@ describe('quando falta alguma coisa', () => {
   it('sem nenhuma das duas comparações, a folha sai sem essa parte', () => {
     const none = { ...piratiningaRecent, current: { ...piratiningaRecent.current, hours: null } };
     expect(report({ city: { ...sobral, yearComparison: null } }).years).toBeNull();
-    expect(report({ city: { ...sobral, yearComparison: null }, recent: none }).years).toBeNull();
+    expect(ofDistributor(none)).toBeNull();
+  });
+
+  it.each([
+    ['um mês', { ...piratiningaRecent, year: 2026, label: 'janeiro', monthsOut: [] }],
+    ['dois meses', { ...piratiningaRecent, label: 'janeiro a fevereiro', monthsOut: [] }],
+    ['três com um sem dado', { ...piratiningaRecent, label: 'janeiro a março', monthsOut: [2] }],
+    ['dados até dezembro', null],
+  ])('%s do ano: a distribuidora compara os dois últimos anos completos', (_, recent) => {
+    const years = ofDistributor(recent);
+    expect(years?.title).toBe('Horas sem luz em toda a área da Enel CE, de janeiro a dezembro');
+    expect(years?.bars.map((bar) => bar.year)).toEqual([2024, 2025]);
+  });
+
+  it('com três meses do ano, vale o ano; ano completo com mês sem dado não entra', () => {
+    const march = { ...piratiningaRecent, label: 'janeiro a março', monthsOut: [] };
+    expect(ofDistributor(march)?.bars.map((bar) => bar.year)).toEqual([2025, 2026]);
+    const gap = fullYears.map((y) => (y.year === 2024 ? { ...y, missingMonths: ['2024-10-01'] } : y));
+    expect(ofDistributor(null, gap)).toBeNull();
+    expect(ofDistributor(null, fullYears.slice(-1))).toBeNull();
   });
 
   it('com a comparação da cidade, a da distribuidora não aparece', () => {
-    expect(report({ recent: piratiningaRecent }).years?.note).toBeNull();
+    expect(report({ series: piratiningaPage.series }).years?.note).toBeNull();
   });
 
   it('São Paulo: o período e a comparação dizem o mês que ficou fora', () => {
@@ -138,6 +162,6 @@ describe('quando falta alguma coisa', () => {
 });
 
 it('a folha não acusa nem fala do ano em que é lida', () => {
-  const texts = [allText(), allText({ city: cacapava, state: spState, meta: spMeta, recent: piratiningaRecent }), allText({ city: brasilia, state: dfState, meta: dfMeta, alone: true })];
+  const texts = [allText(), allText({ city: cacapava, state: spState, meta: spMeta, series: piratiningaPage.series }), allText({ city: brasilia, state: dfState, meta: dfMeta, alone: true })];
   for (const text of texts) expect(text).not.toMatch(/multa|culpa|descumpr|este ano|ano passado|próxima semana|quadra/i);
 });

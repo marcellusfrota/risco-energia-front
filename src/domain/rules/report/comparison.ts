@@ -1,9 +1,12 @@
-import { monthName } from '../../format/months.ts';
+import { MONTHS_LONG, monthName } from '../../format/months.ts';
 import { formatNumber } from '../../format/numbers.ts';
 import { formatList } from '../../format/text.ts';
-import type { RecentComparison } from '../../models/distributorSeries.ts';
+import type { DistributorSeries, RecentComparison, YearPoint } from '../../models/distributorSeries.ts';
 import type { Municipality } from '../../models/municipality.ts';
 import type { YearComparison } from '../../models/yearComparison.ts';
+
+/** Com menos meses do que isso neste ano, valem os dois últimos anos completos: a regra da conta da cidade. */
+const MIN_MONTHS = 3;
 
 export interface YearBar {
   readonly year: number;
@@ -34,17 +37,31 @@ function barsOf({ year, hours, previousHours }: YearComparison): readonly YearBa
   return [bar(year - 1, previousHours), bar(year, hours)];
 }
 
-function ofDistributor(recent: RecentComparison | null): YearComparison | null {
-  if (recent === null) return null;
+/** Quantos meses entram: "janeiro a março", sem fevereiro, são 2. */
+function monthCount({ label, monthsOut }: RecentComparison): number {
+  return MONTHS_LONG.findIndex((month) => label.endsWith(month)) + 1 - monthsOut.length;
+}
+
+/** Os dois últimos anos completos; nula com mês sem dado em um deles, que deixaria os anos desiguais. */
+function fullYears(years: readonly YearPoint[]): YearComparison | null {
+  const [before, last] = years.slice(-2);
+  if (before === undefined || last === undefined || before.year !== last.year - 1) return null;
+  if (before.hours === null || last.hours === null) return null;
+  if (before.missingMonths.length + last.missingMonths.length > 0) return null;
+  return { year: last.year, label: `${monthName(1)} a ${monthName(12)}`, monthsOut: [], hours: last.hours, previousHours: before.hours };
+}
+
+function ofDistributor({ years, recent }: DistributorSeries): YearComparison | null {
+  if (recent === null || monthCount(recent) < MIN_MONTHS) return fullYears(years);
   const { year, label, monthsOut, current: { hours }, previous: { hours: previousHours } } = recent;
   return hours === null || previousHours === null ? null : { year, label, monthsOut, hours, previousHours };
 }
 
-/** `recent` é da distribuidora com mais consumidores na cidade, a primeira da lista dela. */
-export function reportYears(city: Municipality, recent: RecentComparison | null): ReportYears | null {
+/** `series` é da distribuidora com mais consumidores na cidade, a primeira da lista dela. */
+export function reportYears(city: Municipality, series: DistributorSeries | null): ReportYears | null {
   const own = city.yearComparison;
   if (own !== null) return { title: `Horas sem luz ${comparedMonths(own)}`, note: null, bars: barsOf(own) };
-  const whole = ofDistributor(recent);
+  const whole = series && ofDistributor(series);
   const [distributor] = city.distributors;
   if (whole === null || distributor === undefined) return null;
   return {

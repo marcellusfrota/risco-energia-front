@@ -2,7 +2,7 @@ import { formatDate } from '../../format/dates.ts';
 import { monthName } from '../../format/months.ts';
 import { formatInteger, formatNumber, formatPercent } from '../../format/numbers.ts';
 import { capitalize, formatList, plural } from '../../format/text.ts';
-import type { RecentComparison } from '../../models/distributorSeries.ts';
+import type { DistributorSeries } from '../../models/distributorSeries.ts';
 import type { Meta } from '../../models/meta.ts';
 import type { Municipality } from '../../models/municipality.ts';
 import type { StateOverview } from '../../models/state.ts';
@@ -22,8 +22,8 @@ export interface ReportInput {
   readonly meta: Meta;
   /** A única cidade do estado: comparar com ele não diria nada. */
   readonly alone: boolean;
-  /** Os dois anos da distribuidora com mais consumidores na cidade; nula sem ela ou quando a página dela não carrega. */
-  readonly recent: RecentComparison | null;
+  /** Os anos da distribuidora com mais consumidores na cidade; nula sem ela ou quando a página dela não carrega. */
+  readonly series: DistributorSeries | null;
   /** O dia de hoje, em ISO. */
   readonly today: string;
 }
@@ -93,7 +93,7 @@ function backOf({ city, state, meta }: ReportInput): readonly string[] {
 
 /** Tudo o que a folha mostra; nula para a cidade sem horas. */
 export function cityReport(input: ReportInput): CityReport | null {
-  const { city, meta, alone, recent, today } = input;
+  const { city, meta, alone, series, today } = input;
   if (city.hours === null) return null;
   const distributors = formatList(city.distributors.map((d) => d.name));
   return {
@@ -101,7 +101,7 @@ export function cityReport(input: ReportInput): CityReport | null {
     subtitle: [capitalize(periodLabel(meta.sheet)), `${formatInteger(city.customers)} consumidores`, distributors].join(' · '),
     figures: figuresOf(input, city.hours),
     note: alone ? soleCityNote(meta.state.code) : null,
-    years: reportYears(city, recent),
+    years: reportYears(city, series),
     causes:
       city.highlights.mainCause === null
         ? []
