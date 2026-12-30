@@ -38,12 +38,19 @@ describe('as duas cidades na tela', () => {
     }
   });
 
-  it('termina com o lugar dentro da cidade, a outra ferramenta e as duas cidades', () => {
+  it('embaixo da última tabela, um botão em cada coluna; depois, o lugar dentro da cidade e a outra ferramenta', () => {
     show(sobralSide, fortalezaSide);
     expect(screen.getByText(/antes de fechar negócio, pergunte aos vizinhos/)).toBeInTheDocument();
     expect(screen.getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Prepare seu negócio', '#prepare-seu-negocio'], ['Ver Sobral', '#m=2312908'], ['Ver Fortaleza', '#m=2304400'],
+      ['Ver cidade: Sobral', '#m=2312908'], ['Ver cidade: Fortaleza', '#m=2304400'], ['Prepare seu negócio', '#prepare-seu-negocio'],
     ]);
+  });
+
+  it('o nome comprido não entra no texto à vista do botão, que é igual nas duas colunas', () => {
+    show(withCity(sobralSide, { name: 'São Gonçalo do Amarante' }), fortalezaSide);
+    const buttons = [screen.getByRole('link', { name: 'Ver cidade: São Gonçalo do Amarante' }), screen.getByRole('link', { name: 'Ver cidade: Fortaleza' })];
+    expect(buttons.map((a) => within(a).getByText(/^:/))).toHaveLength(2);
+    for (const a of buttons) expect(within(a).getByText(/^:/)).toHaveClass('sr-only');
   });
 
   it('estados diferentes: explica os meses; sem nenhuma linha para mostrar, a tabela some', () => {

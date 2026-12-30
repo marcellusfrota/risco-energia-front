@@ -1,5 +1,6 @@
 import type { CityComparison, CompareRow } from '../../domain/rules/compare/comparison.ts';
 import { COMPARED } from '../../domain/rules/compare/texts.ts';
+import { COLUMNS } from './columns.ts';
 
 interface Props {
   readonly names: CityComparison['names'];
@@ -9,10 +10,7 @@ interface Props {
   readonly labelledBy?: string;
 }
 
-/** Duas colunas; na caixa larga, o assunto da linha ganha a dele. */
-const ROW =
-  'grid grid-cols-2 gap-x-4 gap-y-0.5 border-b border-line py-2.5 last:border-b-0 ' +
-  '@min-[30rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]';
+const ROW = `${COLUMNS} gap-y-0.5 border-b border-line py-2.5 last:border-b-0`;
 const CELL = 'border-0 p-0 text-balance whitespace-normal';
 /** O canto não tem texto à vista; na caixa estreita ele sai da grade, para não empurrar os nomes das cidades. */
 const CORNER = 'absolute @min-[30rem]:static';

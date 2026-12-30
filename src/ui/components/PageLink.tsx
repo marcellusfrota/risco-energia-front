@@ -1,4 +1,4 @@
-import { BUTTON_TEXT_LIMIT, OUTLINE_BUTTON } from './buttonStyles.ts';
+import { BUTTON_TEXT_LIMIT, COLUMN_BUTTON, OUTLINE_BUTTON } from './buttonStyles.ts';
 import { SOLID_BUTTON } from './formStyles.ts';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './iconShapes.tsx';
@@ -13,6 +13,10 @@ interface Props {
   readonly describedBy?: string;
   /** Botão cheio, para a ação principal de um cartão. */
   readonly solid?: boolean;
+  /** Botão que enche a coluna de uma tabela. */
+  readonly column?: boolean;
+  /** De quem é a página, quando só o lugar do botão mostra: o leitor de tela ouve depois do texto. */
+  readonly about?: string;
   readonly children: string;
 }
 
@@ -26,14 +30,15 @@ function checkLength(text: string) {
 }
 
 /** O caminho para outra página: botão com ícone quando ela pede algo da pessoa, link simples quando é só texto. */
-export function PageLink({ href, icon, describedBy, solid = false, children }: Props) {
+export function PageLink({ href, icon, describedBy, solid = false, column = false, about, children }: Props) {
   const ofPage = pageIcon(href);
   if (ofPage === null) return <TextLink href={href}>{children}</TextLink>;
   checkLength(children);
+  const outline = column ? COLUMN_BUTTON : OUTLINE_BUTTON;
   return (
-    <a href={href} aria-describedby={describedBy} className={`${solid ? SOLID_LINK : OUTLINE_BUTTON} justify-self-start`}>
+    <a href={href} aria-describedby={describedBy} className={`${solid ? SOLID_LINK : outline} justify-self-start`}>
       <Icon name={icon ?? ofPage} className="size-5" />
-      {children}
+      {about === undefined ? children : <span>{children}<span className="sr-only">: {about}</span></span>}
     </a>
   );
 }

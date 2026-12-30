@@ -32,7 +32,8 @@ export const COMPARED = 'O que se compara';
 export const CAUSES_TITLE = 'De onde veio a falta de luz';
 export const PLACE_NOTE =
   'O lugar dentro da cidade também conta: antes de fechar negócio, pergunte aos vizinhos com que frequência falta luz ali.';
-export const seeCity = (city: string) => `Ver ${city}`;
+/** O botão fica na coluna da cidade: o nome dela já está no alto e só o leitor de tela o ouve de novo. */
+export const SEE_CITY = 'Ver cidade';
 
 export const compareOf = (first: string, second: string) => `${first} e ${second}, lado a lado`;
 export const LOADING_COMPARISON = 'Comparando as cidades…';
