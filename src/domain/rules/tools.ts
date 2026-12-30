@@ -1,7 +1,6 @@
 import { SOLAR_HASH } from './addresses.ts';
 import { durationHash } from './duration/links.ts';
 import { DURATION_BUTTON } from './duration/texts.ts';
-import { outageHash } from './outage/links.ts';
 import { OUTAGE_TITLE } from './outage/texts.ts';
 import { SOLAR_TITLE } from './solar/texts.ts';
 
@@ -16,8 +15,10 @@ export interface Tool {
 }
 
 /** As ferramentas da tela inicial, na ordem do quadro. */
-export const TOOLS: readonly Tool[] = [
-  { id: 'outage', title: OUTAGE_TITLE, href: outageHash() },
-  { id: 'duration', title: DURATION_BUTTON, href: durationHash() },
-  { id: 'solar', title: SOLAR_TITLE, href: SOLAR_HASH },
-];
+export function homeTools(outageHref: string): readonly Tool[] {
+  return [
+    { id: 'outage', title: OUTAGE_TITLE, href: outageHref },
+    { id: 'duration', title: DURATION_BUTTON, href: durationHash() },
+    { id: 'solar', title: SOLAR_TITLE, href: SOLAR_HASH },
+  ];
+}

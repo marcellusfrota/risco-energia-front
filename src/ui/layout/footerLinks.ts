@@ -3,7 +3,6 @@ import {
 } from '../../domain/rules/addresses.ts';
 import { AUDIENCES } from '../../domain/rules/audience/audiences.ts';
 import { distributorsHash } from '../../domain/rules/distributor/addresses.ts';
-import { outageHash } from '../../domain/rules/outage/links.ts';
 import { API_CODE_URL, INSTAGRAM_URL } from '../../domain/rules/project/links.ts';
 import { PROJECT_TITLE } from '../../domain/rules/project/project.ts';
 import type { IconName } from '../components/iconShapes.tsx';
@@ -36,13 +35,13 @@ export const FOOTER_PROFILES: readonly FooterProfile[] = [
 ];
 
 /** As colunas do rodapé. O pedido de anúncio só aparece quando há formulário (D-037). */
-export function footerColumns(advertiserFormUrl: string | null): FooterColumn[] {
+export function footerColumns(outageHref: string, advertiserFormUrl: string | null): FooterColumn[] {
   return [
     {
       id: 'rodape-falta-de-luz',
       title: 'Falta de luz',
       links: [
-        { href: outageHash(), text: 'Estou sem luz' },
+        { href: outageHref, text: 'Estou sem luz' },
         { href: DURATION_HASH, text: 'Tempo sem luz' },
         { href: RIGHTS_HASH, text: 'Seus direitos' },
       ],

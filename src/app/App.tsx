@@ -4,6 +4,7 @@ import { useTooltip } from '../ui/components/Tooltip.tsx';
 import { Footer } from '../ui/layout/Footer.tsx';
 import { MenuStateProvider } from '../ui/layout/MenuState.tsx';
 import { SkipLink } from '../ui/layout/SkipLink.tsx';
+import { OutageEntryProvider } from '../ui/outage/OutageEntry.tsx';
 import { AllDistributorsPage } from '../ui/pages/AllDistributorsPage.tsx';
 import { AssistantPage } from '../ui/pages/AssistantPage.tsx';
 import { AudiencePage } from '../ui/pages/AudiencePage.tsx';
@@ -85,9 +86,11 @@ export function App() {
 
   return (
     <MenuStateProvider navigationId={navigationId}>
-      <SkipLink />
-      {pageOf(routeState)}
-      <Footer />
+      <OutageEntryProvider>
+        <SkipLink />
+        {pageOf(routeState)}
+        <Footer />
+      </OutageEntryProvider>
     </MenuStateProvider>
   );
 }

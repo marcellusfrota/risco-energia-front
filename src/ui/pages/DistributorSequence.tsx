@@ -13,6 +13,7 @@ import { Main } from '../layout/Main.tsx';
 import { ProgressNav } from '../layout/ProgressNav.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
 import { changeDistributor } from '../layout/barPlace.ts';
+import { usePageDistributors } from '../outage/OutageEntry.tsx';
 import type { DistributorData } from '../screens/distributor/distributorData.ts';
 import { DistributorScreen } from '../screens/distributor/DistributorScreen.tsx';
 import { goToScreen } from './goToScreen.ts';
@@ -34,6 +35,7 @@ export function DistributorSequence({ data, screen, moveFocus, navigationId }: D
   const hashOf = (id: DistributorScreenId) => distributorHash(page.code, id);
   const current = useCurrentScreen(containerRef, screen ?? FIRST, isDistributorScreenId, hashOf);
   useDocumentTitle(`${page.name} · Luzômetro`);
+  usePageDistributors([page.code]);
   useSequenceArrival({
     navigationId, target: screen, first: FIRST, moveFocus, announcement: `${page.name}: ${order.length} telas. Role para avançar.`,
   });

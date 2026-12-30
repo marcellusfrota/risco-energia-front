@@ -13,6 +13,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
 import { changeCity } from '../layout/barPlace.ts';
+import { usePageDistributors } from '../outage/OutageEntry.tsx';
 import { OutageLinks } from '../outage/OutageLinks.tsx';
 
 interface Props {
@@ -29,6 +30,7 @@ export function WithoutSheetPage({ meta, city, moveFocus, navigationId }: Props)
   const line = distributorLine(meta.distributors.filter((d) => city.distributors.includes(d.code)));
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${name} · Luzômetro`);
+  usePageDistributors(city.distributors);
 
   // Como nas outras páginas: o topo e, depois de navegar, o foco no título.
   useEffect(() => {

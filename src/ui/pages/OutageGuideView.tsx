@@ -12,6 +12,7 @@ import { DurationLink } from '../duration/DurationLink.tsx';
 import { changeDistributor } from '../layout/barPlace.ts';
 import { ChannelButton } from '../outage/ChannelButton.tsx';
 import { OfflineNote } from '../outage/OfflineNote.tsx';
+import { usePageDistributors, useRememberDistributor } from '../outage/OutageEntry.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
@@ -28,6 +29,8 @@ interface Props {
 export function OutageGuideView({ guide, moveFocus, navigationId }: Props) {
   const app = appLine(guide);
   const appliances = damagedAppliances([guide.name]);
+  usePageDistributors([guide.code]);
+  useRememberDistributor(guide.code);
   return (
     <OutageSection
       title={guideTitle(guide.name)}

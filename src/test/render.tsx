@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import type { AppInstaller } from '../application/ports/appInstaller.ts';
+import type { LastDistributorStore } from '../application/ports/lastDistributor.ts';
 import type { LuzometroGateway } from '../application/ports/luzometroGateway.ts';
 import type { SolarDraftStore } from '../application/ports/solarDraft.ts';
 import { AppProviders } from '../app/providers.tsx';
@@ -13,13 +14,20 @@ export function renderWithProviders(
   gateway: LuzometroGateway = fakeGateway(),
   installer?: AppInstaller,
   solarDraft?: SolarDraftStore,
+  lastDistributor?: LastDistributorStore,
 ) {
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retry: false } });
   return {
     gateway,
     ...render(
-      <AppProviders gateway={gateway} queryClient={queryClient} {...(installer && { installer })} {...(solarDraft && { solarDraft })}>
+      <AppProviders
+        gateway={gateway}
+        queryClient={queryClient}
+        {...(installer && { installer })}
+        {...(solarDraft && { solarDraft })}
+        {...(lastDistributor && { lastDistributor })}
+      >
         {ui}
       </AppProviders>,
     ),

@@ -8,6 +8,7 @@ import { NOT_A_FORECAST, resultPageTitle, resultTitle, TO_SOLAR } from '../../do
 import { statePhrases } from '../../domain/rules/states.ts';
 import { Note, Paragraph } from '../components/text.tsx';
 import { changeCity } from '../layout/barPlace.ts';
+import { usePageDistributors } from '../outage/OutageEntry.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { type Restoration, RestorationPanel } from '../restoration/RestorationPanel.tsx';
 import { OutageNow } from './OutageNow.tsx';
@@ -38,6 +39,7 @@ interface Props extends AnswerFocus {
 export function DurationAnswer({
   meta, city, distributors, restoration, stateDuration, hasNumbers, sheet, children, moveFocus, navigationId,
 }: Props) {
+  usePageDistributors(distributors);
   return (
     <OutageSection
       title={resultTitle(city)}

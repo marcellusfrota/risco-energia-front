@@ -1,5 +1,6 @@
 import { MENU_HOME, MENU_ITEMS, MENU_URGENT, type MenuId } from '../../domain/rules/menu.ts';
 import { Icon } from '../components/Icon.tsx';
+import { useOutageHref } from '../outage/OutageEntry.tsx';
 import { CURRENT_ITEM } from './currentItem.ts';
 
 interface Props {
@@ -12,6 +13,7 @@ const ROW = `flex min-h-12 items-center border-t border-line text-rot font-bold 
 
 /** Os itens do menu do celular, um por linha: o mais urgente primeiro, a página inicial por último. */
 export function MenuPanel({ id, current, onPick }: Props) {
+  const outageHref = useOutageHref();
   return (
     <nav
       id={id}
@@ -21,7 +23,7 @@ export function MenuPanel({ id, current, onPick }: Props) {
       <ul>
         <li className="mb-4">
           <a
-            href={MENU_URGENT.href}
+            href={outageHref}
             aria-current={MENU_URGENT.id === current || undefined}
             onClick={onPick}
             className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-data px-4 text-rot font-bold text-white no-underline hover:bg-data-dark hover:text-white"

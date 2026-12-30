@@ -4,6 +4,8 @@ import { CHEMISTRY } from './battery.ts';
 import { type Chemistry, type Connection, MINIMUM_KWH, type Mode } from './settings.ts';
 
 export const SOLAR_TITLE = 'Calculadora de energia solar';
+/** Título da aba e da página estática. */
+export const SOLAR_PAGE_TITLE = `${SOLAR_TITLE} e baterias`;
 export const SOLAR_LEAD =
   'Monte a lista dos seus aparelhos e veja quanto você gasta hoje com energia e quantos painéis solares, quantas baterias e que ' +
   'inversor a sua casa pediria.';

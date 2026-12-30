@@ -1,6 +1,5 @@
 import { PROJECT_HASH } from './addresses.ts';
 import { AUDIENCES, type Audience } from './audience/audiences.ts';
-import { outageHash } from './outage/links.ts';
 import { OUTAGE_TITLE } from './outage/texts.ts';
 import { PROJECT_TITLE } from './project/project.ts';
 
@@ -12,8 +11,8 @@ export interface MenuItem {
   readonly href: string;
 }
 
-/** O item em destaque: quem está sem luz tem pressa. */
-export const MENU_URGENT: MenuItem = { id: 'outage', text: OUTAGE_TITLE, href: outageHash() };
+/** O item em destaque: quem está sem luz tem pressa. O endereço depende da página (`useOutageHref`). */
+export const MENU_URGENT: Omit<MenuItem, 'href'> = { id: 'outage', text: OUTAGE_TITLE };
 
 /** O resto do menu do topo. As consultas e os direitos ficam no rodapé, que é o mapa completo do site. */
 export const MENU_ITEMS: readonly MenuItem[] = [

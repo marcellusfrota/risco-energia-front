@@ -10,6 +10,7 @@ import { Note, Paragraph } from '../components/text.tsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.ts';
 import { Main } from '../layout/Main.tsx';
 import { TopBar } from '../layout/TopBar.tsx';
+import { usePageDistributors } from '../outage/OutageEntry.tsx';
 import type { DistributorsListing } from './useDistributorsListing.ts';
 
 interface Props {
@@ -24,6 +25,7 @@ export function DistributorsContent({ data, moveFocus, navigationId }: Props) {
   const title = distributorsTitle(state, list.items.length);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(`${title} · Luzômetro`);
+  usePageDistributors(list.items.map((item) => item.code));
 
   // Como nas outras páginas: o topo e, depois de navegar, o foco no título.
   useEffect(() => {

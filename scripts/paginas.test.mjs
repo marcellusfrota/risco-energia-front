@@ -125,7 +125,7 @@ describe('páginas estáticas: coleta na API', () => {
     expect(text).toContain('No Ceará, em pelo menos 8 de cada 10 vezes a luz voltou em até 4 horas. De outubro de 2025 a setembro de 2026.');
     expect(text).toContain('No estado de São Paulo, em pelo menos 8 de cada 10 vezes a luz voltou em até 4 horas. De janeiro a outubro de 2026, sem setembro de 2026.');
     expect(text).toContain('No Distrito Federal, em pelo menos 9 de cada 10 vezes');
-    expect(text).toContain('não diz quando a sua luz volta');
+    expect(text).toContain('Está sem luz agora? Escolha a sua cidade e diga desde que horas.');
     expect(text).not.toMatch(/chance/);
   });
 

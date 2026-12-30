@@ -1,5 +1,6 @@
 import { useShowcase } from '../../application/queries/queries.ts';
 import { STUDIO_URL } from '../../domain/rules/project/links.ts';
+import { useOutageHref } from '../outage/OutageEntry.tsx';
 import { FooterBrand } from './FooterBrand.tsx';
 import { footerColumns, type FooterLink } from './footerLinks.ts';
 import { ON_INK } from './onInk.ts';
@@ -26,7 +27,7 @@ function FooterItem({ href, text, newTab }: FooterLink) {
  * progresso lateral, que é fixo e cobriria os links da última coluna.
  */
 export function Footer() {
-  const columns = footerColumns(useShowcase().data?.advertiserFormUrl ?? null);
+  const columns = footerColumns(useOutageHref(), useShowcase().data?.advertiserFormUrl ?? null);
   return (
     <footer className="relative z-9 bg-ink px-page pt-12 pb-8 text-note text-paper">
       <div className="mx-auto grid max-w-site gap-10">
@@ -41,7 +42,7 @@ export function Footer() {
                   </h2>
                   <ul aria-labelledby={column.id}>
                     {column.links.map((link) => (
-                      <li key={link.href}>
+                      <li key={link.text}>
                         <FooterItem {...link} />
                       </li>
                     ))}

@@ -24,6 +24,11 @@ describe('política de privacidade', () => {
     expect(text).toMatch(/Para apagar, limpe os dados do site no navegador/);
   });
 
+  it('conta da distribuidora lembrada e diz que a hora da queda não sai da página', () => {
+    expect(text).toMatch(/guarda no seu dispositivo qual foi, para abrir a mesma na próxima vez/);
+    expect(text).toMatch(/A hora em que a sua luz caiu não é guardada nem enviada/);
+  });
+
   it('cobre o conector, as empresas que hospedam, a loja e o formulário', () => {
     expect(POLICY_SECTIONS.map((section) => section.title)).toEqual([
       'No site', 'No Claude e em outros assistentes', 'Outras empresas', 'O que não fazemos', 'Dúvidas e pedidos',
@@ -43,7 +48,7 @@ describe('política de privacidade', () => {
     expect(summary.heading).toBe('Política de privacidade');
     const html = summary.paragraphs.join(' ');
     for (const section of POLICY_SECTIONS) for (const paragraph of section.text) expect(html).toContain(paragraph);
-    expect(html).toContain('29/12/2026');
+    expect(html).toContain('30/12/2026');
     expect(html).toContain('contato@luzometro.com.br');
   });
 });

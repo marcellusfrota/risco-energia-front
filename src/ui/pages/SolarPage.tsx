@@ -1,5 +1,5 @@
 import { useAppliances } from '../../application/queries/queries.ts';
-import { SOLAR_LEAD, SOLAR_TITLE, SOLAR_UNAVAILABLE } from '../../domain/rules/solar/texts.ts';
+import { SOLAR_LEAD, SOLAR_PAGE_TITLE, SOLAR_TITLE, SOLAR_UNAVAILABLE } from '../../domain/rules/solar/texts.ts';
 import { RetryButton } from '../components/RetryButton.tsx';
 import { Note, Paragraph } from '../components/text.tsx';
 import { useOnline } from '../hooks/useOnline.ts';
@@ -28,7 +28,7 @@ function Calculator() {
 /** Calculadora de energia solar e baterias (`#calculadora-solar`). Sem publicidade, marca nem loja. */
 export function SolarPage(focus: Props) {
   return (
-    <OutageSection title={SOLAR_TITLE} documentTitle={SOLAR_TITLE} eyebrow="Energia solar" icon="solar" {...focus}>
+    <OutageSection title={SOLAR_TITLE} documentTitle={SOLAR_PAGE_TITLE} eyebrow="Energia solar" icon="solar" {...focus}>
       <Paragraph>{SOLAR_LEAD}</Paragraph>
       <Calculator />
     </OutageSection>

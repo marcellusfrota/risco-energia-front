@@ -10,6 +10,7 @@ import { Note, Paragraph } from '../components/text.tsx';
 import { DurationLink } from '../duration/DurationLink.tsx';
 import { CityAnswer } from '../outage/CityAnswer.tsx';
 import { GuidesByState } from '../outage/GuidesByState.tsx';
+import { usePageDistributors } from '../outage/OutageEntry.tsx';
 import { OutageSection } from '../outage/OutageSection.tsx';
 import { RightsLink } from '../outage/RightsLink.tsx';
 import { SafetyNotice } from '../outage/SafetyNotice.tsx';
@@ -25,6 +26,8 @@ interface Props {
 export function OutageChoice({ moveFocus, navigationId }: Props) {
   const [answer, setAnswer] = useState<CityGuides | null>(null);
   const search = useSearchCities();
+  // Quem veio trocar não pode voltar para a lembrada pelo menu.
+  usePageDistributors([]);
 
   const pick = (city: SearchCity) => {
     const found = cityGuides(city);

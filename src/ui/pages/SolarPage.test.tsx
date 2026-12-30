@@ -48,7 +48,7 @@ describe('Calculadora solar: como abre', () => {
   it('com o título, no passo da cidade; três aparelhos e o consumo deles já estão prontos', async () => {
     const { user } = open();
     expect(screen.getByRole('heading', { level: 1, name: TITLE })).toBeInTheDocument();
-    expect(document.title).toBe(`${TITLE} · Luzômetro`);
+    expect(document.title).toBe('Calculadora de energia solar e baterias · Luzômetro');
     expect(await screen.findByRole('combobox', { name: 'Escolha a cidade' })).toBeInTheDocument();
     await goToStep(user, 'aparelhos');
     for (const name of ['Geladeira duplex', 'Ar-condicionado 9.000 BTU', 'TV de 43 polegadas']) {
