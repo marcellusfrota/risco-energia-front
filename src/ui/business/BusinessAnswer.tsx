@@ -1,8 +1,10 @@
-import { type RefObject } from 'react';
+import type { RefObject } from 'react';
+import { keepUnits } from '../../domain/format/text.ts';
 import type { BusinessAnswer as Answer } from '../../domain/rules/business/answer.ts';
 import { Note } from '../components/text.tsx';
 
-const VALUE = 'block font-title font-bold [font-variant-numeric:lining-nums]';
+// Equilibrada, a quebra de linha não separa o número da unidade: "Cerca de" em cima, "2 horas" embaixo.
+const VALUE = 'block font-title font-bold text-balance [font-variant-numeric:lining-nums]';
 
 interface Props {
   readonly answer: Answer;
@@ -31,11 +33,11 @@ export function BusinessAnswer({ answer, headingRef }: Props) {
         {cards.map(({ value, text }) => (
           <li key={text} className="min-w-0 flex-[1_1_9.5rem] rounded-card border-2 border-data bg-paper p-[min(1rem,4vw)] text-rot leading-snug">
             <strong className={`${VALUE} text-[clamp(1.375rem,1.2rem+0.8vw,1.625rem)] leading-[1.2]`}>{value}</strong>{' '}
-            {text}
+            {keepUnits(text)}
           </li>
         ))}
       </ul>
-      {total !== null && <p className="text-rot font-bold">{total}</p>}
+      {total !== null && <p className="text-rot font-bold">{keepUnits(total)}</p>}
       <Note>{reserve === null ? basis : `${schedule} ${basis}`}</Note>
     </div>
   );

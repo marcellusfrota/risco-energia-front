@@ -35,7 +35,7 @@ export function MoneyFields({ id, input, onInput, onTidy, amountRef, costRef, er
         inputRef={amountRef}
         errorId={errorIdOf('amount')}
       >
-        <button type="button" onClick={swap} className={`${TEXT_BUTTON} self-start text-note leading-snug`}>{change}</button>
+        <button type="button" onClick={swap} className={`${TEXT_BUTTON} inline-flex items-start leading-snug`}>{change}</button>
       </MoneyField>
       <MoneyField
         id={`${id}-custo`}

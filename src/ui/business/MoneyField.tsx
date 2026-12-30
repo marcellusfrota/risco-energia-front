@@ -23,7 +23,7 @@ export function MoneyField({ id, label, value, onType, onTidy, inputRef, errorId
   const describedBy = [helpId, errorId].filter((part) => part !== null).join(' ');
   return (
     <div className="row-span-3 grid min-w-0 grid-rows-subgrid gap-1 @min-[38rem]:col-span-4">
-      <label htmlFor={id} className="self-end text-rot leading-tight font-bold">
+      <label htmlFor={id} className="self-end text-rot font-bold">
         {label} <span className="sr-only">em reais</span>
       </label>
       <div className="relative">

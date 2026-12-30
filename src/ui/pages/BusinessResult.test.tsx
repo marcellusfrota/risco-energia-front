@@ -16,7 +16,8 @@ afterEach(() => {
 });
 
 const cards = () =>
-  within(screen.getByRole('region', { name: 'Resultado' })).getAllByRole('listitem').map((item) => item.textContent);
+  within(screen.getByRole('region', { name: 'Resultado' })).getAllByRole('listitem')
+    .map((item) => item.textContent.replaceAll('\u00a0', ' '));
 
 describe('Prepare seu negócio: o resultado', () => {
   it('a reserva em primeiro lugar, com o foco; depois o tempo e as vendas', async () => {
