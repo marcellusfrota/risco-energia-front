@@ -62,6 +62,7 @@ export const saoPaulo: Municipality = {
   ],
   state: 'sp',
   distributors: [{ code: 'enel_sp', name: 'Enel SP' }],
+  yearComparison: { year: 2026, label: 'janeiro a outubro', monthsOut: [9], hours: 6.2, previousHours: 9.1 },
 };
 
 export const cacapava: Municipality = {
@@ -76,6 +77,7 @@ export const cacapava: Municipality = {
   chances: { week: 0.3, month: 0.7 },
   circuits: [{ code: 'CP01', hidden: false, customers: 1000, hours: 9.5, interruptions: 4.2, relevantDays: 11, chances: { week: 0.3, month: 0.7 } }],
   distributors: [{ code: 'edp_sp', name: 'EDP SP' }],
+  yearComparison: null,
 };
 
 export const spState: StateOverview = {

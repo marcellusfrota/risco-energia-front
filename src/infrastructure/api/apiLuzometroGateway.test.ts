@@ -44,6 +44,7 @@ const responses: Record<string, unknown> = {
     ...place, code: '2304400', name: 'Fortaleza', position: 1, state: 'ce', distributors: [{ code: 'enel_ce', name: 'Enel CE' }],
     duration: { records: 400, bandShares: [0.7, 0.2, 0.06, 0.04], coversNinetyPercentMinutes: 236, worstDayShare: 0.1 },
     restoration: { stepMinutes: 15, stillOut: [1, 0.5, 0.2] },
+    yearComparison: { year: 2026, label: 'janeiro a outubro', monthsOut: [9], hours: 8.6, previousHours: 7 },
     circuits: [{ code: 'X1', hidden: true, customers: null, hours: null, interruptions: null, relevantDays: null, chances: { week: null, month: null } }],
   } satisfies MunicipalityDto,
   '/v1/showcase': {
@@ -81,6 +82,8 @@ const responses: Record<string, unknown> = {
 };
 
 const spMetaDto = responses['/v1/states/sp/meta'] as MetaDto;
+// Resposta de antes do campo novo: `undefined` some no JSON.
+responses['/v1/municipalities/2312908'] = { ...(responses['/v1/municipalities/2304400'] as MunicipalityDto), yearComparison: undefined };
 responses['/v1/states/es/meta'] = { ...spMetaDto, sheet: { ...spMetaDto.sheet, minimumMinutes: 3 } } satisfies MetaDto;
 
 const fetchFn = vi.fn<typeof fetch>((input) => {
@@ -109,6 +112,13 @@ describe('adaptador da API', () => {
     expect(m.distributors).toEqual([{ code: 'enel_ce', name: 'Enel CE' }]);
     expect(m.circuits[0]).toMatchObject({ hidden: true, hours: null });
     expect(m.season?.scenarios?.tipico?.central).toBe(5.1);
+  });
+
+  it('as horas em dois anos: as da API; nulas quando ela não manda', async () => {
+    expect((await gateway.getMunicipality('2304400')).yearComparison).toEqual({
+      year: 2026, label: 'janeiro a outubro', monthsOut: [9], hours: 8.6, previousHours: 7,
+    });
+    expect((await gateway.getMunicipality('2312908')).yearComparison).toBeNull();
   });
 
   it('tempo de volta da luz: o da API; nulo quando ela não manda', async () => {

@@ -74,6 +74,14 @@ export interface CircuitDto {
   chances: ChancesDto;
 }
 
+export interface YearComparisonDto {
+  year: number;
+  label: string;
+  monthsOut: number[];
+  hours: number;
+  previousHours: number;
+}
+
 export interface MunicipalityDto extends PlaceDto {
   code: string;
   name: string;
@@ -81,6 +89,8 @@ export interface MunicipalityDto extends PlaceDto {
   circuits: CircuitDto[];
   state: string;
   distributors: { code: string; name: string }[];
+  /** Chegou em dezembro de 2026; a API anterior não o envia. */
+  yearComparison?: YearComparisonDto | null;
 }
 
 export interface RankedMunicipalityDto {

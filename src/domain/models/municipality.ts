@@ -3,6 +3,7 @@ import type { DistributorRef } from './distributors.ts';
 import type { PlaceBase } from './place.ts';
 import type { Sun } from './sun.ts';
 import type { CityWithoutSheet } from './withoutSheet.ts';
+import type { YearComparison } from './yearComparison.ts';
 
 /** Circuito oculto (`hidden`): poucos consumidores, só o código, sem números (LGPD). */
 export interface Circuit {
@@ -23,6 +24,8 @@ export interface Municipality extends PlaceBase {
   /** Sigla do estado em minúsculas. */
   readonly state: string;
   readonly distributors: readonly DistributorRef[];
+  /** As horas em dois anos; nula onde eles não são comparáveis e nos dados anteriores a ela. */
+  readonly yearComparison: YearComparison | null;
 }
 
 /** Linha da lista de cidades (busca, régua e tabela). */

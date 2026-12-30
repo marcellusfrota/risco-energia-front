@@ -62,5 +62,6 @@ export function mapMunicipality(dto: MunicipalityDto): Municipality {
     circuits: dto.circuits.map((c) => ({ ...c, chances: { ...c.chances } })),
     state: dto.state,
     distributors: dto.distributors.map((d) => ({ code: d.code, name: d.name })),
+    yearComparison: dto.yearComparison ? { ...dto.yearComparison, monthsOut: [...dto.yearComparison.monthsOut] } : null,
   };
 }
